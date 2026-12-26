@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThaparOS — GPA Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#gpa" aria-label="ThaparOS Home">
+        <span class="brand-mark"></span>
+        <span class="brand-name">ThaparOS</span>
+      </a>
+
+      <nav class="mode-switch" aria-label="Primary modes">
+        <button class="mode-btn" data-mode="timetable" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span>Timetable</span>
+        </button>
+        <button class="mode-btn active" data-mode="gpa" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="2" width="16" height="20" rx="3" />
+            <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+          </svg>
+          <span>GPA</span>
+        </button>
+        <button class="mode-btn" data-mode="pyqs" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M8 13h8M8 17h5" />
+          </svg>
+          <span>PYQs</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle dark and light theme">
+          <span id="themeIcon" class="theme-ico-wrap"></span>
+          <span class="theme-label" id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>GPA Calculator</h1>
+      <div class="header-actions">
+        <button id="saveBtn" class="btn btn-primary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <path d="M17 21v-8H7v8M7 3v5h8" />
+          </svg>
+          <span>Save</span>
+        </button>
+        <button id="historyBtn" class="btn btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5M12 7v5l4 2" />
+          </svg>
+          <span>History</span>
+          <span id="historyCount" class="pill-count mono">0</span>
+        </button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          <span>Reset All</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+      <section class="main-col">
+        <div class="calc-tabs" role="tablist" aria-label="Calculator type">
+          <button id="tabSgpa" class="calc-tab active" type="button" role="tab" aria-selected="true">SGPA</button>
+          <button id="tabCgpa" class="calc-tab" type="button" role="tab" aria-selected="false">CGPA</button>
+        </div>
+
+        <div id="sgpaView" class="view-stack">
+          <div class="card filter-card">
+            <div class="field">
+              <label for="branchSelect">Branch</label>
+              <select id="branchSelect">
+                <option value="">Select branch</option>
+                <option value="COE">💻 Computer Engineering (COE)</option>
+                <option value="CSE">🖥️ Computer Science &amp; Engineering (CSE)</option>
+                <option value="CSBS">📊 Computer Science &amp; Business Systems (CSBS)</option>
+                <option value="ENC">🔌 Electronics &amp; Computer Engineering (ENC)</option>
+                <option value="BIOTECH">🧬 Biotechnology (BT)</option>
+                <option value="ECE">📡 Electronics &amp; Communication Engineering (ECE)</option>
+                <option value="EEC">⚡ Electrical &amp; Computer Engineering (EEC)</option>
+                <option value="EVD">🧠 Electronics Engineering (VLSI Design &amp; Technology) (EVD)</option>
+                <option value="EIC">🎛️ Electronics (Instrumentation and Control) Engineering (EIC)</option>
+                <option value="EE">⚡ Electrical Engineering (EE)</option>
+                <option value="CIVIL">🏗️ Civil Engineering with Computer Applications (CIVIL)</option>
+                <option value="CHEM">🧪 Chemical Engineering (CHEM)</option>
+                <option value="MEE">⚙️ Mechanical Engineering (MEE)</option>
+                <option value="MCE">🤖 Mechatronics Engineering (MCE)</option>
+                <option value="RAI">🦾 Robotics &amp; Artificial Intelligence (RAI)</option>
+                <option value="BME">🩺 Biomedical Engineering (BME)</option>
+                <option value="AIML">🤖 Artificial Intelligence &amp; Machine Learning (AI &amp; ML)</option>
+                <option value="AIDS">📉 Artificial Intelligence &amp; Data Science (AI &amp; DS)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="semesterSelect">Semester</label>
+              <select id="semesterSelect"></select>
+            </div>
+          </div>
+
+          <div class="card courses-card">
+            <div class="courses-head">
+              <span id="courseSummaryTitle" class="courses-title">💻 Computer Engineering (COE) • Semester 1</span>
+              <span id="courseCountMeta" class="mono muted">0 courses • 0.0 cr</span>
+            </div>
+
+            <div id="coursesList" class="courses-list"></div>
+
+            <button id="addCourseBtn" class="btn btn-dashed" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Custom Course</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="cgpaView" class="view-stack hidden">
+          <div class="card courses-card">
+            <div class="courses-head">
+              <span class="courses-title">Semester SGPAs &amp; Credits</span>
+              <span id="cgpaSemMeta" class="mono muted">0 sems • 0.0 cr</span>
+            </div>
+
+            <div id="semestersList" class="semesters-list"></div>
+
+            <button id="addSemesterBtn" class="btn btn-dashed" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Semester</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="card readout-card">
+          <div id="readoutLabel" class="readout-label">Current SGPA</div>
+          <div id="gpaValue" class="readout-score mono">0.00</div>
+        </div>
+
+        <div id="sgpaGradingCard" class="card">
+          <div class="card-title">TIET Grading</div>
+          <div class="grade-grid mono">
+            <span>A+ / A : 10</span>
+            <span>A- : 9</span>
+            <span>B : 8</span>
+            <span>B- : 7</span>
+            <span>C : 6</span>
+            <span>D : 4</span>
+            <span>E : 2</span>
+            <span>F : 0</span>
+            <span class="grade-excluded">I / X : Excluded</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="mobile-gpa-bar" aria-hidden="true">
+    <div>
+      <div id="mobileLabel" class="mobile-gpa-label">Current SGPA</div>
+      <div id="mobileMeta" class="mono muted">0 courses • 0.0 cr</div>
+    </div>
+    <div id="mobileGpaValue" class="mono mobile-gpa-score">0.00</div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="historyTitle">Saved History</h2>
+        <div class="modal-header-actions">
+          <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          <button id="closeHistoryBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+        </div>
+      </div>
+      <p class="muted modal-sub">Click any saved snapshot to reload it.</p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

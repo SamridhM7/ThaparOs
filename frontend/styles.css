@@ -1,0 +1,780 @@
+:root[data-theme="dark"] {
+  --bg: #050609;
+  --surface: #0d1117;
+  --surface-2: #131923;
+  --border: #202733;
+  --text: #e8edf5;
+  --muted: #8993a2;
+  --accent: #16cbe3;
+  --accent-ink: #041014;
+  --accent-soft: rgba(22, 203, 227, 0.14);
+  --danger: #f87171;
+  --btn-bg: #131923;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f7;
+  --border: #dde2eb;
+  --text: #172033;
+  --muted: #667085;
+  --accent: #315fea;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(49, 95, 234, 0.12);
+  --danger: #dc2626;
+  --btn-bg: #f1f3f7;
+  --shadow: 0 8px 24px rgba(23, 32, 51, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+.topbar-inner {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0.85rem clamp(0.85rem, 2.5vw, 2.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.mode-switch {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.mode-btn:hover {
+  color: var(--text);
+}
+
+.mode-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+
+.theme-switch:hover {
+  border-color: var(--accent);
+}
+
+.theme-ico-wrap {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+/* Main Layout */
+.container {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: clamp(1.1rem, 2.5vw, 2rem) clamp(0.85rem, 2.5vw, 2.25rem) 4rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.page-header h1 {
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 23vw, 370px);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.main-col,
+.view-stack,
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.side-col {
+  position: sticky;
+  top: 4.9rem;
+}
+
+/* SGPA / CGPA segmented switch */
+.calc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.32rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.calc-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.65rem 1rem;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.calc-tab:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.calc-tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(0.95rem, 1.5vw, 1.35rem);
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+/* Filters */
+.filter-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+select,
+input {
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 0.62rem 0.8rem;
+  font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+select:focus,
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Courses */
+.courses-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+  flex-wrap: wrap;
+}
+
+.courses-title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.courses-list,
+.semesters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 92px 148px 40px;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-2);
+  transition: border-color 0.16s ease;
+}
+
+.course-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.course-code-input {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.5rem 0.65rem;
+}
+
+.course-name-input {
+  font-size: 0.94rem;
+  font-weight: 500;
+  padding: 0.5rem 0.7rem;
+}
+
+.course-credit-input {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88rem;
+  padding: 0.5rem 0.55rem;
+  text-align: center;
+}
+
+.course-grade-select {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88rem;
+  padding: 0.5rem 0.65rem;
+}
+
+/* CGPA Semester rows */
+.sem-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 40px;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.72rem 0.82rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-2);
+}
+
+.sem-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  background: radial-gradient(circle at 30% 30%, var(--accent-soft), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.sem-sgpa-input,
+.sem-credit-input {
+  padding: 0.62rem 0.82rem;
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 10px;
+  height: 38px;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.delete-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Readout & Sidebar */
+.readout-card {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface) 72%);
+}
+
+.readout-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.readout-score {
+  font-size: clamp(2.85rem, 3.8vw, 3.6rem);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.08;
+  margin-top: 0.35rem;
+}
+
+.grade-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.grade-grid span {
+  padding: 0.44rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.grade-excluded {
+  grid-column: span 2;
+  color: var(--muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 11px;
+  padding: 0.52rem 0.95rem;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-sm {
+  padding: 0.36rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.btn-ghost {
+  background: var(--btn-bg);
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-dashed {
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  border-style: dashed;
+  border-radius: 13px;
+  padding: 0.75rem;
+}
+
+.btn-dashed:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pill-count {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 60;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.65rem 1rem;
+  font-size: 0.88rem;
+  box-shadow: var(--shadow);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 9, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.15rem;
+  box-shadow: var(--shadow);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.modal-header-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+}
+
+.modal-sub {
+  margin: 0.35rem 0 0.85rem;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.88rem;
+}
+
+.history-load {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.history-load:hover .history-gpa {
+  text-decoration: underline;
+}
+
+.history-gpa {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.mobile-gpa-bar {
+  display: none;
+}
+
+/* Mobile-first triple-layered cards */
+@media (max-width: 920px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side-col {
+    position: static;
+  }
+
+  .readout-card {
+    display: none;
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+  }
+
+  .mode-switch {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0.48rem 0.45rem;
+    font-size: 0.84rem;
+  }
+
+  .filter-card {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .course-row {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-areas:
+      "name name"
+      "code credits"
+      "grade del";
+    gap: 0.55rem;
+    padding: 0.8rem;
+  }
+
+  .course-name-input {
+    grid-area: name;
+    font-size: 0.98rem;
+    font-weight: 600;
+    padding: 0.58rem 0.72rem;
+  }
+
+  .course-code-input {
+    grid-area: code;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .course-credit-input {
+    grid-area: credits;
+    text-align: center;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .course-grade-select {
+    grid-area: grade;
+    padding: 0.62rem 0.75rem;
+    font-size: 0.94rem;
+  }
+
+  .delete-btn {
+    grid-area: del;
+    width: 100%;
+    height: 42px;
+  }
+
+  .sem-row {
+    grid-template-columns: 46px minmax(0, 1fr) 40px;
+    grid-template-areas:
+      "badge sgpa del"
+      "badge credits del";
+    gap: 0.55rem 0.65rem;
+    padding: 0.72rem;
+  }
+
+  .sem-badge {
+    grid-area: badge;
+    align-self: center;
+  }
+
+  .sem-sgpa-input {
+    grid-area: sgpa;
+  }
+
+  .sem-credit-input {
+    grid-area: credits;
+  }
+
+  .sem-row .delete-btn {
+    grid-area: del;
+    height: 100%;
+    min-height: 76px;
+  }
+
+  .container {
+    padding-bottom: 5.75rem;
+  }
+
+  .mobile-gpa-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.15rem;
+    background: var(--surface);
+    border-top: 1px solid var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .mobile-gpa-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .mobile-gpa-score {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .toast {
+    bottom: 5.2rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    text-align: center;
+  }
+}
