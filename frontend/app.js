@@ -465,11 +465,11 @@ const COURSE_DATA = {
   AIML: {
     1: [
       { code: "UCB009", name: "Chemistry", credits: 4 },
-      { code: "UES103", name: "Programming for Problem Solving (C language)", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving (C Language)", credits: 4 },
       { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
       { code: "UEN008", name: "Energy and Environment", credits: 2 },
       { code: "UMA010", name: "Mathematics - I", credits: 3.5 },
-      { code: "UAI101", name: "Foundation of Machine Intelligence", credits: 2 }
+      { code: "UAI101", name: "Foundation of Machine Intelligence: Concepts, Techniques and Applications", credits: 2 }
     ],
     2: [
       { code: "UPH013", name: "Physics", credits: 4.5 },
@@ -492,10 +492,33 @@ const COURSE_DATA = {
       { code: "UCS415", name: "Design and Analysis of Algorithms", credits: 4 },
       { code: "UAI402", name: "Data Engineering", credits: 4 },
       { code: "UMA401", name: "Probability and Statistics", credits: 4 },
-      { code: "UTA024", name: "Engineering Design Project II", credits: 3 },
+      { code: "UTA024", name: "Engineering Design Project II (Edge Computing Design Project)", credits: 3 },
       { code: "UTD002", name: "Employability Development Skills", credits: 2 },
       { code: "UCS405", name: "Discrete Mathematical Structures", credits: 3.5 },
       { code: "UAI401", name: "Experiential Learning (DLI)", credits: 1 }
+    ],
+    5: [
+      { code: "UML501", name: "Deep Learning", credits: 4 },
+      { code: "UML502", name: "Natural Language Processing", credits: 4 },
+      { code: "UML503", name: "Computer Vision", credits: 4 },
+      { code: "UCS503", name: "Software Engineering", credits: 4 },
+      { code: "UAI501", name: "AI Ethics and Society", credits: 3 }
+    ],
+    6: [
+      { code: "UML601", name: "Reinforcement Learning", credits: 4 },
+      { code: "UML602", name: "Big Data Analytics", credits: 4 },
+      { code: "UML603", name: "AI for Robotics", credits: 3 },
+      { code: "UML604", name: "Cloud Computing for AI", credits: 3 },
+      { code: "UAI601", name: "AI Project Management", credits: 3 }
+    ],
+    7: [
+      { code: "UML701", name: "Advanced Topics in AI", credits: 3 },
+      { code: "UML702", name: "AI in Industry", credits: 3 },
+      { code: "UML703", name: "Research Methodology", credits: 3 },
+      { code: "UML797", name: "Capstone Project I", credits: 6 }
+    ],
+    8: [
+      { code: "UML898", name: "Capstone Project II / Internship", credits: 15 }
     ]
   },
 
@@ -506,7 +529,7 @@ const COURSE_DATA = {
       { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
       { code: "UEN008", name: "Energy and Environment", credits: 2 },
       { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 },
-      { code: "UAI101", name: "Foundation of Machine Intelligence", credits: 2 }
+      { code: "UAI101", name: "Foundation of Machine Intelligence: Concepts, Techniques and Applications", credits: 2 }
     ],
     2: [
       { code: "UPH013", name: "Physics", credits: 4.5 },
@@ -521,18 +544,18 @@ const COURSE_DATA = {
       { code: "UAI301", name: "Object Oriented Programming", credits: 4 },
       { code: "UCS301", name: "Data Structures", credits: 4 },
       { code: "UMA021", name: "Numerical Linear Algebra", credits: 4 },
-      { code: "UTA016", name: "Engineering Design Project I", credits: 3 },
-      { code: "UAI302", name: "Experiential Learning", credits: 1 },
+      { code: "UTA016", name: "Engineering Design Project I (2 self-effort hours)", credits: 3 },
+      { code: "UAI302", name: "Experiential Learning – Foundations and Practice", credits: 1 },
       { code: "UHU050", name: "Evolutionary Psychology", credits: 1 }
     ],
     4: [
       { code: "UCS415", name: "Design and Analysis of Algorithms", credits: 4 },
       { code: "UCS310", name: "Database Management Systems", credits: 4 },
       { code: "UMA401", name: "Probability and Statistics", credits: 4 },
-      { code: "UTA035", name: "Engineering Design Project II", credits: 3 },
+      { code: "UTA035", name: "Engineering Design Project II (Edge Computing Design Project)", credits: 3 },
       { code: "UTD002", name: "Employability Development Skills", credits: 2 },
       { code: "UCS405", name: "Discrete Mathematical Structures", credits: 3.5 },
-      { code: "UAI401", name: "Experiential Learning", credits: 1 }
+      { code: "UAI401", name: "Experiential Learning – Advanced Applications and Projects", credits: 1 }
     ],
     5: [
       { code: "UAI504", name: "Computer Networks", credits: 3 },
@@ -554,108 +577,598 @@ const COURSE_DATA = {
       { code: "UCS797", name: "Capstone Project", credits: 0, excludeFromGpa: true }
     ]
   },
-
   ECE: {
-    1: [{ code: "SCHEME_ECE_S1", name: "ECE Semester 1 (from UG ECE 2025.pdf)", credits: 18 }],
-    2: [{ code: "SCHEME_ECE_S2", name: "ECE Semester 2 (from UG ECE 2025.pdf)", credits: 18 }],
-    3: [{ code: "SCHEME_ECE_S3", name: "ECE Semester 3 (from UG ECE 2025.pdf)", credits: 23.5 }],
-    4: [{ code: "SCHEME_ECE_S4", name: "ECE Semester 4 (from UG ECE 2025.pdf)", credits: 27.5 }],
-    5: [{ code: "SCHEME_ECE_S5", name: "ECE Semester 5 (from UG ECE 2025.pdf)", credits: 30.5 }],
-    6: [{ code: "SCHEME_ECE_S6", name: "ECE Semester 6 (from UG ECE 2025.pdf)", credits: 21 }],
-    7: [{ code: "SCHEME_ECE_S7", name: "ECE Semester 7 (from UG ECE 2025.pdf)", credits: 20 }],
-    8: [{ code: "SCHEME_ECE_S8", name: "ECE Semester 8 (from UG ECE 2025.pdf)", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UES012", name: "Engineering Materials", credits: 4.5 },
+      { code: "UMA035", name: "Optimization Techniques", credits: 4 },
+      { code: "UEC311", name: "Circuit Analysis and Synthesis", credits: 2.5 },
+      { code: "UEC612", name: "Digital System Design", credits: 4.5 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 },
+      { code: "UTA016", name: "Engineering Design Project - I", credits: 3 },
+      { code: "UCS321", name: "AI for Engineers", credits: 3 }
+    ],
+    4: [
+      { code: "UNC401", name: "Data Structures", credits: 4 },
+      { code: "UMA033", name: "Numerical and Statistical Methods", credits: 4 },
+      { code: "UEC404", name: "Signals and Systems", credits: 4.5 },
+      { code: "UEC318", name: "Information and Communication Theory", credits: 3.5 },
+      { code: "UEC301", name: "Analog Electronic Circuits", credits: 4.5 },
+      { code: "UTA024", name: "Engineering Design Project - II", credits: 3 },
+      { code: "UHU052", name: "Evolutionary Basics of Human Behaviour", credits: 1 },
+      { code: "UCSXXX", name: "Ethics and Risk Mitigation in AI for Engineers", credits: 3 }
+    ],
+    5: [
+      { code: "UEC519", name: "Analog and Digital Communication Systems", credits: 4.5 },
+      { code: "UEC502", name: "Digital Signal Processing", credits: 4.5 },
+      { code: "UEC512", name: "Linear Integrated Circuits and Applications", credits: 4 },
+      { code: "UEC513", name: "Embedded Systems", credits: 4 },
+      { code: "UEC750", name: "MOS Circuit Design", credits: 4.5 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 },
+      { code: "UECXXX", name: "Domain Specific Applications for Engineering Graduates (Track 3B)", credits: 3 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3 }
+    ],
+    6: [
+      { code: "UEC867", name: "Modern Control Theory", credits: 2.5 },
+      { code: "UEC307", name: "Electromagnetic Field Theory and Transmission Lines", credits: 3.5 },
+      { code: "UEC640", name: "IoT Based Systems", credits: 3 },
+      { code: "UEC610", name: "Computer Architecture", credits: 3 },
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 },
+      { code: "UEC797", name: "Capstone Project (Starts)", credits: 0, excludeFromGpa: true }
+    ],
+    7: [
+      { code: "UEC719", name: "5G Wireless Communication", credits: 4 },
+      { code: "UEC720", name: "Antenna and Wave Propagation", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 },
+      { code: "UEC797", name: "Capstone Project", credits: 8 }
+    ],
+    8: [
+      { code: "UEC890", name: "Project Semester / Start-up Semester", credits: 15 }
+    ]
   },
 
   ENC: {
-    1: [{ code: "SCHEME_ENC_S1", name: "ENC Semester 1 (from ENC_2025_scheme.pdf)", credits: 19 }],
-    2: [{ code: "SCHEME_ENC_S2", name: "ENC Semester 2 (from ENC_2025_scheme.pdf)", credits: 18 }],
-    3: [{ code: "SCHEME_ENC_S3", name: "ENC Semester 3 (from ENC_2025_scheme.pdf)", credits: 25 }],
-    4: [{ code: "SCHEME_ENC_S4", name: "ENC Semester 4 (from ENC_2025_scheme.pdf)", credits: 27 }],
-    5: [{ code: "SCHEME_ENC_S5", name: "ENC Semester 5 (from ENC_2025_scheme.pdf)", credits: 22 }],
-    6: [{ code: "SCHEME_ENC_S6", name: "ENC Semester 6 (from ENC_2025_scheme.pdf)", credits: 20 }],
-    7: [{ code: "SCHEME_ENC_S7", name: "ENC Semester 7 (from ENC_2025_scheme.pdf)", credits: 20 }],
-    8: [{ code: "SCHEME_ENC_S8", name: "ENC Semester 8 (from ENC_2025_scheme.pdf)", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 },
+      { code: "BOOTCAMP", name: "Boot Camp", credits: 1 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UNC401", name: "Data Structures", credits: 4 },
+      { code: "UNC305", name: "Discrete Mathematics", credits: 3.5 },
+      { code: "UNC302", name: "Object Oriented Programming", credits: 4 },
+      { code: "UNC501", name: "Operating Systems", credits: 4 },
+      { code: "UEC304", name: "Electronics Devices and Circuits", credits: 4.5 },
+      { code: "UCS321", name: "AI for Engineers", credits: 3 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 }
+    ],
+    4: [
+      { code: "UEC716", name: "Database Management Systems", credits: 4 },
+      { code: "UNC***", name: "Probability and Statistics", credits: 3.5 },
+      { code: "UNC***", name: "Design and Analysis of Algorithms", credits: 4 },
+      { code: "UEC***", name: "Digital System Design", credits: 4.5 },
+      { code: "UNC***", name: "Machine Learning", credits: 4 },
+      { code: "UTA***", name: "Engineering Design Project (Buggy)", credits: 3 },
+      { code: "UHU052", name: "The Evolutionary Basis of Human Behavior for Engineers", credits: 1 },
+      { code: "UCS421", name: "Ethics and Risk Mitigation in AI", credits: 3 }
+    ],
+    5: [
+      { code: "UNC303", name: "Computer and Communication Networks", credits: 3 },
+      { code: "UNC***", name: "Computer Architecture", credits: 3.5 },
+      { code: "UEC***", name: "Signal System and Processing", credits: 4.5 },
+      { code: "UNC***", name: "Elective-I", credits: 3 },
+      { code: "UEC523", name: "Applications of AI for Electronic Systems", credits: 3 },
+      { code: "UEC***", name: "Practices in Electronics Fabrication", credits: 2 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 }
+    ],
+    6: [
+      { code: "UEC***", name: "Digital Communication", credits: 4.5 },
+      { code: "UEC***", name: "Embedded Systems and IoT", credits: 4 },
+      { code: "UNC***", name: "Theory of Computation", credits: 3.5 },
+      { code: "UNC***", name: "Elective-II", credits: 3 },
+      { code: "UNC***", name: "Elective-III", credits: 3 },
+      { code: "UNC***", name: "Programming Practices Lab - I", credits: 2 },
+      { code: "UEC797", name: "Capstone Project (Starts)", credits: 0, excludeFromGpa: true }
+    ],
+    7: [
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UNC***", name: "Elective-IV", credits: 3 },
+      { code: "OEC***", name: "Generic Elective", credits: 2 },
+      { code: "UNC***", name: "Elective-V (Department Specific Elective)", credits: 3 },
+      { code: "UNC***", name: "Programming Practices Lab-II", credits: 1 },
+      { code: "UEC797", name: "Capstone Project (End)", credits: 8 }
+    ],
+    8: [
+      { code: "UNC***", name: "Internship Semester / Project Semester", credits: 15 }
+    ]
   },
 
   EVD: {
-    1: [{ code: "SCHEME_EVD_S1", name: "EVD Semester 1 (from UG EVD 2024-2028 .pdf)", credits: 18 }],
-    2: [{ code: "SCHEME_EVD_S2", name: "EVD Semester 2 (from UG EVD 2024-2028 .pdf)", credits: 18 }],
-    3: [{ code: "SCHEME_EVD_S3", name: "EVD Semester 3 (from UG EVD 2024-2028 .pdf)", credits: 24 }],
-    4: [{ code: "SCHEME_EVD_S4", name: "EVD Semester 4 (from UG EVD 2024-2028 .pdf)", credits: 29.5 }],
-    5: [{ code: "SCHEME_EVD_S5", name: "EVD Semester 5 (from UG EVD 2024-2028 .pdf)", credits: 27.5 }],
-    6: [{ code: "SCHEME_EVD_S6", name: "EVD Semester 6 (from UG EVD 2024-2028 .pdf)", credits: 17.5 }],
-    7: [{ code: "SCHEME_EVD_S7", name: "EVD Semester 7 (from UG EVD 2024-2028 .pdf)", credits: 20.5 }],
-    8: [{ code: "SCHEME_EVD_S8", name: "EVD Semester 8 (from UG EVD 2024-2028 .pdf)", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UMA035", name: "Optimization Techniques", credits: 4 },
+      { code: "UEC612", name: "Digital System Design", credits: 4.5 },
+      { code: "UVD301", name: "Electronic Devices for Integrated Circuits", credits: 4.5 },
+      { code: "UCS321", name: "AI for Engineers", credits: 3 },
+      { code: "UVD302", name: "Semiconductor Materials Synthesis & Characterization", credits: 3 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 },
+      { code: "UTA016", name: "Engineering Design Project - I", credits: 3 }
+    ],
+    4: [
+      { code: "UEC513", name: "Embedded Systems", credits: 4 },
+      { code: "UMA033", name: "Numerical and Statistical Methods", credits: 4 },
+      { code: "UVD401", name: "IC Fabrication Technology & Packaging", credits: 4 },
+      { code: "UEC404", name: "Signals and Systems", credits: 4.5 },
+      { code: "UEC307", name: "EMFT & Transmission Lines", credits: 3.5 },
+      { code: "UTA024", name: "Engineering Design Project - II", credits: 3 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 },
+      { code: "UEC311", name: "Circuit Analysis & Synthesis", credits: 2.5 }
+    ],
+    5: [
+      { code: "UEC502", name: "Digital Signal Processing", credits: 4.5 },
+      { code: "UEC610", name: "Computer Architecture", credits: 3 },
+      { code: "UVD501", name: "CMOS Digital Integrated Circuits", credits: 4.5 },
+      { code: "UNC503", name: "Artificial Intelligence & Machine Learning", credits: 4 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 },
+      { code: "UEC867", name: "Modern Control Theory", credits: 2.5 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3 }
+    ],
+    6: [
+      { code: "UVD601", name: "VLSI Verification & Testing", credits: 4 },
+      { code: "UVD602", name: "Analog CMOS Design", credits: 4.5 },
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UEC797", name: "Capstone Project (Start)", credits: 0, excludeFromGpa: true },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 }
+    ],
+    7: [
+      { code: "UEC519", name: "Analog & Digital Communication", credits: 4.5 },
+      { code: "UVD701", name: "CAD for VLSI", credits: 3 },
+      { code: "UEC797", name: "Capstone Project", credits: 8 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 }
+    ],
+    8: [
+      { code: "UEC890", name: "Project Semester / Start-up Semester", credits: 15 }
+    ]
   },
 
   MEE: {
-    1: [{ code: "SCHEME_MEE_S1", name: "MEE Semester 1 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 18 }],
-    2: [{ code: "SCHEME_MEE_S2", name: "MEE Semester 2 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 18 }],
-    3: [{ code: "SCHEME_MEE_S3", name: "MEE Semester 3 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 23.5 }],
-    4: [{ code: "SCHEME_MEE_S4", name: "MEE Semester 4 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 28 }],
-    5: [{ code: "SCHEME_MEE_S5", name: "MEE Semester 5 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 24 }],
-    6: [{ code: "SCHEME_MEE_S6", name: "MEE Semester 6 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 26 }],
-    7: [{ code: "SCHEME_MEE_S7", name: "MEE Semester 7 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 23.5 }],
-    8: [{ code: "SCHEME_MEE_S8", name: "MEE Semester 8 (from BE_MEE_Scheme_2025_Latest.pdf)", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UES009", name: "Mechanics", credits: 2.5 },
+      { code: "UMA034", name: "Optimization Methods", credits: 4 },
+      { code: "UME309", name: "Engineering Fluid Mechanics", credits: 3 },
+      { code: "UME410", name: "Mechatronic Systems", credits: 4 },
+      { code: "UME310", name: "Manufacturing Technology", credits: 3 },
+      { code: "UME311", name: "Thermodynamics", credits: 3.5 },
+      { code: "UME517", name: "Materials Engineering and Metallurgy", credits: 2.5 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 }
+    ],
+    4: [
+      { code: "UTA027", name: "Artificial Intelligence", credits: 4 },
+      { code: "UTA016", name: "Engineering Design Project - I", credits: 3 },
+      { code: "UMA011", name: "Numerical Analysis", credits: 4 },
+      { code: "UME414", name: "Solids and Structures", credits: 4 },
+      { code: "UME308", name: "Mechanics of Machines", credits: 4 },
+      { code: "UME405", name: "Computer Aided Design & Analysis", credits: 5 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 }
+    ],
+    5: [
+      { code: "UME408", name: "Machine Design - I", credits: 4 },
+      { code: "UTA024", name: "Engineering Design Project - II", credits: 3 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 },
+      { code: "UME404", name: "Mechanics of Deformable Bodies", credits: 3.5 },
+      { code: "UME718", name: "Applied Thermodynamics", credits: 4 },
+      { code: "UME720", name: "Heat Transfer", credits: 4 },
+      { code: "UME511", name: "Automobile Engineering", credits: 3.5 }
+    ],
+    6: [
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UME606", name: "Machine Design - II", credits: 4 },
+      { code: "UME719", name: "Refrigeration and Air Conditioning", credits: 4 },
+      { code: "UME515", name: "Industrial Engineering", credits: 2.5 },
+      { code: "UME723", name: "Fluid Machines", credits: 4 },
+      { code: "UME513", name: "Dynamics & Vibrations", credits: 4 },
+      { code: "UME793", name: "Capstone Project (Start)", credits: 0, excludeFromGpa: true },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3 }
+    ],
+    7: [
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 },
+      { code: "ELECTIVE-V", name: "Professional Elective V", credits: 3 },
+      { code: "UME793", name: "Capstone Project", credits: 8 }
+    ],
+    8: [
+      { code: "UME699", name: "Project Semester / Start-up Semester", credits: 15 }
+    ]
   },
 
   MCE: {
-    1: [{ code: "SCHEME_MCE_S1", name: "Mechatronics Semester 1", credits: 18 }],
-    2: [{ code: "SCHEME_MCE_S2", name: "Mechatronics Semester 2", credits: 18 }],
-    3: [{ code: "SCHEME_MCE_S3", name: "Mechatronics Semester 3", credits: 24 }],
-    4: [{ code: "SCHEME_MCE_S4", name: "Mechatronics Semester 4", credits: 28 }],
-    5: [{ code: "SCHEME_MCE_S5", name: "Mechatronics Semester 5", credits: 26 }],
-    6: [{ code: "SCHEME_MCE_S6", name: "Mechatronics Semester 6", credits: 22 }],
-    7: [{ code: "SCHEME_MCE_S7", name: "Mechatronics Semester 7", credits: 27.5 }],
-    8: [{ code: "SCHEME_MCE_S8", name: "Mechatronics Semester 8", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UES009", name: "Mechanics", credits: 2.5 },
+      { code: "UMA034", name: "Optimization Methods", credits: 4 },
+      { code: "UMT308", name: "Theory of Machines", credits: 3.5 },
+      { code: "UMT305", name: "Applied Thermal and Fluid Engineering", credits: 4.5 },
+      { code: "UMT306", name: "Signal Conditioning and Data Acquisition", credits: 3 },
+      { code: "UMT307", name: "Analog and Digital Circuit Design", credits: 3.5 },
+      { code: "UME517", name: "Materials Engineering and Metallurgy", credits: 2.5 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 }
+    ],
+    4: [
+      { code: "UTA016", name: "Engineering Design Project I", credits: 3 },
+      { code: "UMA011", name: "Numerical Analysis", credits: 4 },
+      { code: "UTA018", name: "Object Oriented Programming", credits: 4 },
+      { code: "UME405", name: "Computer Aided Design & Analysis", credits: 5 },
+      { code: "UMT404", name: "Data Structures", credits: 3 },
+      { code: "UMT405", name: "Sensors and Actuators", credits: 3 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3 }
+    ],
+    5: [
+      { code: "UTA024", name: "Engineering Design Project II", credits: 3 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 },
+      { code: "UMT503", name: "Automatic Control Systems", credits: 4 },
+      { code: "UMT403", name: "Stress Analysis and Mechanical Design", credits: 4 },
+      { code: "UMT504", name: "Robotics Engineering", credits: 3.5 },
+      { code: "UME511", name: "Automobile Engineering", credits: 3.5 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 }
+    ],
+    6: [
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UEC702", name: "Microcontroller and Embedded Systems", credits: 4 },
+      { code: "UMT802", name: "Industrial Automation", credits: 4 },
+      { code: "UCS713", name: "Machine Learning and Image Processing", credits: 4 },
+      { code: "UMT602", name: "Signals, Systems and Processing", credits: 4 },
+      { code: "UMT893", name: "Capstone Project (Start)", credits: 0, excludeFromGpa: true },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3 }
+    ],
+    7: [
+      { code: "UEE708", name: "Power Electronics and Drives", credits: 4 },
+      { code: "UME722", name: "System Modelling and Simulation", credits: 3.5 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 },
+      { code: "ELECTIVE-V", name: "Professional Elective V", credits: 3 },
+      { code: "UMT893", name: "Capstone Project", credits: 8 }
+    ],
+    8: [
+      { code: "UMT698", name: "Project Semester / Startup Semester", credits: 15 }
+    ]
   },
 
   RAI: {
-    1: [{ code: "SCHEME_RAI_S1", name: "RAI Semester 1", credits: 18 }],
-    2: [{ code: "SCHEME_RAI_S2", name: "RAI Semester 2", credits: 18 }],
-    3: [{ code: "SCHEME_RAI_S3", name: "RAI Semester 3", credits: 25.5 }],
-    4: [{ code: "SCHEME_RAI_S4", name: "RAI Semester 4", credits: 24 }],
-    5: [{ code: "SCHEME_RAI_S5", name: "RAI Semester 5", credits: 26.5 }],
-    6: [{ code: "SCHEME_RAI_S6", name: "RAI Semester 6", credits: 24.5 }],
-    7: [{ code: "SCHEME_RAI_S7", name: "RAI Semester 7", credits: 26 }],
-    8: [{ code: "SCHEME_RAI_S8", name: "RAI Semester 8", credits: 15 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA010", name: "Mathematics-I", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA004", name: "Mathematics-II", credits: 3.5 }
+    ],
+    3: [
+      { code: "UES009", name: "Mechanics", credits: 2.5 },
+      { code: "UMA034", name: "Optimization Methods", credits: 4 },
+      { code: "UMT308", name: "Theory of Machines", credits: 3.5 },
+      { code: "URA301", name: "Smart Materials for Robotics", credits: 3 },
+      { code: "UMT404", name: "Data Structures", credits: 3 },
+      { code: "URA302", name: "Python Programming", credits: 3 },
+      { code: "UTA030", name: "Engineering Design Project (Buggy)", credits: 3 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 }
+    ],
+    4: [
+      { code: "UCS411", name: "Artificial Intelligence", credits: 4 },
+      { code: "UMA011", name: "Numerical Analysis", credits: 4 },
+      { code: "URA401", name: "Data Science", credits: 3.5 },
+      { code: "URA402", name: "Robotics Sensors and Actuators", credits: 3 },
+      { code: "UME405", name: "Computer Aided Design & Analysis", credits: 5 },
+      { code: "UME518", name: "Introduction to Robotics", credits: 3.5 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3 }
+    ],
+    5: [
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 },
+      { code: "URA501", name: "Applied Artificial Intelligence", credits: 4 },
+      { code: "UML501", name: "Machine Learning", credits: 4 },
+      { code: "UMT403", name: "Stress Analysis and Mechanical Design", credits: 4 },
+      { code: "UMT802", name: "Industrial Automation", credits: 4 },
+      { code: "UME725", name: "Robot Dynamics and Control", credits: 3.5 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 }
+    ],
+    6: [
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UEC702", name: "Microcontroller and Embedded Systems", credits: 4 },
+      { code: "UMT503", name: "Automatic Control Systems", credits: 4 },
+      { code: "UCS532", name: "Computer Vision", credits: 3 },
+      { code: "URA601", name: "Robotic Systems Simulation", credits: 3 },
+      { code: "UMT893", name: "Capstone Project (Start)", credits: 0, excludeFromGpa: true },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3 }
+    ],
+    7: [
+      { code: "URA701", name: "Autonomous Systems and Machine Vision", credits: 3 },
+      { code: "UME722", name: "System Modelling and Simulation", credits: 3.5 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 },
+      { code: "ELECTIVE-V", name: "Professional Elective V", credits: 3 },
+      { code: "UMT893", name: "Capstone Project (End)", credits: 8 }
+    ],
+    8: [
+      { code: "UMT698", name: "Project / Internship / Start-up Semester", credits: 15 }
+    ]
   },
 
   CIVIL: {
-    1: [{ code: "SCHEME_CIVIL_S1", name: "Civil Semester 1", credits: 18 }],
-    2: [{ code: "SCHEME_CIVIL_S2", name: "Civil Semester 2", credits: 18 }],
-    3: [{ code: "SCHEME_CIVIL_S3", name: "Civil Semester 3", credits: 23 }],
-    4: [{ code: "SCHEME_CIVIL_S4", name: "Civil Semester 4", credits: 22.5 }],
-    5: [{ code: "SCHEME_CIVIL_S5", name: "Civil Semester 5", credits: 25 }],
-    6: [{ code: "SCHEME_CIVIL_S6", name: "Civil Semester 6", credits: 22 }],
-    7: [{ code: "SCHEME_CIVIL_S7", name: "Civil Semester 7", credits: 15 }],
-    8: [{ code: "SCHEME_CIVIL_S8", name: "Civil Semester 8", credits: 23.5 }]
+    1: [
+      { code: "UPH013", name: "Applied Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UES102", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA022", name: "Calculus for Engineers", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Applied Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UES013", name: "Electrical & Electronics Engineering", credits: 4.5 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA023", name: "Differential Equations and Linear Algebra", credits: 3.5 }
+    ],
+    3: [
+      { code: "UCE311", name: "Fluid Mechanics", credits: 4 },
+      { code: "UCE306", name: "Architecture Drawing and Building Construction", credits: 3 },
+      { code: "UCE308", name: "Building Materials", credits: 3 },
+      { code: "UCE312", name: "Solid Mechanics", credits: 4 },
+      { code: "UMA035", name: "Optimization Techniques", credits: 4 },
+      { code: "UES012", name: "Engineering Materials", credits: 4.5 },
+      { code: "UTD003", name: "Aptitude Skills Building", credits: 2 }
+    ],
+    4: [
+      { code: "UCE303", name: "Structural Analysis", credits: 4.5 },
+      { code: "UCE405", name: "Surveying", credits: 4.5 },
+      { code: "UCE406", name: "Design of Concrete Structures", credits: 4 },
+      { code: "UMA012", name: "Numerical and Statistical Computations", credits: 4 },
+      { code: "UTA027", name: "Artificial Intelligence", credits: 3 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 }
+    ],
+    5: [
+      { code: "UCE501", name: "Soil Mechanics", credits: 4.5 },
+      { code: "UCE401", name: "Hydrology and Ground Water", credits: 3.5 },
+      { code: "UCE511", name: "Transportation Engineering I", credits: 3.5 },
+      { code: "UCE512", name: "Design of Steel Structures", credits: 3.5 },
+      { code: "UCE513", name: "Construction Management", credits: 4 },
+      { code: "UTA025", name: "Innovation and Entrepreneurship", credits: 3 },
+      { code: "UCE592", name: "Survey Project", credits: 3 }
+    ],
+    6: [
+      { code: "UCE614", name: "Hydraulic Engineering", credits: 4 },
+      { code: "UCE605", name: "Transportation Engineering II", credits: 3.5 },
+      { code: "UCE615", name: "Water and Waste Water Engineering", credits: 4 },
+      { code: "UCE613", name: "Foundation Engineering", credits: 4 },
+      { code: "ELECTIVE-I", name: "Professional Elective I", credits: 3.5 },
+      { code: "UCE693", name: "Group Design Project", credits: 3 }
+    ],
+    7: [
+      { code: "UCE799", name: "Project Semester", credits: 15 }
+    ],
+    8: [
+      { code: "UCE809", name: "Seismic Resistant Design of Structures", credits: 3.5 },
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "ELECTIVE-II", name: "Professional Elective II", credits: 3.5 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3.5 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 },
+      { code: "UCE892", name: "Capstone Project", credits: 8 }
+    ]
   },
 
   CHEM: {
-    1: [{ code: "SCHEME_CHEM_S1", name: "Chemical Semester 1", credits: 18 }],
-    2: [{ code: "SCHEME_CHEM_S2", name: "Chemical Semester 2", credits: 18 }],
-    3: [{ code: "SCHEME_CHEM_S3", name: "Chemical Semester 3", credits: 27 }],
-    4: [{ code: "SCHEME_CHEM_S4", name: "Chemical Semester 4", credits: 25.5 }],
-    5: [{ code: "SCHEME_CHEM_S5", name: "Chemical Semester 5", credits: 22 }],
-    6: [{ code: "SCHEME_CHEM_S6", name: "Chemical Semester 6", credits: 22 }],
-    7: [{ code: "SCHEME_CHEM_S7", name: "Chemical Semester 7", credits: 15 }],
-    8: [{ code: "SCHEME_CHEM_S8", name: "Chemical Semester 8", credits: 25 }]
+    1: [
+      { code: "UPH004", name: "Applied Physics", credits: 4.5 },
+      { code: "UTA003", name: "Computer Programming", credits: 4 },
+      { code: "UEC001", name: "Electronic Engineering", credits: 4.5 },
+      { code: "UTA015", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UMA010", name: "Mathematics I", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB008", name: "Applied Chemistry", credits: 4.5 },
+      { code: "UTA027", name: "Artificial Intelligence", credits: 4 },
+      { code: "UEE001", name: "Electrical Engineering", credits: 4.5 },
+      { code: "UEN002", name: "Energy and Environment", credits: 3 },
+      { code: "UTA016", name: "Engineering Design Project I", credits: 3 },
+      { code: "UMA004", name: "Mathematics II", credits: 3.5 },
+      { code: "UES009", name: "Mechanics", credits: 2.5 }
+    ],
+    3: [
+      { code: "UTA024", name: "Engineering Design Project II", credits: 3 },
+      { code: "UTA026", name: "Manufacturing Processes", credits: 3 },
+      { code: "UMA035", name: "Optimization Techniques", credits: 4 },
+      { code: "UCH301", name: "Material and Energy Balances", credits: 3.5 },
+      { code: "UCH302", name: "Process Fluid Mechanics", credits: 4.5 },
+      { code: "UCH305", name: "Chemical Engineering Thermodynamics I", credits: 3.5 }
+    ],
+    4: [
+      { code: "UES012", name: "Engineering Materials", credits: 4.5 },
+      { code: "UMA011", name: "Numerical Analysis", credits: 4 },
+      { code: "UCH408", name: "Chemical Engineering Thermodynamics II", credits: 3.5 },
+      { code: "UCH402", name: "Heat Transfer", credits: 4.5 },
+      { code: "UCH502", name: "Mass Transfer I", credits: 3.5 },
+      { code: "UTA025", name: "Innovation & Entrepreneurship", credits: 3 }
+    ],
+    5: [
+      { code: "UCH501", name: "Chemical Reaction Engineering I", credits: 4.5 },
+      { code: "UCH401", name: "Fluid and Particle Mechanics", credits: 4.5 },
+      { code: "UCH503", name: "Industrial Pollution Abatement", credits: 4.5 },
+      { code: "UCH506", name: "Process Instrumentation and Control", credits: 4.5 },
+      { code: "UCH405", name: "Energy Resources", credits: 4.5 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 }
+    ],
+    6: [
+      { code: "UCH601", name: "Chemical Reaction Engineering II", credits: 3.5 },
+      { code: "UCH608", name: "Mass Transfer II", credits: 4.5 },
+      { code: "UCH603", name: "Transport Phenomena", credits: 3.5 },
+      { code: "UCH605", name: "Process Utility & Industrial Safety", credits: 3.5 },
+      { code: "UCH802", name: "Process Modeling and Simulation", credits: 4 },
+      { code: "UCH404", name: "Chemical Process Industries", credits: 3 },
+      { code: "UCH893", name: "Capstone Project (Start)", credits: 0, excludeFromGpa: true }
+    ],
+    7: [
+      { code: "UCH796", name: "Project Semester (Industry / Research)", credits: 15 }
+    ],
+    8: [
+      { code: "UCH604", name: "Biochemical Engineering", credits: 4.5 },
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UCH801", name: "Process Engineering & Plant Design", credits: 3.5 },
+      { code: "UCH893", name: "Capstone Project", credits: 8 },
+      { code: "ELECTIVE-III", name: "Professional Elective III", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective IV", credits: 3 }
+    ]
   },
 
   BIOTECH: {
-    1: [{ code: "SCHEME_BTD_S1", name: "Biotech Semester 1", credits: 18 }],
-    2: [{ code: "SCHEME_BTD_S2", name: "Biotech Semester 2", credits: 21.5 }],
-    3: [{ code: "SCHEME_BTD_S3", name: "Biotech Semester 3", credits: 22.5 }],
-    4: [{ code: "SCHEME_BTD_S4", name: "Biotech Semester 4", credits: 18 }],
-    5: [{ code: "SCHEME_BTD_S5", name: "Biotech Semester 5", credits: 18 }],
-    6: [{ code: "SCHEME_BTD_S6", name: "Biotech Semester 6", credits: 22 }]
+    1: [
+      { code: "UPH013", name: "Physics", credits: 4.5 },
+      { code: "UES101", name: "Engineering Drawing", credits: 4 },
+      { code: "UHU003", name: "Professional Communication", credits: 3 },
+      { code: "UBT008", name: "Cell Biology and Genetics", credits: 3 },
+      { code: "UMA010", name: "Mathematics-I (or UMA005 for NEET students)", credits: 3.5 }
+    ],
+    2: [
+      { code: "UCB009", name: "Chemistry", credits: 4 },
+      { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
+      { code: "UBT009", name: "Biochemistry-I", credits: 3 },
+      { code: "UEN008", name: "Energy and Environment", credits: 2 },
+      { code: "UMA004", name: "Mathematics-II (or UMA006 for NEET students)", credits: 3.5 },
+      { code: "UBT202", name: "Microbiology", credits: 3 },
+      { code: "UBT203", name: "Biochemistry and Microbiology Lab", credits: 2 }
+    ],
+    3: [
+      { code: "UCH301", name: "Material and Energy Balances", credits: 3.5 },
+      { code: "UBT308", name: "Food Science and Nutrition", credits: 3 },
+      { code: "UBT309", name: "Immunotechnology", credits: 3 },
+      { code: "UBT310", name: "Biochemistry-II", credits: 3 },
+      { code: "UBT307", name: "Molecular Biology", credits: 3 },
+      { code: "UPH012", name: "Biophysics and Biomaterials", credits: 3 },
+      { code: "UTD002", name: "Employability Development Skills", credits: 2 },
+      { code: "UBT311", name: "Molecular Biology, Food Science and Immunology Lab", credits: 2 }
+    ],
+    4: [
+      { code: "UBT406", name: "Bioanalytical Techniques", credits: 3 },
+      { code: "UBT408", name: "Genetic & Metabolic Engineering", credits: 3 },
+      { code: "UBT409", name: "Animal Biotechnology", credits: 3 },
+      { code: "UBT410", name: "Plant Biotechnology", credits: 3 },
+      { code: "UTA027", name: "Artificial Intelligence", credits: 4 },
+      { code: "UHU050", name: "Evolutionary Psychology", credits: 1 },
+      { code: "UBT411", name: "Animal and Plant Biotechnology Lab", credits: 2 }
+    ],
+    5: [
+      { code: "UBT515", name: "Biostatistics", credits: 2 },
+      { code: "UBT516", name: "Bioinformatics", credits: 3 },
+      { code: "UBT517", name: "Bioprocess Engineering", credits: 3.5 },
+      { code: "UBT407", name: "Transducers and Biosensors", credits: 4 },
+      { code: "UTA025", name: "Innovation and Entrepreneurship", credits: 3 },
+      { code: "GENERIC", name: "Generic Elective", credits: 2 },
+      { code: "ELECTIVE-I", name: "Professional Elective-I", credits: 3 },
+      { code: "UBT518", name: "Biostatistics and Omics Lab", credits: 1.5 }
+    ],
+    6: [
+      { code: "UHU005", name: "Humanities for Engineers", credits: 3 },
+      { code: "UBT618", name: "Downstream Processing", credits: 3 },
+      { code: "UBT619", name: "Pharmaceutical Technology", credits: 3 },
+      { code: "UBT614", name: "Biosafety, Bioethics & IPR", credits: 2 },
+      { code: "UBT891", name: "Capstone Project (Starts)", credits: 0, excludeFromGpa: true },
+      { code: "ELECTIVE-II", name: "Professional Elective-II", credits: 3 },
+      { code: "UBT615", name: "Journal Club", credits: 2 },
+      { code: "UBT620", name: "Process Lab", credits: 2 }
+    ],
+    7: [
+      { code: "UBT796", name: "Project Semester / Start-up Semester", credits: 15 }
+    ],
+    8: [
+      { code: "UBT802", name: "Nanobiotechnology", credits: 3.5 },
+      { code: "UBT832", name: "Concepts in Biomedical Instrumentation", credits: 4 },
+      { code: "UBT610", name: "Industrial Biotechnology", credits: 3 },
+      { code: "ELECTIVE-III", name: "Professional Elective-III", credits: 3 },
+      { code: "ELECTIVE-IV", name: "Professional Elective-IV", credits: 3 },
+      { code: "UBT891", name: "Capstone Project", credits: 8 }
+    ]
   }
 };
 
 const BRANCH_META = {
   COE:     { emoji: "💻", name: "Computer Engineering", abbr: "COE" },
-  COPC:     { emoji: "🖥️", name: "Computer Science & Engineering", abbr: "COPC" },
+  COPC:    { emoji: "🖥️", name: "Computer Science & Engineering", abbr: "COPC" },
   CSBS:    { emoji: "📊", name: "Computer Science & Business Systems", abbr: "CSBS" },
   ENC:     { emoji: "🔌", name: "Electronics & Computer Engineering", abbr: "ENC" },
   BIOTECH: { emoji: "🧬", name: "Biotechnology", abbr: "BT" },
