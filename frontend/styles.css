@@ -407,6 +407,85 @@ input:focus {
   padding: 0.62rem 0.82rem;
 }
 
+/* Predictor & Grade Solver */
+.predictor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.predictor-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.predict-result {
+  margin-top: 0.85rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+
+.solver-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.solver-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+}
+
+.solver-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 74px 136px 96px;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.58rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.86rem;
+}
+
+.solver-pill {
+  text-align: center;
+  padding: 0.35rem 0.45rem;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.impossible-card {
+  text-align: center;
+  padding: 1.75rem 1rem 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.sad-cat-gif {
+  display: block;
+  width: min(260px, 75vw);
+  max-height: 280px;
+  margin: 0 auto 0.75rem;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.impossible-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
 .delete-btn {
   display: inline-flex;
   align-items: center;
@@ -634,7 +713,6 @@ input:focus {
   display: none;
 }
 
-/* Mobile-first triple-layered cards */
 @media (max-width: 920px) {
   .layout-grid {
     grid-template-columns: 1fr;
@@ -665,9 +743,14 @@ input:focus {
     font-size: 0.84rem;
   }
 
-  .filter-card {
+  .filter-card,
+  .predictor-grid {
     grid-template-columns: 1fr;
     gap: 0.75rem;
+  }
+
+  .solver-row {
+    grid-template-columns: 1fr 120px;
   }
 
   .course-row {

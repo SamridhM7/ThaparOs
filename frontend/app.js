@@ -577,6 +577,7 @@ const COURSE_DATA = {
       { code: "UCS797", name: "Capstone Project", credits: 0, excludeFromGpa: true }
     ]
   },
+
   ECE: {
     1: [
       { code: "UPH013", name: "Physics", credits: 4.5 },
@@ -1196,6 +1197,8 @@ const GRADE_POINTS = {
   "A+": 10, "A": 10, "A-": 9, "B": 8, "B-": 7, "C": 6, "D": 4, "E": 2, "F": 0, "I": null, "X": null
 };
 const GRADE_OPTIONS = ["A+", "A", "A-", "B", "B-", "C", "D", "E", "F", "I", "X"];
+const LOCK_GRADE_OPTIONS = ["", "A+", "A", "A-", "B", "B-", "C", "D", "E", "F"];
+const MAX_GP = 10;
 const HISTORY_KEY = "thaparos-gpa-history-v3";
 const THEME_KEY = "thaparos-theme";
 
@@ -1205,8 +1208,10 @@ let semesterRows = [
   { sgpa: "", credits: "" },
   { sgpa: "", credits: "" }
 ];
+let sgpaSolverLocks = [];
 let toastTimer = null;
 
+// Core DOM refs
 const tabSgpa = document.getElementById("tabSgpa");
 const tabCgpa = document.getElementById("tabCgpa");
 const sgpaView = document.getElementById("sgpaView");
@@ -1238,6 +1243,29 @@ const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 const historyList = document.getElementById("historyList");
 const toastEl = document.getElementById("toast");
 
+// CGPA Predictor DOM refs
+const predictorHint = document.getElementById("predictorHint");
+const predBranch = document.getElementById("predBranch");
+const predCurrentSem = document.getElementById("predCurrentSem");
+const predCurrentCgpa = document.getElementById("predCurrentCgpa");
+const predTargetCgpa = document.getElementById("predTargetCgpa");
+const predTargetSem = document.getElementById("predTargetSem");
+const runMultiPredictBtn = document.getElementById("runMultiPredictBtn");
+const multiPredictResult = document.getElementById("multiPredictResult");
+const impossibleCard = document.getElementById("impossibleCard");
+const impossibleSub = document.getElementById("impossibleSub");
+const sadCatGif = impossibleCard?.querySelector(".sad-cat-gif");
+
+// SGPA Solver DOM refs
+const sgpaSolverRangeMeta = document.getElementById("sgpaSolverRangeMeta");
+const sgpaSolverList = document.getElementById("sgpaSolverList");
+const sgpaTargetInput = document.getElementById("sgpaTargetInput");
+const solveSgpaBtn = document.getElementById("solveSgpaBtn");
+const sgpaSolverResult = document.getElementById("sgpaSolverResult");
+const sgpaImpossibleBox = document.getElementById("sgpaImpossibleBox");
+const sgpaImpossibleSub = document.getElementById("sgpaImpossibleSub");
+const sgpaSadCatGif = sgpaImpossibleBox?.querySelector(".solver-impossible-gif");
+
 const SUN_SVG = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
 const MOON_SVG = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const TRASH_SVG = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`;
@@ -1247,6 +1275,67 @@ function toSafeNumber(val, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function pointsToGrade(avg) {
+  if (avg > 9.5) return "A";
+  if (avg > 8.5) return "A-";
+  if (avg > 7.5) return "B";
+  if (avg > 6.5) return "B-";
+  if (avg > 5.0) return "C";
+  if (avg > 3.0) return "D";
+  if (avg > 1.0) return "E";
+  return "F";
+}
+
+function sumSchemeCredits(branch, startSem, endSem) {
+  const data = COURSE_DATA[branch];
+  if (!data) return { credits: 0, missingSems: [] };
+  let credits = 0;
+  const missingSems = [];
+  for (let s = startSem; s <= endSem; s += 1) {
+    const courses = data[s];
+    if (!Array.isArray(courses) || courses.length === 0) {
+      missingSems.push(s);
+      continue;
+    }
+    for (const c of courses) {
+      if (c.excludeFromGpa) continue;
+      credits += toSafeNumber(c.credits, 0);
+    }
+  }
+  return { credits, missingSems };
+}
+
+function showImpossibleCard(message) {
+  if (!impossibleCard || !impossibleSub) return;
+  impossibleSub.textContent = message;
+  impossibleCard.classList.remove("hidden");
+}
+
+function hideImpossibleCard() {
+  impossibleCard?.classList.add("hidden");
+}
+
+function showSgpaImpossible(message) {
+  if (!sgpaImpossibleBox || !sgpaImpossibleSub) return;
+  sgpaImpossibleSub.textContent = message;
+  sgpaImpossibleBox.classList.remove("hidden");
+}
+
+function hideSgpaImpossible() {
+  sgpaImpossibleBox?.classList.add("hidden");
+}
+
+function resetPredictorDefaults() {
+  if (predBranch) predBranch.value = "";
+  if (predCurrentSem) predCurrentSem.value = "";
+  if (predCurrentCgpa) predCurrentCgpa.value = "";
+  if (predTargetCgpa) predTargetCgpa.value = "";
+  if (predTargetSem) predTargetSem.value = "";
+  if (predictorHint) predictorHint.textContent = "5 inputs";
+  multiPredictResult?.classList.add("hidden");
+  hideImpossibleCard();
+}
+
 function init() {
   branchSelect.value = "";
   populateSemesters();
@@ -1254,6 +1343,7 @@ function init() {
   courseSummaryTitle.textContent = "Select a branch & semester";
   renderCourses();
   renderSemesters();
+  resetPredictorDefaults();
   updateHistoryBadge();
   bindEvents();
   initTheme();
@@ -1325,6 +1415,7 @@ function renderCourses() {
     `;
     coursesList.appendChild(row);
   });
+  syncSgpaSolverFromCourses();
   recalculate();
 }
 
@@ -1342,6 +1433,28 @@ function renderSemesters() {
     semestersList.appendChild(row);
   });
   recalculate();
+}
+
+function getCgpaStatsFromRows() {
+  let semCredits = 0;
+  let weightedSum = 0;
+  let filledSems = 0;
+
+  semesterRows.forEach((r) => {
+    const rawSgpa = String(r.sgpa ?? "").trim();
+    const rawCr = String(r.credits ?? "").trim();
+    if (rawSgpa === "" || rawCr === "") return;
+    const sgpaVal = parseFloat(rawSgpa);
+    const crVal = parseFloat(rawCr);
+    if (Number.isFinite(sgpaVal) && sgpaVal >= 0 && sgpaVal <= 10 && Number.isFinite(crVal) && crVal > 0) {
+      weightedSum += sgpaVal * crVal;
+      semCredits += crVal;
+      filledSems += 1;
+    }
+  });
+
+  const cgpa = filledSems > 0 && semCredits > 0 ? weightedSum / semCredits : 0;
+  return { filledSems, semCredits, cgpa };
 }
 
 function recalculate() {
@@ -1363,25 +1476,9 @@ function recalculate() {
   const sgpaFormatted = (validCourseCount > 0 && totalCredits > 0 ? totalPoints / totalCredits : 0).toFixed(2);
   const sgpaMeta = `${currentCourses.length} courses • ${totalCredits.toFixed(1)} cr`;
 
-  let semCredits = 0;
-  let weightedSum = 0;
-  let filledSems = 0;
-
-  semesterRows.forEach((r) => {
-    const rawSgpa = String(r.sgpa ?? "").trim();
-    const rawCr = String(r.credits ?? "").trim();
-    if (rawSgpa === "" || rawCr === "") return;
-    const sgpaVal = parseFloat(rawSgpa);
-    const crVal = parseFloat(rawCr);
-    if (Number.isFinite(sgpaVal) && sgpaVal >= 0 && sgpaVal <= 10 && Number.isFinite(crVal) && crVal > 0) {
-      weightedSum += sgpaVal * crVal;
-      semCredits += crVal;
-      filledSems += 1;
-    }
-  });
-
-  const cgpaFormatted = (filledSems > 0 && semCredits > 0 ? weightedSum / semCredits : 0).toFixed(2);
-  const cgpaMeta = `${filledSems} sems • ${semCredits.toFixed(1)} cr`;
+  const cgpaStats = getCgpaStatsFromRows();
+  const cgpaFormatted = cgpaStats.cgpa.toFixed(2);
+  const cgpaMeta = `${cgpaStats.filledSems} sems • ${cgpaStats.semCredits.toFixed(1)} cr`;
 
   courseCountMeta.textContent = sgpaMeta;
   cgpaSemMeta.textContent = cgpaMeta;
@@ -1395,6 +1492,200 @@ function recalculate() {
     mobileGpaValue.textContent = cgpaFormatted;
     mobileMeta.textContent = cgpaMeta;
   }
+}
+
+function runMultiSemPrediction() {
+  const branch = predBranch?.value || "";
+  const doneSem = Number(predCurrentSem?.value || 0);
+  const targetSem = Number(predTargetSem?.value || 0);
+  const currentCgpa = parseFloat(predCurrentCgpa?.value);
+  const targetCgpa = parseFloat(predTargetCgpa?.value);
+
+  if (!branch || !COURSE_DATA[branch]) {
+    showToast("Select a branch");
+    return;
+  }
+  if (!doneSem || !targetSem || targetSem <= doneSem) {
+    showToast("Target semester must be after completed semesters");
+    return;
+  }
+  if (!Number.isFinite(currentCgpa) || currentCgpa < 0 || currentCgpa > 10) {
+    showToast("Enter current CGPA");
+    return;
+  }
+  if (!Number.isFinite(targetCgpa) || targetCgpa < 0 || targetCgpa > 10) {
+    showToast("Enter target CGPA");
+    return;
+  }
+
+  const doneScheme = sumSchemeCredits(branch, 1, doneSem);
+  const remScheme = sumSchemeCredits(branch, doneSem + 1, targetSem);
+
+  if (doneScheme.credits <= 0 || remScheme.credits <= 0) {
+    showToast("Missing credit data for those semesters");
+    return;
+  }
+
+  const totalCredits = doneScheme.credits + remScheme.credits;
+  const maxPossibleCgpa = (currentCgpa * doneScheme.credits + remScheme.credits * MAX_GP) / totalCredits;
+  const roundedMaxCgpa = Number(maxPossibleCgpa.toFixed(2));
+  const roundedTargetCgpa = Number(targetCgpa.toFixed(2));
+  const requiredAvgSgpa = (targetCgpa * totalCredits - currentCgpa * doneScheme.credits) / remScheme.credits;
+  const remCount = targetSem - doneSem;
+
+  multiPredictResult.classList.remove("hidden");
+  predictorHint.textContent = remScheme.missingSems.length
+    ? `Missing sem ${remScheme.missingSems.join(", ")}`
+    : `${remCount} sems left`;
+
+  if (roundedTargetCgpa > roundedMaxCgpa) {
+    multiPredictResult.innerHTML = `
+      <div><strong>Not possible</strong> — max reachable CGPA is <span class="mono">${roundedMaxCgpa.toFixed(2)}</span>.</div>
+    `;
+    showImpossibleCard(`Max possible CGPA with 10.00s: ${roundedMaxCgpa.toFixed(2)}`);
+    return;
+  }
+
+  hideImpossibleCard();
+
+  if (requiredAvgSgpa <= 0) {
+    multiPredictResult.innerHTML = `
+      <div><strong>Possible</strong> — already above <span class="mono">${roundedTargetCgpa.toFixed(2)}</span>.</div>
+    `;
+    return;
+  }
+
+  const clampedAvg = Math.min(MAX_GP, requiredAvgSgpa);
+  multiPredictResult.innerHTML = `
+    <div><strong>Possible</strong> — need <span class="mono">${clampedAvg.toFixed(2)}</span> avg SGPA per semester across ${remCount} semesters.</div>
+  `;
+}
+
+function syncSgpaSolverFromCourses() {
+  sgpaSolverLocks = currentCourses
+    .filter((c) => !c.excludeFromGpa && toSafeNumber(c.credits, 0) > 0)
+    .map((c, i) => ({
+      code: c.code || `C${i + 1}`,
+      name: c.name || "Course",
+      credits: toSafeNumber(c.credits, 0),
+      lockedGrade: sgpaSolverLocks[i]?.lockedGrade ?? ""
+    }));
+
+  renderSgpaSolver();
+}
+
+function renderSgpaSolver() {
+  if (!sgpaSolverList) return;
+  sgpaSolverList.innerHTML = "";
+
+  if (!sgpaSolverLocks.length) {
+    if (sgpaSolverRangeMeta) sgpaSolverRangeMeta.textContent = "Range: --";
+    sgpaSolverResult?.classList.add("hidden");
+    hideSgpaImpossible();
+    return;
+  }
+
+  sgpaSolverLocks.forEach((course, idx) => {
+    const row = document.createElement("div");
+    row.className = "sgpa-solver-row";
+
+    const optionsHtml = LOCK_GRADE_OPTIONS.map((g) => {
+      const label = g === "" ? "Predict" : `${g} (${GRADE_POINTS[g]})`;
+      return `<option value="${g}" ${course.lockedGrade === g ? "selected" : ""}>${label}</option>`;
+    }).join("");
+
+    row.innerHTML = `
+      <span class="mono muted">${escapeHtml(course.code)}</span>
+      <span>${escapeHtml(course.name)}</span>
+      <span class="mono muted">${course.credits.toFixed(1)} cr</span>
+      <select class="mono" data-lock-idx="${idx}">${optionsHtml}</select>
+      <span class="mono solver-pill" data-lock-out="${idx}">${course.lockedGrade || "Free"}</span>
+    `;
+    sgpaSolverList.appendChild(row);
+  });
+
+  updateSgpaRange();
+}
+
+function updateSgpaRange() {
+  if (!sgpaSolverRangeMeta) return;
+  if (!sgpaSolverLocks.length) {
+    sgpaSolverRangeMeta.textContent = "Range: --";
+    return;
+  }
+
+  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + c.credits, 0);
+  let lockedPoints = 0;
+  let freeCredits = 0;
+
+  for (const c of sgpaSolverLocks) {
+    if (c.lockedGrade && GRADE_POINTS[c.lockedGrade] != null) {
+      lockedPoints += c.credits * GRADE_POINTS[c.lockedGrade];
+    } else {
+      freeCredits += c.credits;
+    }
+  }
+
+  const minSgpa = totalCredits > 0 ? lockedPoints / totalCredits : 0;
+  const maxSgpa = totalCredits > 0 ? (lockedPoints + freeCredits * MAX_GP) / totalCredits : 0;
+  sgpaSolverRangeMeta.textContent = `Range: ${minSgpa.toFixed(2)} – ${maxSgpa.toFixed(2)}`;
+}
+
+function solveSgpaGrades() {
+  if (!sgpaSolverLocks.length) {
+    showToast("Pick a branch and semester first");
+    return;
+  }
+
+  const targetSgpa = parseFloat(sgpaTargetInput?.value);
+  if (!Number.isFinite(targetSgpa) || targetSgpa < 0 || targetSgpa > 10) {
+    showToast("Enter target SGPA");
+    return;
+  }
+
+  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + c.credits, 0);
+  let lockedPoints = 0;
+  const free = [];
+
+  sgpaSolverLocks.forEach((c, idx) => {
+    if (c.lockedGrade && GRADE_POINTS[c.lockedGrade] != null) {
+      lockedPoints += c.credits * GRADE_POINTS[c.lockedGrade];
+    } else {
+      free.push({ ...c, idx });
+    }
+  });
+
+  const freeCredits = free.reduce((s, c) => s + c.credits, 0);
+  const neededPoints = targetSgpa * totalCredits - lockedPoints;
+  const maxPossibleSgpa = totalCredits > 0 ? (lockedPoints + freeCredits * MAX_GP) / totalCredits : 0;
+  const roundedMaxSgpa = Number(maxPossibleSgpa.toFixed(2));
+  const roundedTargetSgpa = Number(targetSgpa.toFixed(2));
+
+  sgpaSolverResult.classList.remove("hidden");
+
+  if (roundedTargetSgpa > roundedMaxSgpa) {
+    sgpaSolverResult.innerHTML = `
+      <div><strong>Not possible</strong> — max SGPA with current locks is <span class="mono">${roundedMaxSgpa.toFixed(2)}</span>.</div>
+    `;
+    showSgpaImpossible(`Max SGPA with current locks: ${roundedMaxSgpa.toFixed(2)}`);
+    return;
+  }
+
+  hideSgpaImpossible();
+
+  const avgNeeded = freeCredits > 0 ? Math.max(0, Math.min(MAX_GP, neededPoints / freeCredits)) : 0;
+  const neededGrade = pointsToGrade(avgNeeded);
+
+  sgpaSolverList.querySelectorAll("[data-lock-out]").forEach((el) => {
+    const idx = Number(el.dataset.lockOut);
+    const c = sgpaSolverLocks[idx];
+    if (!c) return;
+    el.textContent = c.lockedGrade ? `Lock ${c.lockedGrade}` : `Need ${neededGrade}`;
+  });
+
+  sgpaSolverResult.innerHTML = neededPoints <= 0
+    ? `<div>Already cleared <span class="mono">${roundedTargetSgpa.toFixed(2)}</span> with locked grades.</div>`
+    : `<div>Need at least <strong class="mono">${neededGrade}</strong> avg (<span class="mono">${avgNeeded.toFixed(2)}</span>) in the remaining subjects.</div>`;
 }
 
 function getHistory() {
@@ -1440,6 +1731,9 @@ function bindEvents() {
     currentCourses[idx][field] = field === "credits"
       ? (e.target.value === "" ? 0 : toSafeNumber(e.target.value, 0))
       : e.target.value;
+    if (field === "credits" || field === "code" || field === "name") {
+      syncSgpaSolverFromCourses();
+    }
     recalculate();
   };
   coursesList.addEventListener("input", handleCourseChange);
@@ -1479,15 +1773,43 @@ function bindEvents() {
     renderSemesters();
   });
 
+  runMultiPredictBtn?.addEventListener("click", runMultiSemPrediction);
+  solveSgpaBtn?.addEventListener("click", solveSgpaGrades);
+
+  sgpaSolverList?.addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-lock-idx]");
+    if (!sel) return;
+    const idx = Number(sel.dataset.lockIdx);
+    if (!sgpaSolverLocks[idx]) return;
+    sgpaSolverLocks[idx].lockedGrade = sel.value;
+    const outEl = sgpaSolverList.querySelector(`[data-lock-out="${idx}"]`);
+    if (outEl) outEl.textContent = sel.value || "Free";
+    updateSgpaRange();
+  });
+
+  const attachGifFallback = (img) => {
+    if (!img) return;
+    img.addEventListener("error", () => {
+      if (!img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = "1";
+        img.src = "./assets/standing-kitty.gif";
+      }
+    }, { once: true });
+  };
+  attachGifFallback(sadCatGif);
+  attachGifFallback(sgpaSadCatGif);
+
   saveBtn.addEventListener("click", () => {
     recalculate();
     const items = getHistory();
     const isSgpa = activeCalcMode === "sgpa";
+    const branchLabel = branchSelect.value ? formatBranchLabel(branchSelect.value) : "No Branch";
+    const semLabel = semesterSelect.value || "Custom";
     items.unshift({
       id: Date.now(),
       mode: activeCalcMode,
       label: isSgpa
-        ? `SGPA • ${formatBranchLabel(branchSelect.value)} • ${semesterSelect.value}`
+        ? `SGPA • ${branchLabel} • ${semLabel}`
         : `CGPA • ${semesterRows.length} semesters`,
       branch: branchSelect.value,
       semester: semesterSelect.value,
@@ -1505,6 +1827,10 @@ function bindEvents() {
       branchSelect.value = "";
       populateSemesters();
       currentCourses = [];
+      sgpaSolverLocks = [];
+      if (sgpaTargetInput) sgpaTargetInput.value = "";
+      sgpaSolverResult?.classList.add("hidden");
+      hideSgpaImpossible();
       courseSummaryTitle.textContent = "Select a branch & semester";
       renderCourses();
       showToast("Reset SGPA");
@@ -1514,6 +1840,7 @@ function bindEvents() {
         { sgpa: "", credits: "" }
       ];
       renderSemesters();
+      resetPredictorDefaults();
       showToast("Reset CGPA rows");
     }
   });

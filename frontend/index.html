@@ -93,7 +93,7 @@
               <select id="branchSelect">
                 <option value="">Select branch</option>
                 <option value="COE">💻 Computer Engineering (COE)</option>
-                <option value="CSE">🖥️ Computer Science &amp; Engineering (CSE)</option>
+                <option value="COPC">🖥️ Computer Science &amp; Engineering (COPC)</option>
                 <option value="CSBS">📊 Computer Science &amp; Business Systems (CSBS)</option>
                 <option value="ENC">🔌 Electronics &amp; Computer Engineering (ENC)</option>
                 <option value="BIOTECH">🧬 Biotechnology (BT)</option>
@@ -120,7 +120,7 @@
 
           <div class="card courses-card">
             <div class="courses-head">
-              <span id="courseSummaryTitle" class="courses-title">💻 Computer Engineering (COE) • Semester 1</span>
+              <span id="courseSummaryTitle" class="courses-title">Select a branch &amp; semester</span>
               <span id="courseCountMeta" class="mono muted">0 courses • 0.0 cr</span>
             </div>
 
@@ -132,6 +132,29 @@
               </svg>
               <span>Add Custom Course</span>
             </button>
+          </div>
+
+          <div class="card solver-card">
+            <div class="courses-head">
+              <span class="courses-title">SGPA Range &amp; Target Solver</span>
+              <span id="sgpaSolverRangeMeta" class="mono muted">Range: --</span>
+            </div>
+
+            <p class="muted" style="margin-bottom:0.75rem">
+              Lock grades you already know, leave the rest on Predict, then enter a target SGPA.
+            </p>
+
+            <div id="sgpaSolverList" class="solver-list"></div>
+
+            <div class="predictor-grid" style="grid-template-columns: minmax(0, 1fr) auto; align-items: end;">
+              <div class="field">
+                <label for="sgpaTargetInput">Target SGPA</label>
+                <input id="sgpaTargetInput" class="mono" type="number" step="0.01" min="0" max="10" />
+              </div>
+              <button id="solveSgpaBtn" class="btn btn-primary" type="button">Solve Grades</button>
+            </div>
+
+            <div id="sgpaSolverResult" class="predict-result hidden"></div>
           </div>
         </div>
 
@@ -150,6 +173,95 @@
               </svg>
               <span>Add Semester</span>
             </button>
+          </div>
+
+          <div class="card predictor-card">
+            <div class="courses-head">
+              <span class="courses-title">CGPA Predictor</span>
+              <span id="predictorHint" class="mono muted">5 inputs</span>
+            </div>
+
+            <div class="predictor-grid">
+              <div class="field">
+                <label for="predBranch">Branch</label>
+                <select id="predBranch">
+                  <option value="">Select branch</option>
+                  <option value="COE">COE</option>
+                  <option value="COPC">COPC</option>
+                  <option value="CSBS">CSBS</option>
+                  <option value="ENC">ENC</option>
+                  <option value="BIOTECH">BIOTECH</option>
+                  <option value="ECE">ECE</option>
+                  <option value="EEC">EEC</option>
+                  <option value="EVD">EVD</option>
+                  <option value="EIC">EIC</option>
+                  <option value="EE">EE</option>
+                  <option value="CIVIL">CIVIL</option>
+                  <option value="CHEM">CHEM</option>
+                  <option value="MEE">MEE</option>
+                  <option value="MCE">MCE</option>
+                  <option value="RAI">RAI</option>
+                  <option value="BME">BME</option>
+                  <option value="AIML">AIML</option>
+                  <option value="AIDS">AIDS</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="predCurrentSem">Semesters completed</label>
+                <select id="predCurrentSem">
+                  <option value="">Select semester</option>
+                  <option value="1">Sem 1</option>
+                  <option value="2">Sem 2</option>
+                  <option value="3">Sem 3</option>
+                  <option value="4">Sem 4</option>
+                  <option value="5">Sem 5</option>
+                  <option value="6">Sem 6</option>
+                  <option value="7">Sem 7</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="predCurrentCgpa">Current CGPA</label>
+                <input id="predCurrentCgpa" class="mono" type="number" step="0.01" min="0" max="10" />
+              </div>
+
+              <div class="field">
+                <label for="predTargetCgpa">Target CGPA</label>
+                <input id="predTargetCgpa" class="mono" type="number" step="0.01" min="0" max="10" />
+              </div>
+
+              <div class="field">
+                <label for="predTargetSem">Target semester</label>
+                <select id="predTargetSem">
+                  <option value="">Select semester</option>
+                  <option value="2">Sem 2</option>
+                  <option value="3">Sem 3</option>
+                  <option value="4">Sem 4</option>
+                  <option value="5">Sem 5</option>
+                  <option value="6">Sem 6</option>
+                  <option value="7">Sem 7</option>
+                  <option value="8">Sem 8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="predictor-actions">
+              <button id="runMultiPredictBtn" class="btn btn-primary" type="button">Check Target</button>
+            </div>
+
+            <div id="multiPredictResult" class="predict-result hidden"></div>
+
+            <div class="impossible-card hidden" id="impossibleCard">
+              <img
+                class="sad-cat-gif"
+                src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
+                alt="Funny sad cat meme"
+                loading="lazy"
+              />
+              <div class="impossible-title">sorry not possible</div>
+              <p class="muted" id="impossibleSub"></p>
+            </div>
           </div>
         </div>
       </section>
