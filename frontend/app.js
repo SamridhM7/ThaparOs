@@ -1,5 +1,5 @@
 const COURSE_DATA = {
-  CSE: {
+  COPC: {
     1: [
       { code: "UCB009", name: "Chemistry", credits: 4 },
       { code: "UES103", name: "Programming for Problem Solving", credits: 4 },
@@ -655,7 +655,7 @@ const COURSE_DATA = {
 
 const BRANCH_META = {
   COE:     { emoji: "💻", name: "Computer Engineering", abbr: "COE" },
-  CSE:     { emoji: "🖥️", name: "Computer Science & Engineering", abbr: "CSE" },
+  COPC:     { emoji: "🖥️", name: "Computer Science & Engineering", abbr: "COPC" },
   CSBS:    { emoji: "📊", name: "Computer Science & Business Systems", abbr: "CSBS" },
   ENC:     { emoji: "🔌", name: "Electronics & Computer Engineering", abbr: "ENC" },
   BIOTECH: { emoji: "🧬", name: "Biotechnology", abbr: "BT" },
