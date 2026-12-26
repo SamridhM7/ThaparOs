@@ -680,19 +680,8 @@ const formatBranchLabel = (key) => {
 };
 
 const GRADE_POINTS = {
-  "A+": 10,
-  "A": 10,
-  "A-": 9,
-  "B": 8,
-  "B-": 7,
-  "C": 6,
-  "D": 4,
-  "E": 2,
-  "F": 0,
-  "I": null,
-  "X": null
+  "A+": 10, "A": 10, "A-": 9, "B": 8, "B-": 7, "C": 6, "D": 4, "E": 2, "F": 0, "I": null, "X": null
 };
-
 const GRADE_OPTIONS = ["A+", "A", "A-", "B", "B-", "C", "D", "E", "F", "I", "X"];
 const HISTORY_KEY = "thaparos-gpa-history-v3";
 const THEME_KEY = "thaparos-theme";
@@ -746,13 +735,11 @@ function toSafeNumber(val, fallback = 0) {
 }
 
 function init() {
-  if (!COURSE_DATA[branchSelect.value]) {
-    const firstValid = [...branchSelect.options].find((o) => COURSE_DATA[o.value]);
-    if (firstValid) branchSelect.value = firstValid.value;
-  }
-
+  branchSelect.value = "";
   populateSemesters();
-  loadPreset();
+  currentCourses = [];
+  courseSummaryTitle.textContent = "Select a branch & semester";
+  renderCourses();
   renderSemesters();
   updateHistoryBadge();
   bindEvents();
@@ -776,21 +763,26 @@ function setCalcMode(mode) {
 
 function populateSemesters() {
   const branch = branchSelect.value;
-  const sems = Object.keys(COURSE_DATA[branch] || {});
-  semesterSelect.innerHTML = "";
-  sems.forEach((sem) => {
-    const opt = document.createElement("option");
-    opt.value = sem;
-    opt.textContent = sem;
-    semesterSelect.appendChild(opt);
-  });
+  if (!branch || !COURSE_DATA[branch]) {
+    semesterSelect.innerHTML = `<option value="">Select semester</option>`;
+    semesterSelect.value = "";
+    return;
+  }
+  const sems = Object.keys(COURSE_DATA[branch]);
+  semesterSelect.innerHTML = sems.map((sem) => `<option value="${sem}">${sem}</option>`).join("");
+  semesterSelect.value = sems[0] || "";
 }
 
 function loadPreset() {
   const branch = branchSelect.value;
   const sem = semesterSelect.value;
-  const preset = COURSE_DATA[branch]?.[sem] || [];
-  currentCourses = preset.map((c) => ({
+  if (!branch || !sem || !COURSE_DATA[branch]?.[sem]) {
+    currentCourses = [];
+    courseSummaryTitle.textContent = "Select a branch & semester";
+    renderCourses();
+    return;
+  }
+  currentCourses = COURSE_DATA[branch][sem].map((c) => ({
     code: c.code ?? "",
     name: c.name ?? "",
     credits: toSafeNumber(c.credits, 0),
@@ -806,19 +798,15 @@ function renderCourses() {
   currentCourses.forEach((course, idx) => {
     const row = document.createElement("div");
     row.className = "course-row";
-
     const activeGrade = GRADE_OPTIONS.includes(course.grade) ? course.grade : "A+";
     const gradeOptionsHtml = GRADE_OPTIONS.map(
-      (g) =>
-        `<option value="${g}" ${activeGrade === g ? "selected" : ""}>${g} (${GRADE_POINTS[g] ?? "Excl"})</option>`
+      (g) => `<option value="${g}" ${activeGrade === g ? "selected" : ""}>${g} (${GRADE_POINTS[g] ?? "Excl"})</option>`
     ).join("");
-
-    const safeCredits = toSafeNumber(course.credits, 0);
 
     row.innerHTML = `
       <input class="course-code-input" type="text" value="${escapeAttr(course.code)}" placeholder="CODE" data-idx="${idx}" data-field="code" />
       <input class="course-name-input" type="text" value="${escapeAttr(course.name)}" placeholder="Course Name" data-idx="${idx}" data-field="name" />
-      <input class="course-credit-input" type="number" step="0.5" min="0" value="${safeCredits}" data-idx="${idx}" data-field="credits" />
+      <input class="course-credit-input" type="number" step="0.5" min="0" value="${toSafeNumber(course.credits, 0)}" data-idx="${idx}" data-field="credits" />
       <select class="course-grade-select" data-idx="${idx}" data-field="grade">${gradeOptionsHtml}</select>
       <button class="delete-btn" type="button" title="Remove course" data-del="${idx}">${TRASH_SVG}</button>
     `;
@@ -834,8 +822,8 @@ function renderSemesters() {
     row.className = "sem-row";
     row.innerHTML = `
       <div class="sem-badge mono">S${idx + 1}</div>
-     <input class="sem-sgpa-input mono" type="number" step="0.01" min="0" max="10" placeholder="SGPA" aria-label="SGPA (0-10)" ... />
-     <input class="sem-credit-input mono" type="number" step="0.5" min="0" placeholder="Credits" aria-label="Credits" ... />
+      <input class="sem-sgpa-input mono" type="number" step="0.01" min="0" max="10" placeholder="SGPA" aria-label="SGPA (0-10)" value="${escapeAttr(rowData.sgpa)}" data-sem-idx="${idx}" data-sem-field="sgpa" />
+      <input class="sem-credit-input mono" type="number" step="0.5" min="0" placeholder="Credits" aria-label="Credits" value="${escapeAttr(rowData.credits)}" data-sem-idx="${idx}" data-sem-field="credits" />
       <button class="delete-btn" type="button" title="Remove semester" data-sem-del="${idx}">${TRASH_SVG}</button>
     `;
     semestersList.appendChild(row);
@@ -859,10 +847,7 @@ function recalculate() {
     }
   });
 
-  const sgpa = totalCredits > 0 && Number.isFinite(totalPoints / totalCredits)
-    ? totalPoints / totalCredits
-    : 10;
-  const sgpaFormatted = (currentCourses.length === 0 || validCourseCount === 0 ? 0 : sgpa).toFixed(2);
+  const sgpaFormatted = (validCourseCount > 0 && totalCredits > 0 ? totalPoints / totalCredits : 0).toFixed(2);
   const sgpaMeta = `${currentCourses.length} courses • ${totalCredits.toFixed(1)} cr`;
 
   let semCredits = 0;
@@ -875,17 +860,14 @@ function recalculate() {
     if (rawSgpa === "" || rawCr === "") return;
     const sgpaVal = parseFloat(rawSgpa);
     const crVal = parseFloat(rawCr);
-    if (Number.isFinite(sgpaVal) && Number.isFinite(crVal) && crVal > 0) {
+    if (Number.isFinite(sgpaVal) && sgpaVal >= 0 && sgpaVal <= 10 && Number.isFinite(crVal) && crVal > 0) {
       weightedSum += sgpaVal * crVal;
       semCredits += crVal;
       filledSems += 1;
     }
   });
 
-  const cgpa = semCredits > 0 && Number.isFinite(weightedSum / semCredits)
-    ? weightedSum / semCredits
-    : 0;
-  const cgpaFormatted = cgpa.toFixed(2);
+  const cgpaFormatted = (filledSems > 0 && semCredits > 0 ? weightedSum / semCredits : 0).toFixed(2);
   const cgpaMeta = `${filledSems} sems • ${semCredits.toFixed(1)} cr`;
 
   courseCountMeta.textContent = sgpaMeta;
@@ -942,11 +924,9 @@ function bindEvents() {
     const idx = Number(e.target.dataset.idx);
     const field = e.target.dataset.field;
     if (!Number.isInteger(idx) || !field || !currentCourses[idx]) return;
-    if (field === "credits") {
-      currentCourses[idx].credits = e.target.value === "" ? 0 : toSafeNumber(e.target.value, 0);
-    } else {
-      currentCourses[idx][field] = e.target.value;
-    }
+    currentCourses[idx][field] = field === "credits"
+      ? (e.target.value === "" ? 0 : toSafeNumber(e.target.value, 0))
+      : e.target.value;
     recalculate();
   };
   coursesList.addEventListener("input", handleCourseChange);
@@ -1009,8 +989,12 @@ function bindEvents() {
 
   resetBtn.addEventListener("click", () => {
     if (activeCalcMode === "sgpa") {
-      loadPreset();
-      showToast("Reset SGPA preset");
+      branchSelect.value = "";
+      populateSemesters();
+      currentCourses = [];
+      courseSummaryTitle.textContent = "Select a branch & semester";
+      renderCourses();
+      showToast("Reset SGPA");
     } else {
       semesterRows = [
         { sgpa: "", credits: "" },
@@ -1045,16 +1029,14 @@ function bindEvents() {
   historyList.addEventListener("click", (e) => {
     const delItem = e.target.closest("[data-hist-del]");
     if (delItem) {
-      const id = Number(delItem.dataset.histDel);
-      setHistory(getHistory().filter((x) => x.id !== id));
+      setHistory(getHistory().filter((x) => x.id !== Number(delItem.dataset.histDel)));
       renderHistory();
       return;
     }
 
     const loadBtn = e.target.closest("[data-hist-load]");
     if (!loadBtn) return;
-    const id = Number(loadBtn.dataset.histLoad);
-    const entry = getHistory().find((x) => x.id === id);
+    const entry = getHistory().find((x) => x.id === Number(loadBtn.dataset.histLoad));
     if (!entry) return;
 
     if (entry.mode === "cgpa" && Array.isArray(entry.semesters)) {
