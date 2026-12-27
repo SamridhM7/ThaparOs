@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThaparOS — GPA Calculator</title>
+  <title>ThaparOS — GPA &amp; Timetable</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="gpaSection">
     <div class="page-header">
       <h1>GPA Calculator</h1>
       <div class="header-actions">
@@ -146,7 +146,7 @@
 
             <div id="sgpaSolverList" class="solver-list"></div>
 
-            <div class="predictor-grid" style="grid-template-columns: minmax(0, 1fr) auto; align-items: end;">
+            <div class="sgpa-solver-controls">
               <div class="field">
                 <label for="sgpaTargetInput">Target SGPA</label>
                 <input id="sgpaTargetInput" class="mono" type="number" step="0.01" min="0" max="10" />
@@ -155,6 +155,19 @@
             </div>
 
             <div id="sgpaSolverResult" class="predict-result hidden"></div>
+
+            <div id="sgpaImpossibleBox" class="solver-impossible-box hidden">
+              <img
+                class="solver-impossible-gif"
+                src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
+                alt="Funny sad cat meme"
+                loading="lazy"
+              />
+              <div>
+                <div class="solver-impossible-title">sorry not possible</div>
+                <div id="sgpaImpossibleSub" class="muted"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -290,6 +303,62 @@
     </div>
   </main>
 
+  <main class="container hidden" id="timetableSection">
+    <div class="page-header">
+      <h1>Timetable</h1>
+      <div class="header-actions">
+        <button id="ttDownloadBtn" class="btn btn-primary btn-sm" type="button">Download PNG</button>
+        <button id="ttResetEditsBtn" class="btn btn-ghost btn-sm" type="button">Reset Batch Edits</button>
+      </div>
+    </div>
+
+    <section class="card tt-card" id="timetableView">
+      <div class="tt-head">
+        <div>
+          <h2 class="tt-title">Weekly timetable</h2>
+          <p class="muted">Click any slot to edit or add a class.</p>
+        </div>
+
+        <div class="tt-picker" role="combobox" aria-expanded="false">
+          <input
+            id="batchSearchInput"
+            class="tt-search mono"
+            type="search"
+            placeholder="Search or pick batch (e.g. 2C42)"
+            autocomplete="off"
+          />
+          <button id="batchDropdownBtn" class="btn btn-ghost tt-dd-btn" type="button" aria-label="Toggle batch list">▾</button>
+          <div id="batchMenu" class="tt-menu hidden" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="tt-table-wrap">
+        <table class="tt-grid tt-compact" aria-label="Weekly timetable">
+          <thead>
+            <tr>
+              <th class="tt-time-col">Time</th>
+              <th>Monday</th>
+              <th>Tuesday</th>
+              <th>Wednesday</th>
+              <th>Thursday</th>
+              <th>Friday</th>
+            </tr>
+          </thead>
+          <tbody id="ttBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main class="container hidden" id="pyqsSection">
+    <div class="page-header">
+      <h1>PYQs</h1>
+    </div>
+    <div class="card">
+      <p class="muted">Coming soon for COE Sem 3.</p>
+    </div>
+  </main>
+
   <div class="mobile-gpa-bar" aria-hidden="true">
     <div>
       <div id="mobileLabel" class="mobile-gpa-label">Current SGPA</div>
@@ -314,6 +383,68 @@
     </div>
   </div>
 
+  <div id="ttEditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ttEditTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="ttEditTitle">Edit Slot</h2>
+        <button id="ttCloseModalBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <p id="ttEditMeta" class="muted modal-sub"></p>
+
+      <div class="predictor-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0.75rem;">
+        <div class="field">
+          <label for="ttTypeSelect">Type</label>
+          <select id="ttTypeSelect" class="mono">
+            <option value="LECTURE">LECTURE</option>
+            <option value="TUTORIAL">TUTORIAL</option>
+            <option value="PRACTICAL">PRACTICAL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ttCodeInput">Course Code</label>
+          <input id="ttCodeInput" class="mono" type="text" placeholder="UCS303" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="ttNameInput">Course Name</label>
+          <input id="ttNameInput" type="text" placeholder="Operating Systems" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="ttRoomInput">Room / Venue</label>
+          <input id="ttRoomInput" class="mono" type="text" placeholder="LT302" />
+        </div>
+      </div>
+
+      <div class="predictor-actions" style="justify-content: space-between; margin-top: 0.5rem;">
+        <button id="ttClearSlotBtn" class="btn btn-ghost" type="button">Clear Slot</button>
+        <button id="ttSaveSlotBtn" class="btn btn-primary" type="button">Save Slot</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
+  <script src="timetable.js"></script>
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll(".mode-switch .mode-btn");
+      const sections = {
+        gpa: document.getElementById("gpaSection"),
+        timetable: document.getElementById("timetableSection"),
+        pyqs: document.getElementById("pyqsSection")
+      };
+      const mobileBar = document.querySelector(".mobile-gpa-bar");
+
+      function switchMode(mode) {
+        buttons.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === mode));
+        Object.entries(sections).forEach(([key, el]) => {
+          if (el) el.classList.toggle("hidden", key !== mode);
+        });
+        if (mobileBar) mobileBar.classList.toggle("hidden", mode !== "gpa");
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,173 +1,208 @@
-from datetime import datetime, time, timedelta
-from pathlib import Path
+import json
 import re
+import sys
+from pathlib import Path
 import openpyxl
 
-from models import ClassSlot, Timetable
-
-EXCEL_PATH = Path(__file__).resolve().parent / "data" / "UG-IIb.xlsx"
-OUTPUT_JSON = Path(__file__).resolve().parent / "data" / "coe_timetable.json"
-
-DAY_BLOCKS = [
-    ("Monday", 8),
-    ("Tuesday", 36),
-    ("Wednesday", 64),
-    ("Thursday", 92),
-    ("Friday", 120),
-    ("Saturday", 148),
-]
-
-COE_COL_START = 5   # 2C1 / 2C11
-COE_COL_END = 84    # 2C8 / 2C82 (COE LEET)
-
-
-def build_merged_lookup(ws) -> dict[tuple[int, int], tuple[int, int, int, int]]:
-    """Map every (row, col) inside a merged cell to its (min_row, min_col, max_row, max_col)."""
-    lookup: dict[tuple[int, int], tuple[int, int, int, int]] = {}
-    for rng in ws.merged_cells.ranges:
-        bounds = (rng.min_row, rng.min_col, rng.max_row, rng.max_col)
-        for r in range(rng.min_row, rng.max_row + 1):
-            for c in range(rng.min_col, rng.max_col + 1):
-                lookup[(r, c)] = bounds
-    return lookup
-
-
-def cell_val(ws, merged_lookup, r: int, c: int):
-    if (r, c) in merged_lookup:
-        mr, mc, _, _ = merged_lookup[(r, c)]
-        return ws.cell(mr, mc).value
-    return ws.cell(r, c).value
-
-
-def parse_start_time(raw) -> str | None:
-    if raw is None:
-        return None
-    if isinstance(raw, time):
-        return raw.strftime("%H:%M")
-    if isinstance(raw, datetime):
-        return raw.strftime("%H:%M")
-    s = str(raw).strip().upper().replace(" ", "")
-    m = re.match(r"^(\d{1,2}):(\d{2})(?::?(AM|PM))?", s)
-    if not m:
-        return None
-    hour, minute, ampm = int(m.group(1)), int(m.group(2)), m.group(3)
-    if ampm == "PM" and hour != 12:
-        hour += 12
-    elif ampm == "AM" and hour == 12:
-        hour = 0
-    return f"{hour:02d}:{minute:02d}"
-
-
-def add_minutes(hhmm: str, minutes: int) -> str:
-    dt = datetime.strptime(hhmm, "%H:%M") + timedelta(minutes=minutes)
-    return dt.strftime("%H:%M")
-
-
-def parse_entry_text(text: str) -> tuple[str, str]:
-    """Extract (course_code, class_type) from strings like 'UCS303L', 'UTA016 P', 'UMA021T'."""
-    cleaned = re.sub(r"\s+", "", text.strip().upper())
-    m = re.match(r"^([A-Z]{2,4}\d{3})([LTP])$", cleaned)
-    if m:
-        code = m.group(1)
-        kind = {"L": "LECTURE", "T": "TUTORIAL", "P": "PRACTICAL"}[m.group(2)]
-        return code, kind
-    return cleaned, "OTHER"
-
-
 COURSE_NAMES = {
-    "UCS303": "Operating System",
+    "UCB009": "Chemistry",
+    "UES103": "Programming for Problem Solving",
+    "UES013": "Electrical & Electronics Engineering",
+    "UEN008": "Energy and Environment",
+    "UMA022": "Calculus for Engineers",
+    "UPH013": "Physics",
+    "UES101": "Engineering Drawing",
+    "UHU003": "Professional Communication",
+    "UES102": "Manufacturing Processes",
+    "UMA023": "Differential Equations and Linear Algebra",
+    "UCS303": "Operating Systems",
     "UTA018": "Object Oriented Programming",
     "UCS301": "Data Structures",
     "UCS405": "Discrete Mathematical Structures",
-    "UTA016": "Engineering Design Project I",
+    "UTA016": "Engineering Design Project",
     "UMA021": "Numerical Linear Algebra",
-    "UHU050": "The Evolutionary Basis of Human Behaviour for Engineers",
+    "UHU052": "The Evolutionary Basis of Human Behaviour for Engineers",
     "UCS320": "Introduction to Sustainable Green Computing",
+    "UCS415": "Design and Analysis of Algorithms",
+    "UCS310": "Database Management Systems",
+    "UCS414": "Computer Networks",
+    "UCS321": "AI for Engineers",
+    "UMA401": "Probability and Statistics",
+    "UTA024": "Engineering Design Project II",
+    "UTD003": "Aptitude Skills Building",
 }
 
+DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+SLOT_TIMES = {
+    1: ("08:00", "08:50"),
+    2: ("08:50", "09:40"),
+    3: ("09:40", "10:30"),
+    4: ("10:30", "11:20"),
+    5: ("11:20", "12:10"),
+    6: ("12:10", "13:00"),
+    7: ("13:00", "13:50"),
+    8: ("13:50", "14:40"),
+    9: ("14:40", "15:30"),
+    10: ("15:30", "16:20"),
+    11: ("16:20", "17:10"),
+    12: ("17:10", "18:00"),
+}
 
-def parse_coe_timetable() -> Timetable:
-    wb = openpyxl.load_workbook(EXCEL_PATH, data_only=True)
-    ws = wb["Sheet1"]
-    merged = build_merged_lookup(ws)
+COURSE_RE = re.compile(r"\b([A-Z]{2,4}\d{3})\s*([LTP])\b")
 
-    # Collect each COE tutorial/subgroup column (row 5 holds 2C11, 2C12, ..., 2C82)
-    subgroup_cols: list[tuple[str, int]] = []
-    seen: set[str] = set()
-    for c in range(COE_COL_START, COE_COL_END + 1):
-        sub = cell_val(ws, merged, 5, c)
-        if sub is None:
+
+def build_merge_map(ws):
+    m = {}
+    for rng in ws.merged_cells.ranges:
+        val = ws.cell(rng.min_row, rng.min_col).value
+        if val is None:
             continue
-        sub_key = str(sub).strip().upper()
-        if sub_key and sub_key not in seen:
-            seen.add(sub_key)
-            subgroup_cols.append((sub_key, c))
+        for r in range(rng.min_row, rng.max_row + 1):
+            for c in range(rng.min_col, rng.max_col + 1):
+                m[(r, c)] = val
+    return m
 
-    tt = Timetable(COURSE_NAMES)
 
-    for day_name, start_row in DAY_BLOCKS:
-        for subgroup, col in subgroup_cols:
-            r = start_row
-            end_row = start_row + 28  # 14 periods * 2 rows each
-            while r < end_row:
-                raw_entry = cell_val(ws, merged, r, col)
-                if raw_entry is None or str(raw_entry).strip() == "":
-                    r += 2
+def get_val(ws, merge_map, r, c):
+    v = ws.cell(r, c).value
+    return v if v is not None else merge_map.get((r, c))
+
+
+def parse_slot(vals):
+    cleaned = [str(v).strip()
+               for v in vals if v is not None and str(v).strip()]
+    if not cleaned:
+        return None
+    joined = " | ".join(cleaned)
+    m = COURSE_RE.search(joined)
+    if not m:
+        return None
+
+    base_code, suffix = m.group(1), m.group(2)
+    code = f"{base_code}{suffix}"
+    class_type = {"P": "PRACTICAL", "T": "TUTORIAL", "L": "LECTURE"}[suffix]
+    name = COURSE_NAMES.get(base_code, base_code)
+
+    room_part = COURSE_RE.sub("", joined, count=1).strip(" |")
+    parts = [
+        p.strip()
+        for p in room_part.split("|")
+        if p.strip()
+        and p.strip().upper() not in {"LAB", "LAV", "OTHER"}
+        and not p.strip().upper().startswith(("LAB ", "LAB|", "LAV ", "LAV|"))
+    ]
+    room = parts[0] if parts else "-"
+
+    return {
+        "course_code": code,
+        "course_name": name,
+        "class_type": class_type,
+        "room": room,
+        "alternate_week": "ALTERNATE" in joined.upper(),
+    }
+
+
+def main():
+    xlsx_path = Path(sys.argv[1] if len(sys.argv) >
+                     1 else "backend/data/UG-IIb.xlsx")
+    out_path = Path(sys.argv[2] if len(sys.argv) >
+                    2 else "frontend/data/timetable-coe-3.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    ws = wb["Sheet1"]
+    merge_map = build_merge_map(ws)
+
+    subgroups = set()
+    for c in range(5, ws.max_column + 1):
+        for r in (4, 5, 6):
+            v = get_val(ws, merge_map, r, c)
+            if isinstance(v, str) and re.fullmatch(r"2C\d{2,}", v.strip()):
+                subgroups.add(v.strip())
+    batches = sorted(subgroups)
+
+    col_meta = {}
+    for c in range(5, ws.max_column + 1):
+        lec = get_val(ws, merge_map, 4, c)
+        tut = get_val(ws, merge_map, 5, c)
+        prac = get_val(ws, merge_map, 6, c)
+        col_meta[c] = {
+            "lec": str(lec).strip() if lec else None,
+            "tut": str(tut).strip() if tut else None,
+            "prac": str(prac).strip() if prac else None,
+        }
+
+    blocks = []
+    cur_sr, cur_rows = None, []
+    for r in range(8, ws.max_row + 1):
+        sr = ws.cell(r, 2).value
+        hr = ws.cell(r, 4).value
+        if sr is not None and hr is not None:
+            if cur_rows:
+                blocks.append((cur_sr, cur_rows))
+            cur_sr = int(sr)
+            cur_rows = [r]
+        elif cur_rows:
+            cur_rows.append(r)
+    if cur_rows:
+        blocks.append((cur_sr, cur_rows))
+
+    out = {g: [] for g in batches}
+    seen = {g: set() for g in batches}
+
+    for b_idx, (sr, rows) in enumerate(blocks):
+        day_idx = b_idx // 14
+        if day_idx >= 5 or sr not in SLOT_TIMES:
+            continue
+        day_upper = DAYS[day_idx]
+        day_title = day_upper.title()
+        start_time, end_time = SLOT_TIMES[sr]
+
+        for c, meta in col_meta.items():
+            vals = [get_val(ws, merge_map, r, c) for r in rows]
+            slot = parse_slot(vals)
+            if not slot:
+                continue
+
+            targets = []
+            if meta["tut"] and meta["tut"] in out:
+                targets = [meta["tut"]]
+            elif meta["prac"] and re.fullmatch(r"2C\d+[A-Z]", meta["prac"]):
+                prefix = re.match(r"(2C\d+)", meta["prac"]).group(1)
+                targets = [g for g in batches if g.startswith(prefix)]
+
+            if slot["class_type"] == "LECTURE" and meta["lec"]:
+                lec_m = re.search(r"(2C\d+)", meta["lec"].upper())
+                if lec_m:
+                    prefix = lec_m.group(1)
+                    targets = list(dict.fromkeys(
+                        targets + [g for g in batches if g.startswith(prefix)]))
+
+            duration = 2 if slot["class_type"] == "PRACTICAL" and (
+                sr + 1) in SLOT_TIMES else 1
+            final_end = SLOT_TIMES[sr + 1][1] if duration == 2 else end_time
+
+            for g in targets:
+                key = (day_upper, sr, slot["course_code"])
+                if key in seen[g]:
                     continue
+                seen[g].add(key)
 
-                entry_str = str(raw_entry).strip()
-                if entry_str.upper() == "LAB":
-                    r += 2
-                    continue
+                out[g].append({
+                    "day": day_title,
+                    "start_time": start_time,
+                    "end_time": final_end,
+                    "duration": duration,
+                    "course_code": slot["course_code"],
+                    "course_name": slot["course_name"],
+                    "class_type": slot["class_type"],
+                    "room": slot["room"],
+                    "alternate_week": slot["alternate_week"],
+                })
 
-                start_time = parse_start_time(cell_val(ws, merged, r, 4))
-                if not start_time:
-                    r += 2
-                    continue
-
-                # Determine how many rows this slot spans (2 rows = 50 min, 4 rows = 100 min practical)
-                span_rows = 2
-                if (r, col) in merged:
-                    mr, _, xr, _ = merged[(r, col)]
-                    span_rows = max(2, xr - mr + 1)
-
-                # Peek one row below entry for room/location
-                room_col = merged[(r, col)][1] if (r, col) in merged else col
-                room_raw = cell_val(ws, merged, r + 1, room_col)
-                room = str(room_raw).strip() if room_raw is not None else ""
-                # If next period row says "LAB", treat this as a 2-period (100 min) practical
-                next_entry = cell_val(
-                    ws, merged, r + 2, col) if (r + 2) < end_row else None
-                is_two_period_lab = (
-                    next_entry is not None and str(
-                        next_entry).strip().upper() == "LAB"
-                )
-                duration = 100 if (is_two_period_lab or span_rows >= 4) else 50
-                end_time = add_minutes(start_time, duration)
-
-                code, class_type = parse_entry_text(entry_str)
-                alt_week = "*" in entry_str
-
-                tt.add_slot(
-                    subgroup,
-                    ClassSlot(
-                        day=day_name,
-                        start_time=start_time,
-                        end_time=end_time,
-                        course_code=code,
-                        course_name="",
-                        class_type=class_type,
-                        room=room,
-                        alternate_week=alt_week,
-                    ),
-                )
-
-                r += 4 if is_two_period_lab else max(2, span_rows)
-
-    return tt
+    out_path.write_text(json.dumps(out, indent=2))
+    print(f"Wrote {len(batches)} batches to {out_path}")
 
 
 if __name__ == "__main__":
-    tt = parse_coe_timetable()
-    tt.save_to_json(str(OUTPUT_JSON))
-    print(f"Saved {len(tt.slots_by_subgroup)} COE subgroups to {OUTPUT_JSON}")
+    main()
