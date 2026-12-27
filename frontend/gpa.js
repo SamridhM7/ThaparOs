@@ -1338,6 +1338,7 @@ function resetPredictorDefaults() {
 
 function init() {
   branchSelect.value = "";
+  semesterSelect.value = "";
   populateSemesters();
   currentCourses = [];
   courseSummaryTitle.textContent = "Select a branch & semester";
@@ -1366,14 +1367,21 @@ function setCalcMode(mode) {
 
 function populateSemesters() {
   const branch = branchSelect.value;
-  if (!branch || !COURSE_DATA[branch]) {
-    semesterSelect.innerHTML = `<option value="">Select semester</option>`;
+  const prevSem = semesterSelect.value;
+
+  const sems = branch && COURSE_DATA[branch]
+    ? Object.keys(COURSE_DATA[branch])
+    : ["1", "2", "3", "4", "5", "6", "7", "8"];
+
+  semesterSelect.innerHTML =
+    `<option value="">Select semester</option>` +
+    sems.map((sem) => `<option value="${sem}">Sem ${sem}</option>`).join("");
+
+  if (prevSem && sems.includes(prevSem)) {
+    semesterSelect.value = prevSem;
+  } else {
     semesterSelect.value = "";
-    return;
   }
-  const sems = Object.keys(COURSE_DATA[branch]);
-  semesterSelect.innerHTML = sems.map((sem) => `<option value="${sem}">${sem}</option>`).join("");
-  semesterSelect.value = sems[0] || "";
 }
 
 function loadPreset() {
@@ -1381,7 +1389,9 @@ function loadPreset() {
   const sem = semesterSelect.value;
   if (!branch || !sem || !COURSE_DATA[branch]?.[sem]) {
     currentCourses = [];
-    courseSummaryTitle.textContent = "Select a branch & semester";
+    courseSummaryTitle.textContent = sem
+      ? `Sem ${sem} • Select a branch`
+      : "Select a branch & semester";
     renderCourses();
     return;
   }
@@ -1392,7 +1402,7 @@ function loadPreset() {
     grade: GRADE_OPTIONS.includes(c.grade) ? c.grade : "A+",
     excludeFromGpa: Boolean(c.excludeFromGpa)
   }));
-  courseSummaryTitle.textContent = `${formatBranchLabel(branch)} • ${sem}`;
+  courseSummaryTitle.textContent = `${formatBranchLabel(branch)} • Sem ${sem}`;
   renderCourses();
 }
 
@@ -1804,7 +1814,7 @@ function bindEvents() {
     const items = getHistory();
     const isSgpa = activeCalcMode === "sgpa";
     const branchLabel = branchSelect.value ? formatBranchLabel(branchSelect.value) : "No Branch";
-    const semLabel = semesterSelect.value || "Custom";
+    const semLabel = semesterSelect.value ? `Sem ${semesterSelect.value}` : "Custom";
     items.unshift({
       id: Date.now(),
       mode: activeCalcMode,
@@ -1825,6 +1835,7 @@ function bindEvents() {
   resetBtn.addEventListener("click", () => {
     if (activeCalcMode === "sgpa") {
       branchSelect.value = "";
+      semesterSelect.value = "";
       populateSemesters();
       currentCourses = [];
       sgpaSolverLocks = [];
@@ -1894,7 +1905,7 @@ function bindEvents() {
           semesterSelect.value = entry.semester;
         }
       }
-      courseSummaryTitle.textContent = `${formatBranchLabel(entry.branch)} • ${entry.semester}`;
+      courseSummaryTitle.textContent = `${formatBranchLabel(entry.branch)} • Sem ${entry.semester}`;
       currentCourses = (entry.courses || []).map((c) => ({
         code: c?.code ?? "",
         name: c?.name ?? "",

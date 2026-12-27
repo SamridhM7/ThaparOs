@@ -228,7 +228,7 @@ function renderGrid(batch) {
   if (ttTitleEl) {
     ttTitleEl.textContent = selectedBatch ? `${selectedBatch} timetable` : "Timetable";
   }
-  if (!scheduleMap[selectedBatch] && !overrides[selectedBatch]) {
+  if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
     if (ttBody) ttBody.innerHTML = "";
     return;
   }
@@ -451,9 +451,7 @@ async function initTimetable() {
   batches = normalized.list;
   scheduleMap = normalized.map;
 
-  const saved = localStorage.getItem(TT_BATCH_KEY) || "";
-  const initial = batches.includes(saved) ? saved : (batches.includes("2C42") ? "2C42" : batches[0] || "");
-  renderGrid(initial);
+  renderGrid("");
 
   const showBatchList = () => openMenu(searchInput.value);
   searchInput.addEventListener("focus", showBatchList);
@@ -528,10 +526,13 @@ async function initTimetable() {
   });
 
   ttResetEditsBtn?.addEventListener("click", () => {
-    if (!selectedBatch || !overrides[selectedBatch]) return;
-    delete overrides[selectedBatch];
-    saveOverrides();
-    renderGrid(selectedBatch);
+    if (!selectedBatch) return;
+    if (overrides[selectedBatch]) {
+      delete overrides[selectedBatch];
+      saveOverrides();
+    }
+    localStorage.removeItem(TT_BATCH_KEY);
+    renderGrid("");
   });
 
   ttDownloadBtn?.addEventListener("click", downloadTimetablePng);
