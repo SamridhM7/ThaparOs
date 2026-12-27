@@ -1327,3 +1327,59 @@ td:hover .tt-slot-add {
     font-size: 0.6rem;
   }
 }
+#cutoffsSection .tt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cutoffs-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.cutoffs-table th,
+.cutoffs-table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.85rem;
+  vertical-align: middle;
+}
+
+.cutoffs-table th:first-child,
+.cutoffs-table td:first-child {
+  width: auto;
+  text-align: left;
+}
+
+.cutoffs-table th:nth-child(n+2),
+.cutoffs-table td:nth-child(n+2) {
+  width: 84px;
+  text-align: center;
+}
+
+.cutoffs-table thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cutoffs-table tbody tr:nth-child(even) td {
+  background: var(--surface);
+}
+.cutoffs-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.cutoffs-table th:nth-child(n + 2),
+.cutoffs-table td:nth-child(n + 2) {
+  width: 96px;
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 0.45rem;
+}
