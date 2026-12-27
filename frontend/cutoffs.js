@@ -1,6 +1,22 @@
 (() => {
   const branchEl = document.getElementById("cutoffsBranchSelect");
   const semEl = document.getElementById("cutoffsSemSelect");
+  const ALLOWED_CUTOFFS_BRANCHES = new Set(["COE", "COPC", "ENC", "ECE"]);
+  const gpaBranchEl = document.getElementById("branchSelect");
+
+  if (gpaBranchEl) {
+    const currentVal = branchEl.value;
+    const options = Array.from(gpaBranchEl.options)
+      .filter((opt) => opt.value === "" || ALLOWED_CUTOFFS_BRANCHES.has(opt.value))
+      .map((opt) => {
+        const clone = document.createElement("option");
+        clone.value = opt.value;
+        clone.textContent = opt.textContent;
+        return clone;
+      });
+    branchEl.replaceChildren(...options);
+    branchEl.value = ALLOWED_CUTOFFS_BRANCHES.has(currentVal) ? currentVal : "";
+  }
   const cardEl = document.getElementById("cutoffsTableCard");
   const bodyEl = document.getElementById("cutoffsBody");
   if (!branchEl || !semEl || !bodyEl) return;
