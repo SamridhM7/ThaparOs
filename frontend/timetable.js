@@ -16,6 +16,27 @@ const SLOTS = [
   [12, "05:10 PM", "17:10"]
 ];
 
+const SHORT_COURSE_NAMES = {
+  "Engineering Design Project": "EDP",
+  "Engineering Design Project II": "EDP II",
+  "Object Oriented Programming": "OOP",
+  "Discrete Mathematical Structures": "Discrete Math",
+  "Numerical Linear Algebra": "Num. Linear Algebra",
+  "Differential Equations and Linear Algebra": "DE & Linear Algebra",
+  "Introduction to Sustainable Green Computing": "Green Computing",
+  "The Evolutionary Basis of Human Behaviour for Engineers": "Human Behaviour",
+  "Evolutionary Basis of Human Behaviour": "Human Behaviour",
+  "Programming for Problem Solving": "PPS",
+  "Electrical & Electronics Engineering": "EEE",
+  "Database Management Systems": "DBMS",
+  "Design and Analysis of Algorithms": "DAA",
+  "Operating Systems": "OS",
+  "Data Structures": "DSA",
+  "Computer Networks": "CN",
+  "AI for Engineers": "AI",
+  "Probability and Statistics": "Prob & Stats"
+};
+
 let batches = [];
 let scheduleMap = {};
 let overrides = loadOverrides();
@@ -60,6 +81,18 @@ function escapeTtHtml(val) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatShortCourseName(name, code = "") {
+  const raw = String(name ?? "").trim();
+  const upperCode = String(code ?? "").trim().toUpperCase();
+  if (SHORT_COURSE_NAMES[raw]) return SHORT_COURSE_NAMES[raw];
+  if (SHORT_COURSE_NAMES[upperCode]) return SHORT_COURSE_NAMES[upperCode];
+  if (raw.length <= 22) return raw;
+  const words = raw
+    .split(/\s+/)
+    .filter((w) => !["for", "and", "of", "the", "to"].includes(w.toLowerCase()));
+  return words.slice(0, 3).join(" ");
 }
 
 function timeToMinutes(t) {
@@ -185,7 +218,6 @@ function closeMenu() {
 }
 
 function renderGrid(batch) {
-    
   selectedBatch = batch || "";
   if (searchInput && document.activeElement !== searchInput) {
     searchInput.value = selectedBatch;
@@ -214,12 +246,13 @@ function renderGrid(batch) {
       }
       const rawType = String(slot.type || "LECTURE").toUpperCase();
       const badgeClass = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(rawType) ? rawType : "LECTURE";
+      const shortName = formatShortCourseName(slot.name, slot.code);
       return `
         <td>
-          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="Click to edit">
+          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(slot.name)}">
             <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">×</button>
             <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
-            <div class="tt-name">${escapeTtHtml(slot.name)}</div>
+            <div class="tt-name">${escapeTtHtml(shortName)}</div>
             <div class="tt-meta-row">
               <span class="tt-code mono">${escapeTtHtml(slot.code)}</span>
               <span class="tt-room">${escapeTtHtml(slot.room)}</span>
@@ -229,10 +262,9 @@ function renderGrid(batch) {
       `;
     }).join("");
 
-    return `<tr><td class="tt-time-col mono">${timeLabel}</td>${cells}</tr>`;
+    const timeHtml = timeLabel.replace(/\s+(AM|PM)$/i, "<br><span>$1</span>");
+    return `<tr><td class="tt-time-col mono">${timeHtml}</td>${cells}</tr>`;
   }).join("");
-  const timeHtml = timeLabel.replace(/\s+(AM|PM)$/i, "<br><span>$1</span>");
-return `<tr><td class="tt-time-col mono">${timeHtml}</td>${cells}</tr>`;
 }
 
 function setSlotOverride(batch, day, slotNum, value) {
@@ -423,8 +455,26 @@ async function initTimetable() {
   const initial = batches.includes(saved) ? saved : (batches.includes("2C42") ? "2C42" : batches[0] || "");
   renderGrid(initial);
 
-  searchInput.addEventListener("focus", () => openMenu(searchInput.value));
-  searchInput.addEventListener("input", () => openMenu(searchInput.value));
+  const showBatchList = () => openMenu(searchInput.value);
+  searchInput.addEventListener("focus", showBatchList);
+  searchInput.addEventListener("click", showBatchList);
+  searchInput.addEventListener("input", showBatchList);
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeMenu();
+      return;
+    }
+    if (e.key === "Enter") {
+      const first = batchMenu.querySelector("[data-batch]");
+      if (first) {
+        const chosen = first.dataset.batch;
+        searchInput.value = chosen;
+        renderGrid(chosen);
+        closeMenu();
+      }
+    }
+  });
+
   dropdownBtn.addEventListener("click", () => {
     batchMenu.classList.contains("hidden") ? openMenu("") : closeMenu();
   });
