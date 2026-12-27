@@ -185,6 +185,7 @@ function closeMenu() {
 }
 
 function renderGrid(batch) {
+    
   selectedBatch = batch || "";
   if (searchInput && document.activeElement !== searchInput) {
     searchInput.value = selectedBatch;
@@ -230,6 +231,8 @@ function renderGrid(batch) {
 
     return `<tr><td class="tt-time-col mono">${timeLabel}</td>${cells}</tr>`;
   }).join("");
+  const timeHtml = timeLabel.replace(/\s+(AM|PM)$/i, "<br><span>$1</span>");
+return `<tr><td class="tt-time-col mono">${timeHtml}</td>${cells}</tr>`;
 }
 
 function setSlotOverride(batch, day, slotNum, value) {

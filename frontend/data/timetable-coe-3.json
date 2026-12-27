@@ -144,17 +144,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "11:20",
       "end_time": "13:00",
@@ -407,17 +396,6 @@
       "course_name": "Discrete Mathematical Structures",
       "class_type": "TUTORIAL",
       "room": "F111",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -687,17 +665,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "14:40",
@@ -939,17 +906,6 @@
       "course_name": "Object Oriented Programming",
       "class_type": "LECTURE",
       "room": "LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -1219,17 +1175,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "14:40",
@@ -1474,17 +1419,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "14:40",
@@ -1715,17 +1649,6 @@
       "course_name": "Object Oriented Programming",
       "class_type": "PRACTICAL",
       "room": "DBMS-1",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -1992,17 +1915,6 @@
       "course_name": "Object Oriented Programming",
       "class_type": "PRACTICAL",
       "room": "PL-4",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -2294,17 +2206,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "14:40",
@@ -2557,17 +2458,6 @@
       "course_name": "Numerical Linear Algebra",
       "class_type": "LECTURE",
       "room": "LT301",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -2826,17 +2716,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:00",
       "end_time": "13:50",
@@ -3089,17 +2968,6 @@
       "course_name": "Numerical Linear Algebra",
       "class_type": "LECTURE",
       "room": "LT301",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -3380,17 +3248,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "14:40",
@@ -3632,17 +3489,6 @@
       "course_name": "Data Structures",
       "class_type": "LECTURE",
       "room": "LT301",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -3898,17 +3744,6 @@
       "course_name": "Data Structures",
       "class_type": "LECTURE",
       "room": "LT301",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -4178,17 +4013,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:50",
       "end_time": "09:40",
@@ -4444,17 +4268,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "09:40",
@@ -4699,17 +4512,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "15:30",
@@ -4940,17 +4742,6 @@
       "course_name": "Engineering Design Project",
       "class_type": "LECTURE",
       "room": "LT102/LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -5220,17 +5011,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "15:30",
@@ -5486,17 +5266,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "15:30",
@@ -5738,17 +5507,6 @@
       "course_name": "Engineering Design Project",
       "class_type": "LECTURE",
       "room": "LT102/LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -6029,17 +5787,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "13:50",
       "end_time": "15:30",
@@ -6270,17 +6017,6 @@
       "course_name": "Engineering Design Project",
       "class_type": "LECTURE",
       "room": "LT102/LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -6561,17 +6297,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "08:50",
@@ -6824,17 +6549,6 @@
       "course_name": "Engineering Design Project",
       "class_type": "LECTURE",
       "room": "LT102/LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -7093,17 +6807,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "08:50",
@@ -7334,17 +7037,6 @@
       "course_name": "Engineering Design Project",
       "class_type": "LECTURE",
       "room": "LT102/LT101",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -7603,17 +7295,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "09:40",
@@ -7855,17 +7536,6 @@
       "course_name": "Introduction to Sustainable Green Computing",
       "class_type": "LECTURE",
       "room": "LT302",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -8146,17 +7816,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "09:40",
@@ -8376,17 +8035,6 @@
       "course_name": "Introduction to Sustainable Green Computing",
       "class_type": "LECTURE",
       "room": "LT302",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -8642,17 +8290,6 @@
       "course_name": "Introduction to Sustainable Green Computing",
       "class_type": "LECTURE",
       "room": "LT302",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -8922,17 +8559,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "08:50",
@@ -9185,17 +8811,6 @@
       "course_name": "Object Oriented Programming",
       "class_type": "LECTURE",
       "room": "LT303",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -9465,17 +9080,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "08:50",
@@ -9731,17 +9335,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "08:50",
@@ -9983,17 +9576,6 @@
       "course_name": "Object Oriented Programming",
       "class_type": "LECTURE",
       "room": "LT303",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
@@ -10274,17 +9856,6 @@
       "alternate_week": false
     },
     {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
-      "alternate_week": false
-    },
-    {
       "day": "Thursday",
       "start_time": "08:00",
       "end_time": "09:40",
@@ -10548,17 +10119,6 @@
       "course_name": "Data Structures",
       "class_type": "PRACTICAL",
       "room": "DS-2",
-      "alternate_week": false
-    },
-    {
-      "day": "Wednesday",
-      "start_time": "17:10",
-      "end_time": "18:00",
-      "duration": 1,
-      "course_code": "UHU050L",
-      "course_name": "UHU050",
-      "class_type": "LECTURE",
-      "room": "LP101",
       "alternate_week": false
     },
     {
