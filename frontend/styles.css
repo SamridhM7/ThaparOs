@@ -1737,30 +1737,7 @@ td:hover .tt-slot-add {
 }
 
 .mode-scroll-arrow {
-  display: none;
-}
-
-.map-frame {
-  overflow: auto;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  max-height: 70vh;
-}
-
-.map-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: center center;
-  transition: transform 0.16s ease;
-  cursor: zoom-in;
-}
-
-.contacts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  display: none !important;
 }
 
 @media (max-width: 920px) {
@@ -1769,45 +1746,47 @@ td:hover .tt-slot-add {
     width: 100%;
   }
 
+  .mode-switch-wrap::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 34px;
+    pointer-events: none;
+    border-radius: 0 999px 999px 0;
+    background: linear-gradient(90deg, transparent, var(--surface-2) 85%);
+  }
+
+  .mode-switch-wrap.at-end::after {
+    opacity: 0;
+  }
+
   .mode-switch-wrap .mode-switch {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
-    scrollbar-width: none;
+    padding-right: 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, var(--border)) transparent;
     -webkit-overflow-scrolling: touch;
-    padding-right: 2.2rem;
   }
 
   .mode-switch-wrap .mode-switch::-webkit-scrollbar {
-    display: none;
+    height: 3px;
+  }
+
+  .mode-switch-wrap .mode-switch::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .mode-switch-wrap .mode-switch::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 55%, var(--border));
+    border-radius: 999px;
   }
 
   .mode-switch-wrap .mode-btn {
     flex: 0 0 auto;
     white-space: nowrap;
-  }
-
-  .mode-scroll-arrow {
-    position: absolute;
-    right: 0.25rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--accent);
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: var(--shadow);
-  }
-
-  .contacts-grid {
-    grid-template-columns: 1fr;
   }
 }
