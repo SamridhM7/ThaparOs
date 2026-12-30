@@ -18,36 +18,51 @@
         <span class="brand-name">ThaparOS</span>
       </a>
 
-      <nav class="mode-switch" aria-label="Primary modes">
-        <button class="mode-btn" data-mode="timetable" type="button">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-          <span>Timetable</span>
-        </button>
-        <button class="mode-btn active" data-mode="gpa" type="button">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="2" width="16" height="20" rx="3" />
-            <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
-          </svg>
-          <span>GPA</span>
-        </button>
-        <button class="mode-btn" data-mode="cutoffs" type="button">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 3v18h18" />
-            <path d="M7 14l4-4 3 3 5-6" />
-          </svg>
-          <span>Cutoffs</span>
-        </button>
-        <button class="mode-btn" data-mode="pyqs" type="button">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6M8 13h8M8 17h5" />
-          </svg>
-          <span>PYQs</span>
-        </button>
-      </nav>
+      <div class="mode-switch-wrap">
+        <nav class="mode-switch" aria-label="Primary modes">
+          <button class="mode-btn" data-mode="timetable" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span>Timetable</span>
+          </button>
+          <button class="mode-btn active" data-mode="gpa" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="3" />
+              <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+            </svg>
+            <span>GPA</span>
+          </button>
+          <button class="mode-btn" data-mode="pyqs" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+            <span>PYQs</span>
+          </button>
+          <button class="mode-btn" data-mode="cutoffs" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 3 3 5-6" />
+            </svg>
+            <span>Cutoffs</span>
+          </button>
+          <button class="mode-btn" data-mode="maps" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <span>Maps</span>
+          </button>
+          <button class="mode-btn" data-mode="contacts" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Contacts</span>
+          </button>
+        </nav>
+        <button id="modeScrollHintBtn" class="mode-scroll-arrow" type="button" aria-label="Scroll more tabs right">→</button>
+      </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle theme">
           <span id="themeIcon" class="theme-ico-wrap"></span>
