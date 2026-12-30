@@ -1359,44 +1359,53 @@ function init() {
   setCalcMode("sgpa");
 }
 
-function setSubMode(sub) {
-  activeSubMode[activeCalcMode] = sub;
-  const isCalc = sub === "calc";
+function syncSubTabPanels() {
+  const isSgpa = activeCalcMode === "sgpa";
+  const currentSub = isSgpa ? activeSubMode.sgpa : activeSubMode.cgpa;
+  const isCalc = currentSub !== "pred";
+
+  sgpaCalcPanel?.classList.toggle("hidden", !(isSgpa && isCalc));
+  sgpaPredPanel?.classList.toggle("hidden", !(isSgpa && !isCalc));
+
+  cgpaCalcPanel?.classList.toggle("hidden", !(!isSgpa && isCalc));
+  cgpaPredPanel?.classList.toggle("hidden", !(!isSgpa && !isCalc));
+
   tabSubCalc?.classList.toggle("active", isCalc);
   tabSubPred?.classList.toggle("active", !isCalc);
   tabSubCalc?.setAttribute("aria-selected", String(isCalc));
   tabSubPred?.setAttribute("aria-selected", String(!isCalc));
 
-  if (activeCalcMode === "sgpa") {
-    sgpaCalcPanel?.classList.toggle("hidden", !isCalc);
-    sgpaPredPanel?.classList.toggle("hidden", isCalc);
-    cgpaCalcPanel?.classList.add("hidden");
-    cgpaPredPanel?.classList.add("hidden");
-  } else {
-    cgpaCalcPanel?.classList.toggle("hidden", !isCalc);
-    cgpaPredPanel?.classList.toggle("hidden", isCalc);
-    sgpaCalcPanel?.classList.add("hidden");
-    sgpaPredPanel?.classList.add("hidden");
-  }
+  if (tabSubCalc) tabSubCalc.textContent = isSgpa ? "SGPA Calc" : "CGPA Calc";
+  if (tabSubPred) tabSubPred.textContent = isSgpa ? "SGPA Predictor" : "CGPA Predictor";
 
   mobileGpaBar?.classList.toggle("hidden", !isCalc);
 }
 
+function setSubMode(sub, targetMode = activeCalcMode) {
+  const mode = targetMode === "cgpa" ? "cgpa" : "sgpa";
+  activeSubMode[mode] = sub === "pred" ? "pred" : "calc";
+  syncSubTabPanels();
+}
+
 function setCalcMode(mode) {
-  activeCalcMode = mode;
-  const isSgpa = mode === "sgpa";
+  activeCalcMode = mode === "cgpa" ? "cgpa" : "sgpa";
+  const isSgpa = activeCalcMode === "sgpa";
+
+  activeSubMode.sgpa = "calc";
+  activeSubMode.cgpa = "calc";
+
   tabSgpa.classList.toggle("active", isSgpa);
   tabCgpa.classList.toggle("active", !isSgpa);
   tabSgpa.setAttribute("aria-selected", String(isSgpa));
   tabCgpa.setAttribute("aria-selected", String(!isSgpa));
+
   sgpaView.classList.toggle("hidden", !isSgpa);
   cgpaView.classList.toggle("hidden", isSgpa);
+
   readoutLabel.textContent = isSgpa ? "Current SGPA" : "Current CGPA";
   mobileLabel.textContent = isSgpa ? "Current SGPA" : "Current CGPA";
 
-  if (tabSubCalc) tabSubCalc.textContent = isSgpa ? "SGPA Calc" : "CGPA Calc";
-  if (tabSubPred) tabSubPred.textContent = isSgpa ? "SGPA Predictor" : "CGPA Predictor";
-  setSubMode(activeSubMode[mode] || "calc");
+  syncSubTabPanels();
   recalculate();
 }
 
