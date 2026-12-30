@@ -1250,7 +1250,7 @@ const closeHistoryBtn = document.getElementById("closeHistoryBtn");
 const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 const historyList = document.getElementById("historyList");
 const toastEl = document.getElementById("toast");
-
+const mobileGpaBar = document.querySelector(".mobile-gpa-bar");
 // CGPA Predictor DOM refs
 const predictorHint = document.getElementById("predictorHint");
 const predBranch = document.getElementById("predBranch");
@@ -1378,6 +1378,8 @@ function setSubMode(sub) {
     sgpaCalcPanel?.classList.add("hidden");
     sgpaPredPanel?.classList.add("hidden");
   }
+
+  mobileGpaBar?.classList.toggle("hidden", !isCalc);
 }
 
 function setCalcMode(mode) {
