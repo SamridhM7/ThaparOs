@@ -1824,3 +1824,174 @@ td:hover .tt-slot-add {
   font-size: 0.8rem;
   text-align: right;
 }
+.contact-group > summary,
+.contact-subgroup > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.contact-group > summary::-webkit-details-marker,
+.contact-subgroup > summary::-webkit-details-marker {
+  display: none;
+}
+
+.contact-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.contact-group[open] .contact-group-head {
+  margin-bottom: 0.75rem;
+}
+
+.contact-group-head .card-title {
+  margin-bottom: 0;
+}
+
+.contact-chevron {
+  font-size: 0.9rem;
+  color: var(--muted);
+  transition: transform 0.16s ease;
+}
+
+.contact-group:not([open]) > summary .contact-chevron,
+.contact-subgroup:not([open]) > summary .contact-chevron {
+  transform: rotate(-90deg);
+}
+
+.contact-subgroup {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface);
+}
+
+.contact-subgroup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contact-subgroup[open] .contact-subgroup-head {
+  margin-bottom: 0.65rem;
+}
+
+.hostel-card {
+  display: block;
+}
+
+.hostel-info {
+  width: 100%;
+}
+
+.hostel-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.hostel-role-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.role-label {
+  min-width: 136px;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Dark, unclickable pills for missing numbers/emails */
+.contact-actions .btn:disabled,
+.contact-actions .btn[aria-disabled="true"],
+.contact-actions .btn-disabled {
+  background: var(--surface);
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .hostel-role-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .role-label {
+    min-width: 0;
+  }
+
+  .hostel-role-row .contact-actions {
+    width: 100%;
+  }
+
+  .hostel-role-row .contact-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+}
+.hostel-card {
+  display: block;
+  padding: 0.65rem 0.8rem;
+}
+
+.hostel-card > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.hostel-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hostel-card[open] > summary {
+  margin-bottom: 0.65rem;
+}
+
+.hostel-card:not([open]) > summary .contact-chevron {
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 640px) {
+  #contactsSection .hostel-role-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    width: 100%;
+  }
+
+  #contactsSection .role-label {
+    display: block;
+    min-width: 0;
+  }
+
+  #contactsSection .role-person {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+}
