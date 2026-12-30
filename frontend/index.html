@@ -61,7 +61,6 @@
             <span>Contacts</span>
           </button>
         </nav>
-        <button id="modeScrollHintBtn" class="mode-scroll-arrow" type="button" aria-label="Scroll more tabs right">→</button>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle theme">
@@ -109,7 +108,7 @@
         </div>
 
         <div class="calc-tabs calc-subtabs" role="tablist" aria-label="Calculator sub-mode">
-          <button id="tabSubCalc" class="calc-tab active" type="button" role="tab" aria-selected="true">SGPA Calc</button>
+          <button id="tabSubCalc" class="calc-tab active" type="button" role="tab" aria-selected="true">SGPA Calculator</button>
           <button id="tabSubPred" class="calc-tab" type="button" role="tab" aria-selected="false">SGPA Predictor</button>
         </div>
 
@@ -438,7 +437,123 @@
       <h1>PYQs</h1>
     </div>
     <div class="card">
-      <p class="muted">Coming soon for COE Sem 3.</p>
+      <p class="muted">Coming soon(maybe never idk if its allowed T-T).</p>
+    </div>
+  </main>
+
+ <main class="container hidden" id="mapsSection">
+    <div class="page-header">
+      <h1>ThaparGPS</h1>
+      <span class="muted">Fresher campus map</span>
+    </div>
+
+    <div class="card tt-card">
+      <div class="courses-head">
+        <span class="courses-title">Campus Map</span>
+        <div class="map-head-actions">
+          <a
+            class="btn btn-primary btn-sm"
+            href="./data/map.png"
+            download="Thapar-Campus-Map.jpeg"
+          >
+            Download
+          </a>
+          <button id="resetMapZoomBtn" class="btn btn-ghost btn-sm" type="button">Reset Zoom</button>
+        </div>
+      </div>
+      <div class="map-frame">
+        <img
+          id="campusMapImg"
+          src="./data/map.png"
+          alt="Thapar Institute campus map"
+          loading="lazy"
+        />
+      </div>
+      <p class="muted map-credit">Source: Frosh Society, TIET</p>
+      <div class="card" style="margin-top: 1rem;">
+      <div class="field">
+        <label for="roomSearchInput">Room &amp; Lab Finder</label>
+        <input
+          id="roomSearchInput"
+          class="mono"
+          type="search"
+          placeholder="Search room or lab (e.g. G203, PL-05, LT302, LP101)"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <main class="container hidden" id="contactsSection">
+    <div class="page-header">
+      <h1>Contacts</h1>
+      <span class="muted">Important campus offices &amp; numbers</span>
+    </div>
+
+    <div class="view-stack">
+      <div class="card">
+        <div class="card-title">Admin</div>
+        <div class="contact-rows">
+          <div class="contact-row">
+            <div>
+              <div class="contact-name">DoSA (Dean of Student Affairs)</div>
+              <div class="muted">Student welfare, clubs &amp; hostels</div>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-ghost btn-sm" href="tel:+91XXXXXXXXXX">Call</a>
+              <a class="btn btn-ghost btn-sm" href="mailto:dosa@thapar.edu">Email</a>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <div class="contact-name">DoAA (Dean of Academic Affairs)</div>
+              <div class="muted">Curriculum, registration &amp; credits</div>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-ghost btn-sm" href="tel:+91XXXXXXXXXX">Call</a>
+              <a class="btn btn-ghost btn-sm" href="mailto:doaa@thapar.edu">Email</a>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <div class="contact-name">Registrar Office</div>
+              <div class="muted">Transcripts &amp; official records</div>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-ghost btn-sm" href="tel:+91XXXXXXXXXX">Call</a>
+              <a class="btn btn-ghost btn-sm" href="mailto:registrar@thapar.edu">Email</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emergency &amp; Campus</div>
+        <div class="contact-rows">
+          <div class="contact-row">
+            <div>
+              <div class="contact-name">Medical / Health Centre</div>
+              <div class="muted">24/7 campus dispensary</div>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-ghost btn-sm" href="tel:+91XXXXXXXXXX">Call</a>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <div class="contact-name">Main Gate Security</div>
+              <div class="muted">Campus security &amp; emergencies</div>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-ghost btn-sm" href="tel:+91XXXXXXXXXX">Call</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -510,16 +625,26 @@
   <script>
     (() => {
       const buttons = document.querySelectorAll(".mode-switch .mode-btn");
+      const navEl = document.querySelector(".mode-switch");
+      const wrapEl = document.querySelector(".mode-switch-wrap");
       const sections = {
         gpa: document.getElementById("gpaSection"),
         timetable: document.getElementById("timetableSection"),
         cutoffs: document.getElementById("cutoffsSection"),
-        pyqs: document.getElementById("pyqsSection")
+        pyqs: document.getElementById("pyqsSection"),
+        maps: document.getElementById("mapsSection"),
+        contacts: document.getElementById("contactsSection")
       };
       const mobileBar = document.querySelector(".mobile-gpa-bar");
 
       function switchMode(mode) {
-        buttons.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === mode));
+        buttons.forEach((btn) => {
+          const isMatch = btn.dataset.mode === mode;
+          btn.classList.toggle("active", isMatch);
+          if (isMatch) {
+            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+        });
         Object.entries(sections).forEach(([key, el]) => {
           if (el) el.classList.toggle("hidden", key !== mode);
         });
@@ -528,6 +653,54 @@
 
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+
+      function updateFadeState() {
+        if (!navEl || !wrapEl) return;
+        const isMobile = window.matchMedia("(max-width: 920px)").matches;
+        const atEnd = navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 8;
+        wrapEl.classList.toggle("at-end", !isMobile || atEnd);
+      }
+
+      navEl?.addEventListener("scroll", updateFadeState, { passive: true });
+      window.addEventListener("resize", updateFadeState);
+      updateFadeState();
+
+      // ThaparGPS room decoder + zoom
+      const ROOM_RULES = [
+        { prefix: "G", label: "G Block", floorFromDigits: true, note: "Academic block" },
+        { prefix: "PL-", label: "Practical Lab Block", floorFromDigits: false, note: "Lab sessions" },
+        { prefix: "LT", label: "Lecture Theatre Complex", floorFromDigits: true, note: "Large lectures" },
+        { prefix: "LP", label: "LP Block", floorFromDigits: true, note: "Labs & classrooms" }
+      ];
+      const roomInput = document.getElementById("roomSearchInput");
+      const roomOut = document.getElementById("roomDecodeResult");
+      roomInput?.addEventListener("input", () => {
+        const q = roomInput.value.trim().toUpperCase();
+        if (!q) {
+          roomOut.innerHTML = `<span class="muted">Type a room code to see its block, floor, and notes.</span>`;
+          return;
+        }
+        const rule = ROOM_RULES.find((r) => q.startsWith(r.prefix));
+        if (!rule) {
+          roomOut.innerHTML = `<strong>${q}</strong> — <span class="muted">No block rule yet. Check the map below.</span>`;
+          return;
+        }
+        const numMatch = q.match(/(\d+)/);
+        const floorText = rule.floorFromDigits && numMatch ? ` • Floor ${numMatch[1][0]}` : "";
+        roomOut.innerHTML = `<strong>${q}</strong> → <strong>${rule.label}</strong>${floorText} <span class="muted">(${rule.note})</span>`;
+      });
+
+      const mapImg = document.getElementById("campusMapImg");
+      const resetZoomBtn = document.getElementById("resetMapZoomBtn");
+      let mapScale = 1;
+      mapImg?.addEventListener("click", () => {
+        mapScale = mapScale >= 2 ? 1 : Number((mapScale + 0.5).toFixed(1));
+        mapImg.style.transform = `scale(${mapScale})`;
+      });
+      resetZoomBtn?.addEventListener("click", () => {
+        mapScale = 1;
+        if (mapImg) mapImg.style.transform = "scale(1)";
       });
     })();
   </script>
