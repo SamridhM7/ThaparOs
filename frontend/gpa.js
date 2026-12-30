@@ -1203,6 +1203,7 @@ const HISTORY_KEY = "thaparos-gpa-history-v3";
 const THEME_KEY = "thaparos-theme";
 
 let activeCalcMode = "sgpa";
+let activeSubMode = { sgpa: "calc", cgpa: "calc" };
 let currentCourses = [];
 let semesterRows = [
   { sgpa: "", credits: "" },
@@ -1214,8 +1215,14 @@ let toastTimer = null;
 // Core DOM refs
 const tabSgpa = document.getElementById("tabSgpa");
 const tabCgpa = document.getElementById("tabCgpa");
+const tabSubCalc = document.getElementById("tabSubCalc");
+const tabSubPred = document.getElementById("tabSubPred");
 const sgpaView = document.getElementById("sgpaView");
 const cgpaView = document.getElementById("cgpaView");
+const sgpaCalcPanel = document.getElementById("sgpaCalcPanel");
+const sgpaPredPanel = document.getElementById("sgpaPredPanel");
+const cgpaCalcPanel = document.getElementById("cgpaCalcPanel");
+const cgpaPredPanel = document.getElementById("cgpaPredPanel");
 const branchSelect = document.getElementById("branchSelect");
 const semesterSelect = document.getElementById("semesterSelect");
 const coursesList = document.getElementById("coursesList");
@@ -1229,6 +1236,7 @@ const mobileLabel = document.getElementById("mobileLabel");
 const mobileGpaValue = document.getElementById("mobileGpaValue");
 const mobileMeta = document.getElementById("mobileMeta");
 const addCourseBtn = document.getElementById("addCourseBtn");
+const addSolverCourseBtn = document.getElementById("addSolverCourseBtn");
 const addSemesterBtn = document.getElementById("addSemesterBtn");
 const saveBtn = document.getElementById("saveBtn");
 const resetBtn = document.getElementById("resetBtn");
@@ -1351,6 +1359,27 @@ function init() {
   setCalcMode("sgpa");
 }
 
+function setSubMode(sub) {
+  activeSubMode[activeCalcMode] = sub;
+  const isCalc = sub === "calc";
+  tabSubCalc?.classList.toggle("active", isCalc);
+  tabSubPred?.classList.toggle("active", !isCalc);
+  tabSubCalc?.setAttribute("aria-selected", String(isCalc));
+  tabSubPred?.setAttribute("aria-selected", String(!isCalc));
+
+  if (activeCalcMode === "sgpa") {
+    sgpaCalcPanel?.classList.toggle("hidden", !isCalc);
+    sgpaPredPanel?.classList.toggle("hidden", isCalc);
+    cgpaCalcPanel?.classList.add("hidden");
+    cgpaPredPanel?.classList.add("hidden");
+  } else {
+    cgpaCalcPanel?.classList.toggle("hidden", !isCalc);
+    cgpaPredPanel?.classList.toggle("hidden", isCalc);
+    sgpaCalcPanel?.classList.add("hidden");
+    sgpaPredPanel?.classList.add("hidden");
+  }
+}
+
 function setCalcMode(mode) {
   activeCalcMode = mode;
   const isSgpa = mode === "sgpa";
@@ -1362,6 +1391,10 @@ function setCalcMode(mode) {
   cgpaView.classList.toggle("hidden", isSgpa);
   readoutLabel.textContent = isSgpa ? "Current SGPA" : "Current CGPA";
   mobileLabel.textContent = isSgpa ? "Current SGPA" : "Current CGPA";
+
+  if (tabSubCalc) tabSubCalc.textContent = isSgpa ? "SGPA Calc" : "CGPA Calc";
+  if (tabSubPred) tabSubPred.textContent = isSgpa ? "SGPA Predictor" : "CGPA Predictor";
+  setSubMode(activeSubMode[mode] || "calc");
   recalculate();
 }
 
@@ -1415,11 +1448,12 @@ function renderCourses() {
     const gradeOptionsHtml = GRADE_OPTIONS.map(
       (g) => `<option value="${g}" ${activeGrade === g ? "selected" : ""}>${g} (${GRADE_POINTS[g] ?? "Excl"})</option>`
     ).join("");
+    const crVal = toSafeNumber(course.credits, 0);
 
     row.innerHTML = `
       <input class="course-code-input" type="text" value="${escapeAttr(course.code)}" placeholder="CODE" data-idx="${idx}" data-field="code" />
       <input class="course-name-input" type="text" value="${escapeAttr(course.name)}" placeholder="Course Name" data-idx="${idx}" data-field="name" />
-      <input class="course-credit-input" type="number" step="0.5" min="0" value="${toSafeNumber(course.credits, 0)}" data-idx="${idx}" data-field="credits" />
+      <input class="course-credit-input mono" type="number" step="0.5" min="0" value="${crVal}" data-idx="${idx}" data-field="credits" />
       <select class="course-grade-select" data-idx="${idx}" data-field="grade">${gradeOptionsHtml}</select>
       <button class="delete-btn" type="button" title="Remove course" data-del="${idx}">${TRASH_SVG}</button>
     `;
@@ -1571,15 +1605,27 @@ function runMultiSemPrediction() {
   `;
 }
 
+function courseKey(c, fallbackIdx = 0) {
+  return `${String(c.code || "").trim()}::${String(c.name || "").trim()}::${fallbackIdx}`;
+}
+
 function syncSgpaSolverFromCourses() {
+  const prevByKey = new Map(
+    sgpaSolverLocks.map((item, idx) => [item._key || courseKey(item, idx), item.lockedGrade])
+  );
+
   sgpaSolverLocks = currentCourses
-    .filter((c) => !c.excludeFromGpa && toSafeNumber(c.credits, 0) > 0)
-    .map((c, i) => ({
-      code: c.code || `C${i + 1}`,
-      name: c.name || "Course",
-      credits: toSafeNumber(c.credits, 0),
-      lockedGrade: sgpaSolverLocks[i]?.lockedGrade ?? ""
-    }));
+    .filter((c) => !c.excludeFromGpa)
+    .map((c, i) => {
+      const key = courseKey(c, i);
+      return {
+        _key: key,
+        code: c.code || `C${i + 1}`,
+        name: c.name || "Course",
+        credits: toSafeNumber(c.credits, 0),
+        lockedGrade: prevByKey.get(key) ?? ""
+      };
+    });
 
   renderSgpaSolver();
 }
@@ -1605,11 +1651,12 @@ function renderSgpaSolver() {
     }).join("");
 
     row.innerHTML = `
-      <span class="mono muted">${escapeHtml(course.code)}</span>
-      <span>${escapeHtml(course.name)}</span>
-      <span class="mono muted">${course.credits.toFixed(1)} cr</span>
+      <input class="solver-code-input mono" type="text" value="${escapeAttr(course.code)}" placeholder="CODE" data-solver-idx="${idx}" data-solver-field="code" />
+      <input class="solver-name-input" type="text" value="${escapeAttr(course.name)}" placeholder="Course Name" data-solver-idx="${idx}" data-solver-field="name" />
+      <input class="solver-credit-input mono" type="number" step="0.5" min="0" value="${toSafeNumber(course.credits, 0)}" data-solver-idx="${idx}" data-solver-field="credits" aria-label="Credits" />
       <select class="mono" data-lock-idx="${idx}">${optionsHtml}</select>
       <span class="mono solver-pill" data-lock-out="${idx}">${course.lockedGrade || "Free"}</span>
+      <button class="delete-btn solver-del-btn" type="button" title="Remove course" data-solver-del="${idx}">${TRASH_SVG}</button>
     `;
     sgpaSolverList.appendChild(row);
   });
@@ -1624,15 +1671,16 @@ function updateSgpaRange() {
     return;
   }
 
-  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + c.credits, 0);
+  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + toSafeNumber(c.credits, 0), 0);
   let lockedPoints = 0;
   let freeCredits = 0;
 
   for (const c of sgpaSolverLocks) {
+    const cr = toSafeNumber(c.credits, 0);
     if (c.lockedGrade && GRADE_POINTS[c.lockedGrade] != null) {
-      lockedPoints += c.credits * GRADE_POINTS[c.lockedGrade];
+      lockedPoints += cr * GRADE_POINTS[c.lockedGrade];
     } else {
-      freeCredits += c.credits;
+      freeCredits += cr;
     }
   }
 
@@ -1653,15 +1701,16 @@ function solveSgpaGrades() {
     return;
   }
 
-  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + c.credits, 0);
+  const totalCredits = sgpaSolverLocks.reduce((s, c) => s + toSafeNumber(c.credits, 0), 0);
   let lockedPoints = 0;
   const free = [];
 
   sgpaSolverLocks.forEach((c, idx) => {
+    const cr = toSafeNumber(c.credits, 0);
     if (c.lockedGrade && GRADE_POINTS[c.lockedGrade] != null) {
-      lockedPoints += c.credits * GRADE_POINTS[c.lockedGrade];
+      lockedPoints += cr * GRADE_POINTS[c.lockedGrade];
     } else {
-      free.push({ ...c, idx });
+      free.push({ ...c, credits: cr, idx });
     }
   });
 
@@ -1726,6 +1775,8 @@ function showToast(msg) {
 function bindEvents() {
   tabSgpa.addEventListener("click", () => setCalcMode("sgpa"));
   tabCgpa.addEventListener("click", () => setCalcMode("cgpa"));
+  tabSubCalc?.addEventListener("click", () => setSubMode("calc"));
+  tabSubPred?.addEventListener("click", () => setSubMode("pred"));
 
   branchSelect.addEventListener("change", () => {
     populateSemesters();
@@ -1761,6 +1812,19 @@ function bindEvents() {
     renderCourses();
   });
 
+  addSolverCourseBtn?.addEventListener("click", () => {
+    const newCourse = { code: "NEW", name: "Custom Course", credits: 3.0, grade: "A+" };
+    currentCourses.push(newCourse);
+    sgpaSolverLocks.push({
+      _key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      code: newCourse.code,
+      name: newCourse.name,
+      credits: newCourse.credits,
+      lockedGrade: ""
+    });
+    renderCourses();
+  });
+
   const handleSemChange = (e) => {
     const idx = Number(e.target.dataset.semIdx);
     const field = e.target.dataset.semField;
@@ -1785,6 +1849,49 @@ function bindEvents() {
 
   runMultiPredictBtn?.addEventListener("click", runMultiSemPrediction);
   solveSgpaBtn?.addEventListener("click", solveSgpaGrades);
+
+  sgpaSolverList?.addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-solver-idx]");
+    if (!inp) return;
+    const idx = Number(inp.dataset.solverIdx);
+    const field = inp.dataset.solverField;
+    const item = sgpaSolverLocks[idx];
+    if (!item || !field) return;
+
+    item[field] = field === "credits"
+      ? (inp.value === "" ? 0 : toSafeNumber(inp.value, 0))
+      : inp.value;
+
+    const nonExcluded = currentCourses.filter((c) => !c.excludeFromGpa);
+    const matchingCourse = nonExcluded[idx];
+    if (matchingCourse) {
+      matchingCourse[field] = item[field];
+      const courseIdx = currentCourses.indexOf(matchingCourse);
+      const calcInput = coursesList.querySelector(`[data-idx="${courseIdx}"][data-field="${field}"]`);
+      if (calcInput && calcInput.value !== String(item[field])) {
+        calcInput.value = String(item[field]);
+      }
+      recalculate();
+    }
+    updateSgpaRange();
+  });
+
+  sgpaSolverList?.addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-solver-del]");
+    if (!delBtn) return;
+    const idx = Number(delBtn.dataset.solverDel);
+    if (!Number.isInteger(idx) || !sgpaSolverLocks[idx]) return;
+
+    const nonExcludedIndices = currentCourses
+      .map((c, i) => (!c.excludeFromGpa ? i : -1))
+      .filter((i) => i !== -1);
+    const courseIdx = nonExcludedIndices[idx];
+    sgpaSolverLocks.splice(idx, 1);
+    if (courseIdx !== undefined) {
+      currentCourses.splice(courseIdx, 1);
+    }
+    renderCourses();
+  });
 
   sgpaSolverList?.addEventListener("change", (e) => {
     const sel = e.target.closest("[data-lock-idx]");
@@ -1834,25 +1941,34 @@ function bindEvents() {
 
   resetBtn.addEventListener("click", () => {
     if (activeCalcMode === "sgpa") {
-      branchSelect.value = "";
-      semesterSelect.value = "";
-      populateSemesters();
-      currentCourses = [];
+      const branch = branchSelect.value;
+      const sem = semesterSelect.value;
+
       sgpaSolverLocks = [];
       if (sgpaTargetInput) sgpaTargetInput.value = "";
       sgpaSolverResult?.classList.add("hidden");
       hideSgpaImpossible();
-      courseSummaryTitle.textContent = "Select a branch & semester";
-      renderCourses();
-      showToast("Reset SGPA");
+
+      if (branch && sem && COURSE_DATA[branch]?.[sem]) {
+        loadPreset();
+        showToast("Reset course edits");
+      } else {
+        currentCourses.forEach((c) => {
+          c.grade = "A+";
+        });
+        renderCourses();
+        showToast("Reset grades");
+      }
     } else {
-      semesterRows = [
-        { sgpa: "", credits: "" },
-        { sgpa: "", credits: "" }
-      ];
+      semesterRows.forEach((r) => {
+        r.sgpa = "";
+        r.credits = "";
+      });
       renderSemesters();
-      resetPredictorDefaults();
-      showToast("Reset CGPA rows");
+      multiPredictResult?.classList.add("hidden");
+      hideImpossibleCard();
+      if (predictorHint) predictorHint.textContent = "5 inputs";
+      showToast("Reset CGPA values");
     }
   });
 

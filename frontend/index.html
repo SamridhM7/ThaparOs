@@ -93,6 +93,11 @@
           <button id="tabCgpa" class="calc-tab" type="button" role="tab" aria-selected="false">CGPA</button>
         </div>
 
+        <div class="calc-tabs calc-subtabs" role="tablist" aria-label="Calculator sub-mode">
+          <button id="tabSubCalc" class="calc-tab active" type="button" role="tab" aria-selected="true">SGPA Calc</button>
+          <button id="tabSubPred" class="calc-tab" type="button" role="tab" aria-selected="false">SGPA Predictor</button>
+        </div>
+
         <div id="sgpaView" class="view-stack">
           <div class="card filter-card">
             <div class="field">
@@ -125,61 +130,69 @@
             </div>
           </div>
 
-          <div class="card courses-card">
-            <div class="courses-head">
-              <span id="courseSummaryTitle" class="courses-title">Select a branch &amp; semester</span>
-              <span id="courseCountMeta" class="mono muted">0 courses • 0.0 cr</span>
+          <div id="sgpaCalcPanel" class="view-stack">
+            <div class="card courses-card">
+              <div class="courses-head">
+                <span id="courseSummaryTitle" class="courses-title">Select a branch &amp; semester</span>
+                <span id="courseCountMeta" class="mono muted">0 courses • 0.0 cr</span>
+              </div>
+
+              <div id="coursesList" class="courses-list"></div>
+
+              <button id="addCourseBtn" class="btn btn-dashed" type="button">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Add Custom Course</span>
+              </button>
             </div>
-
-            <div id="coursesList" class="courses-list"></div>
-
-            <button id="addCourseBtn" class="btn btn-dashed" type="button">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span>Add Custom Course</span>
-            </button>
           </div>
 
-          <div class="card solver-card">
-            <div class="courses-head">
-              <span class="courses-title">SGPA Range &amp; Target Solver</span>
-              <span id="sgpaSolverRangeMeta" class="mono muted">Range: --</span>
-            </div>
-
-            <p class="muted" style="margin-bottom:0.75rem">
-              Lock grades you already know, leave the rest on Predict, then enter a target SGPA.
-            </p>
-
-            <div id="sgpaSolverList" class="solver-list"></div>
-
-            <div class="sgpa-solver-controls">
-              <div class="field">
-                <label for="sgpaTargetInput">Target SGPA</label>
-                <input id="sgpaTargetInput" class="mono" type="number" step="0.01" min="0" max="10" />
+          <div id="sgpaPredPanel" class="view-stack hidden">
+            <div class="card solver-card">
+              <div class="courses-head">
+                <span class="courses-title">SGPA Range &amp; Target Solver</span>
+                <span id="sgpaSolverRangeMeta" class="mono muted">Range: --</span>
               </div>
-              <button id="solveSgpaBtn" class="btn btn-primary" type="button">Solve Grades</button>
-            </div>
 
-            <div id="sgpaSolverResult" class="predict-result hidden"></div>
+              <p class="muted" style="margin-bottom:0.75rem">
+                Lock grades, edit credits, or add/remove subjects for this semester.
+              </p>
 
-            <div id="sgpaImpossibleBox" class="solver-impossible-box hidden">
-              <img
-                class="solver-impossible-gif"
-                src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
-                alt="Funny sad cat meme"
-                loading="lazy"
-              />
-              <div>
-                <div class="solver-impossible-title">sorry not possible</div>
-                <div id="sgpaImpossibleSub" class="muted"></div>
+              <div id="sgpaSolverList" class="solver-list"></div>
+
+              <div class="predictor-actions" style="margin-top:0;margin-bottom:0.85rem">
+                <button id="addSolverCourseBtn" class="btn btn-dashed" type="button">+ Add Course to Predictor</button>
+              </div>
+
+              <div class="sgpa-solver-controls">
+                <div class="field">
+                  <label for="sgpaTargetInput">Target SGPA</label>
+                  <input id="sgpaTargetInput" class="mono" type="number" step="0.01" min="0" max="10" />
+                </div>
+                <button id="solveSgpaBtn" class="btn btn-primary" type="button">Solve Grades</button>
+              </div>
+
+              <div id="sgpaSolverResult" class="predict-result hidden"></div>
+
+              <div id="sgpaImpossibleBox" class="solver-impossible-box hidden">
+                <img
+                  class="solver-impossible-gif"
+                  src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
+                  alt="Funny sad cat meme"
+                  loading="lazy"
+                />
+                <div>
+                  <div class="solver-impossible-title">sorry not possible</div>
+                  <div id="sgpaImpossibleSub" class="muted"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div id="cgpaView" class="view-stack hidden">
-          <div class="card courses-card">
+          <div id="cgpaCalcPanel" class="card courses-card">
             <div class="courses-head">
               <span class="courses-title">Semester SGPAs &amp; Credits</span>
               <span id="cgpaSemMeta" class="mono muted">0 sems • 0.0 cr</span>
@@ -195,7 +208,7 @@
             </button>
           </div>
 
-          <div class="card predictor-card">
+          <div id="cgpaPredPanel" class="card predictor-card hidden">
             <div class="courses-head">
               <span class="courses-title">CGPA Predictor</span>
               <span id="predictorHint" class="mono muted">5 inputs</span>
