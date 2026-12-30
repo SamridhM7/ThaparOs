@@ -16,37 +16,20 @@ const SLOTS = [
   [12, "05:10 PM", "17:10"]
 ];
 
-const SHORT_COURSE_NAMES = {
-  "Engineering Design Project": "EDP",
-  "Engineering Design Project II": "EDP II",
-  "Object Oriented Programming": "OOP",
-  "Discrete Mathematical Structures": "Discrete Math",
-  "Numerical Linear Algebra": "Num. Linear Algebra",
-  "Differential Equations and Linear Algebra": "DE & Linear Algebra",
-  "Introduction to Sustainable Green Computing": "Green Computing",
-  "The Evolutionary Basis of Human Behaviour for Engineers": "Human Behaviour",
-  "Evolutionary Basis of Human Behaviour": "Human Behaviour",
-  "Programming for Problem Solving": "PPS",
-  "Electrical & Electronics Engineering": "EEE",
-  "Database Management Systems": "DBMS",
-  "Design and Analysis of Algorithms": "DAA",
-  "Operating Systems": "OS",
-  "Data Structures": "DSA",
-  "Computer Networks": "CN",
-  "AI for Engineers": "AI",
-  "Probability and Statistics": "Prob & Stats"
-};
-
 let batches = [];
 let scheduleMap = {};
 let overrides = loadOverrides();
 let selectedBatch = "";
 let activeCell = null;
+let loadError = false;
+let touchMoved = false;
+let menuJustOpenedAt = 0;
+let resetGuardUntil = 0;
 
-const ttTitleEl = document.querySelector("#timetableView .tt-title");
 const searchInput = document.getElementById("batchSearchInput");
 const dropdownBtn = document.getElementById("batchDropdownBtn");
 const batchMenu = document.getElementById("batchMenu");
+const ttBatchLabel = document.getElementById("ttBatchLabel");
 const ttBody = document.getElementById("ttBody");
 const ttResetEditsBtn = document.getElementById("ttResetEditsBtn");
 const ttDownloadBtn = document.getElementById("ttDownloadBtn");
@@ -81,18 +64,6 @@ function escapeTtHtml(val) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function formatShortCourseName(name, code = "") {
-  const raw = String(name ?? "").trim();
-  const upperCode = String(code ?? "").trim().toUpperCase();
-  if (SHORT_COURSE_NAMES[raw]) return SHORT_COURSE_NAMES[raw];
-  if (SHORT_COURSE_NAMES[upperCode]) return SHORT_COURSE_NAMES[upperCode];
-  if (raw.length <= 22) return raw;
-  const words = raw
-    .split(/\s+/)
-    .filter((w) => !["for", "and", "of", "the", "to"].includes(w.toLowerCase()));
-  return words.slice(0, 3).join(" ");
 }
 
 function timeToMinutes(t) {
@@ -181,6 +152,15 @@ function normalizeDataset(raw) {
   return { list, map };
 }
 
+function resolveBatchKey(batchName) {
+  const target = String(batchName || "").trim();
+  if (!target) return "";
+  if (scheduleMap[target]) return target;
+  const lower = target.toLowerCase();
+  const match = batches.find((b) => String(b).toLowerCase() === lower);
+  return match || target;
+}
+
 function getEffectiveSlot(batch, day, slotNum) {
   const batchOv = overrides?.[batch]?.[day];
   if (batchOv && Object.prototype.hasOwnProperty.call(batchOv, String(slotNum))) {
@@ -194,8 +174,21 @@ function getEffectiveSlot(batch, day, slotNum) {
 
 function renderBatchMenu(filter = "") {
   if (!batchMenu) return;
+  if (!batches.length) {
+    batchMenu.innerHTML = `
+      <div class="muted" style="padding:0.65rem 0.75rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+        <span>${loadError ? "Could not load subgroups." : "No subgroups found."}</span>
+        <button id="ttRetryLoadBtn" class="btn btn-ghost btn-sm" type="button">Retry</button>
+      </div>
+    `;
+    return;
+  }
+
   const q = filter.trim().toLowerCase();
-  const matches = batches.filter((b) => String(b).toLowerCase().includes(q));
+  const matches = q
+    ? batches.filter((b) => String(b).toLowerCase().includes(q))
+    : batches;
+
   batchMenu.innerHTML = matches.length
     ? matches.map((b) => `
         <button class="tt-option mono ${b === selectedBatch ? "active" : ""}" type="button" data-batch="${escapeTtHtml(b)}">
@@ -205,28 +198,53 @@ function renderBatchMenu(filter = "") {
     : `<div class="muted" style="padding:0.55rem 0.7rem">No matching batch</div>`;
 }
 
-function openMenu(filter = searchInput?.value || "") {
+function openMenu(filter = "") {
   if (!batchMenu) return;
   renderBatchMenu(filter);
   batchMenu.classList.remove("hidden");
+  batchMenu.style.display = "block";
+  menuJustOpenedAt = Date.now();
   searchInput?.closest(".tt-picker")?.setAttribute("aria-expanded", "true");
 }
 
 function closeMenu() {
-  batchMenu?.classList.add("hidden");
+  if (!batchMenu) return;
+  batchMenu.classList.add("hidden");
+  batchMenu.style.display = "none";
   searchInput?.closest(".tt-picker")?.setAttribute("aria-expanded", "false");
 }
 
-function renderGrid(batch) {
-  selectedBatch = batch || "";
-  if (searchInput && document.activeElement !== searchInput) {
+function selectBatch(chosen) {
+  const resolved = resolveBatchKey(chosen);
+  selectedBatch = resolved;
+  if (resolved) localStorage.setItem(TT_BATCH_KEY, resolved);
+  if (searchInput) searchInput.value = resolved;
+  renderGrid(resolved, true);
+  closeMenu();
+  searchInput?.blur();
+}
+
+function renderGrid(batch, syncInput = false) {
+  const resolved = resolveBatchKey(batch || "");
+  if (!resolved && selectedBatch && Date.now() < resetGuardUntil) {
+    return;
+  }
+
+  selectedBatch = resolved;
+  if (searchInput && (syncInput || document.activeElement !== searchInput)) {
     searchInput.value = selectedBatch;
   }
   if (selectedBatch) {
     localStorage.setItem(TT_BATCH_KEY, selectedBatch);
   }
-  if (ttTitleEl) {
-    ttTitleEl.textContent = selectedBatch ? `${selectedBatch} timetable` : "Timetable";
+  if (ttBatchLabel) {
+    if (selectedBatch) {
+      ttBatchLabel.innerHTML = `Weekly timetable for <strong>${escapeTtHtml(selectedBatch.toUpperCase())}</strong>`;
+      ttBatchLabel.classList.remove("hidden");
+    } else {
+      ttBatchLabel.textContent = "";
+      ttBatchLabel.classList.add("hidden");
+    }
   }
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
     if (ttBody) ttBody.innerHTML = "";
@@ -246,17 +264,15 @@ function renderGrid(batch) {
       }
       const rawType = String(slot.type || "LECTURE").toUpperCase();
       const badgeClass = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(rawType) ? rawType : "LECTURE";
-      const shortName = formatShortCourseName(slot.name, slot.code);
+      const fullName = String(slot.name || slot.code || "Class").trim();
       return `
         <td>
-          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(slot.name)}">
+          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(fullName)}">
             <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">×</button>
             <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
-            <div class="tt-name">${escapeTtHtml(shortName)}</div>
-            <div class="tt-meta-row">
-              <span class="tt-code mono">${escapeTtHtml(slot.code)}</span>
-              <span class="tt-room">${escapeTtHtml(slot.room)}</span>
-            </div>
+            <div class="tt-name">${escapeTtHtml(fullName)}</div>
+            <div class="tt-room">${escapeTtHtml(slot.room)}</div>
+            <span class="tt-code mono">${escapeTtHtml(slot.code)}</span>
           </div>
         </td>
       `;
@@ -268,11 +284,13 @@ function renderGrid(batch) {
 }
 
 function setSlotOverride(batch, day, slotNum, value) {
-  overrides[batch] = overrides[batch] || {};
-  overrides[batch][day] = overrides[batch][day] || {};
-  overrides[batch][day][String(slotNum)] = value;
+  const key = resolveBatchKey(batch);
+  if (!key) return;
+  overrides[key] = overrides[key] || {};
+  overrides[key][day] = overrides[key][day] || {};
+  overrides[key][day][String(slotNum)] = value;
   saveOverrides();
-  renderGrid(batch);
+  renderGrid(key);
 }
 
 function openEditModal(day, slotNum) {
@@ -313,14 +331,15 @@ function closeEditModal() {
 
 function downloadTimetablePng() {
   if (!selectedBatch) return;
-  const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  const bg = isLight ? "#f5f6fa" : "#050609";
-  const surface = isLight ? "#ffffff" : "#0d1117";
-  const surface2 = isLight ? "#f1f3f7" : "#131923";
-  const border = isLight ? "#dde2eb" : "#202733";
-  const text = isLight ? "#172033" : "#e8edf5";
-  const muted = isLight ? "#667085" : "#8993a2";
-  const accent = isLight ? "#315fea" : "#16cbe3";
+  const theme = document.documentElement.getAttribute("data-theme");
+  const isLight = theme === "light" || theme === "beige";
+  const bg = theme === "beige" ? "#f6f1ea" : isLight ? "#f5f6fa" : "#050609";
+  const surface = theme === "beige" ? "#fcf9f4" : isLight ? "#ffffff" : "#0d1117";
+  const surface2 = theme === "beige" ? "#ede4d8" : isLight ? "#f1f3f7" : "#131923";
+  const border = theme === "beige" ? "#d8cbb8" : isLight ? "#dde2eb" : "#202733";
+  const text = theme === "beige" ? "#2a211b" : isLight ? "#172033" : "#e8edf5";
+  const muted = theme === "beige" ? "#6f5e52" : isLight ? "#667085" : "#8993a2";
+  const accent = theme === "beige" ? "#6b4226" : isLight ? "#315fea" : "#16cbe3";
 
   const timeColW = 140;
   const dayColW = 250;
@@ -411,7 +430,7 @@ function downloadTimetablePng() {
       ctx.fillStyle = text;
       ctx.font = "600 13px Inter, sans-serif";
       const name = String(slot.name || "");
-      ctx.fillText(name.length > 30 ? `${name.slice(0, 29)}…` : name, cardX + 10, cardY + 38);
+      ctx.fillText(name.length > 34 ? `${name.slice(0, 33)}…` : name, cardX + 10, cardY + 38);
 
       ctx.fillStyle = muted;
       ctx.font = "600 12px 'JetBrains Mono', monospace";
@@ -443,52 +462,120 @@ async function fetchTimetableJson() {
   return null;
 }
 
-async function initTimetable() {
-  if (!searchInput || !dropdownBtn || !batchMenu || !ttBody) return;
-
+async function loadBatches() {
+  loadError = false;
   const raw = await fetchTimetableJson();
+  if (!raw) {
+    loadError = true;
+    batches = [];
+    scheduleMap = {};
+    return;
+  }
   const normalized = normalizeDataset(raw);
   batches = normalized.list;
   scheduleMap = normalized.map;
+}
 
-  renderGrid("");
+async function initTimetable() {
+  if (!searchInput || !batchMenu || !ttBody) return;
 
-  const showBatchList = () => openMenu(searchInput.value);
-  searchInput.addEventListener("focus", showBatchList);
-  searchInput.addEventListener("click", showBatchList);
-  searchInput.addEventListener("input", showBatchList);
+  await loadBatches();
+
+  const savedBatch = localStorage.getItem(TT_BATCH_KEY) || "";
+  const initialBatch = batches.includes(savedBatch) ? savedBatch : "";
+  renderGrid(initialBatch, true);
+
+  const toggleMenu = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (!batchMenu) return;
+    const isOpen = !batchMenu.classList.contains("hidden") && batchMenu.style.display !== "none";
+    if (isOpen) {
+      closeMenu();
+    } else {
+      openMenu("");
+    }
+  };
+
+  dropdownBtn?.addEventListener("click", toggleMenu);
+
+  const showMenu = () => {
+    if (Date.now() < resetGuardUntil) return;
+    openMenu(searchInput.value);
+  };
+  searchInput.addEventListener("focus", showMenu);
+  searchInput.addEventListener("input", showMenu);
+  searchInput.addEventListener("search", () => {
+    if (Date.now() < resetGuardUntil) return;
+    if (searchInput.value === "" && selectedBatch) {
+      searchInput.value = selectedBatch;
+      return;
+    }
+    showMenu();
+  });
+
   searchInput.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeMenu();
       return;
     }
     if (e.key === "Enter") {
+      e.preventDefault();
       const first = batchMenu.querySelector("[data-batch]");
-      if (first) {
-        const chosen = first.dataset.batch;
-        searchInput.value = chosen;
-        renderGrid(chosen);
-        closeMenu();
-      }
+      if (first) selectBatch(first.dataset.batch);
     }
   });
 
-  dropdownBtn.addEventListener("click", () => {
-    batchMenu.classList.contains("hidden") ? openMenu("") : closeMenu();
+  batchMenu.addEventListener("touchstart", () => {
+    touchMoved = false;
+  }, { passive: true });
+
+  batchMenu.addEventListener("touchmove", () => {
+    touchMoved = true;
+  }, { passive: true });
+
+  batchMenu.addEventListener("touchend", (e) => {
+    if (touchMoved) return;
+    const retryBtn = e.target.closest("#ttRetryLoadBtn");
+    if (retryBtn) {
+      e.preventDefault();
+      loadBatches().then(() => openMenu(searchInput.value));
+      return;
+    }
+    const btn = e.target.closest("[data-batch]");
+    if (!btn) return;
+    e.preventDefault();
+    selectBatch(btn.dataset.batch);
   });
 
   batchMenu.addEventListener("click", (e) => {
+    const retryBtn = e.target.closest("#ttRetryLoadBtn");
+    if (retryBtn) {
+      e.stopPropagation();
+      loadBatches().then(() => openMenu(searchInput.value));
+      return;
+    }
     const btn = e.target.closest("[data-batch]");
     if (!btn) return;
-    const chosen = btn.dataset.batch;
-    searchInput.value = chosen;
-    renderGrid(chosen);
-    closeMenu();
+    e.stopPropagation();
+    selectBatch(btn.dataset.batch);
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".tt-picker")) closeMenu();
+    if (Date.now() - menuJustOpenedAt < 250) return;
+    if (
+      !e.target.closest(".tt-picker") &&
+      !e.target.closest("#batchMenu") &&
+      !e.target.closest("#batchDropdownBtn")
+    ) {
+      closeMenu();
+    }
   });
+
+  window.addEventListener("scroll", () => {
+    if (Date.now() - menuJustOpenedAt < 350) return;
+    closeMenu();
+  }, { passive: true });
 
   ttBody.addEventListener("click", (e) => {
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
@@ -525,14 +612,42 @@ async function initTimetable() {
     closeEditModal();
   });
 
-  ttResetEditsBtn?.addEventListener("click", () => {
-    if (!selectedBatch) return;
-    if (overrides[selectedBatch]) {
-      delete overrides[selectedBatch];
+  ttResetEditsBtn?.addEventListener("pointerdown", (e) => {
+    if (document.activeElement === searchInput) {
+      e.preventDefault();
+    }
+  });
+
+  ttResetEditsBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    resetGuardUntil = Date.now() + 450;
+
+    const rawBatch =
+      selectedBatch ||
+      localStorage.getItem(TT_BATCH_KEY) ||
+      searchInput?.value?.trim() ||
+      "";
+    const current = resolveBatchKey(rawBatch);
+    if (!current) return;
+
+    selectedBatch = current;
+    localStorage.setItem(TT_BATCH_KEY, current);
+
+    if (overrides && typeof overrides === "object") {
+      Object.keys(overrides).forEach((k) => {
+        if (k.toLowerCase() === current.toLowerCase()) {
+          delete overrides[k];
+        }
+      });
       saveOverrides();
     }
-    localStorage.removeItem(TT_BATCH_KEY);
-    renderGrid("");
+
+    closeMenu();
+    searchInput?.blur();
+    renderGrid(current, true);
   });
 
   ttDownloadBtn?.addEventListener("click", downloadTimetablePng);

@@ -11,6 +11,7 @@
   --danger: #f87171;
   --btn-bg: #131923;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] {
@@ -26,6 +27,23 @@
   --danger: #dc2626;
   --btn-bg: #f1f3f7;
   --shadow: 0 8px 24px rgba(23, 32, 51, 0.05);
+  color-scheme: light;
+}
+
+:root[data-theme="beige"] {
+  --bg: #f6f1ea;
+  --surface: #fcf9f4;
+  --surface-2: #ede4d8;
+  --border: #d8cbb8;
+  --text: #2a211b;
+  --muted: #6f5e52;
+  --accent: #6b4226;
+  --accent-ink: #fcf9f4;
+  --accent-soft: rgba(107, 66, 38, 0.14);
+  --danger: #b91c1c;
+  --btn-bg: #ede4d8;
+  --shadow: 0 8px 24px rgba(42, 33, 27, 0.06);
+  color-scheme: light;
 }
 
 *,
@@ -36,10 +54,14 @@
   padding: 0;
 }
 
+html,
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.45;
   min-height: 100vh;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -69,10 +91,9 @@ body {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 120;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
 }
 
 .topbar-inner {
@@ -615,7 +636,7 @@ input:focus {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  z-index: 50;
+  z-index: 150;
 }
 
 .modal-card {
@@ -751,29 +772,33 @@ input:focus {
 
 /* Timetable */
 #timetableSection.container {
-  padding-top: 1rem;
-  padding-bottom: 2rem;
+  padding-top: clamp(1.1rem, 2.5vw, 2rem);
+  padding-bottom: 4rem;
 }
 
 .tt-card {
-  padding: 1rem;
+  padding: clamp(0.95rem, 1.5vw, 1.35rem);
+  background: var(--surface);
 }
 
 .tt-head {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.75rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
 }
 
 .tt-picker {
   position: relative;
+  z-index: 35;
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  min-width: min(320px, 100%);
+  width: 100%;
+  max-width: 420px;
 }
 
 .tt-search {
@@ -783,6 +808,11 @@ input:focus {
 .tt-dd-btn {
   height: 40px;
   padding: 0 0.7rem;
+  flex-shrink: 0;
+}
+
+.tt-batch-label {
+  display: none;
 }
 
 .tt-menu {
@@ -792,7 +822,8 @@ input:focus {
   right: 0;
   max-height: 260px;
   overflow-y: auto;
-  z-index: 40;
+  -webkit-overflow-scrolling: touch;
+  z-index: 50;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -806,10 +837,10 @@ input:focus {
   border: none;
   background: transparent;
   color: var(--text);
-  padding: 0.5rem 0.7rem;
+  padding: 0.55rem 0.75rem;
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .tt-option:hover,
@@ -820,8 +851,11 @@ input:focus {
 }
 
 .tt-table-wrap {
+  position: relative;
+  z-index: 1;
   max-height: none;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   overflow-y: visible;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -845,6 +879,7 @@ input:focus {
 .tt-grid.tt-compact thead th {
   position: sticky;
   top: 0;
+  z-index: 2;
   background: var(--surface);
   color: var(--muted);
   font-size: 0.74rem;
@@ -874,12 +909,15 @@ input:focus {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.45rem 1.45rem 0.45rem 0.55rem;
-  border-radius: 9px;
+  gap: 0.24rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   cursor: pointer;
+  align-items: center;
+  text-align: center;
+  transition: border-color 0.14s ease, transform 0.12s ease;
 }
 
 .tt-grid.tt-compact td[rowspan] {
@@ -898,50 +936,74 @@ input:focus {
 
 .tt-slot-del {
   position: absolute;
-  top: 0.28rem;
-  right: 0.28rem;
-  width: 20px;
-  height: 20px;
+  top: 0.24rem;
+  right: 0.24rem;
+  width: 18px;
+  height: 18px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  opacity: 0.65;
 }
 
 .tt-slot-del:hover {
+  opacity: 1;
   color: var(--danger);
   border-color: var(--danger);
   background: rgba(248, 113, 113, 0.12);
 }
 
 .tt-badge {
-  align-self: flex-start;
-  font-size: 0.64rem;
+  align-self: center;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.1rem 0.4rem;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.45rem;
   border-radius: 999px;
+  border: 1px solid transparent;
 }
 
 .tt-badge.LECTURE {
   background: rgba(22, 203, 227, 0.16);
+  border-color: rgba(22, 203, 227, 0.34);
   color: var(--accent);
 }
 
 .tt-badge.TUTORIAL {
   background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(192, 132, 252, 0.36);
   color: #c084fc;
 }
 
 .tt-badge.PRACTICAL {
   background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.38);
   color: #fbbf24;
+}
+
+:root[data-theme="beige"] .tt-badge.LECTURE {
+  background: rgba(107, 66, 38, 0.15);
+  border-color: rgba(107, 66, 38, 0.34);
+  color: #5c371e;
+}
+
+:root[data-theme="beige"] .tt-badge.TUTORIAL {
+  background: rgba(146, 92, 56, 0.16);
+  border-color: rgba(146, 92, 56, 0.34);
+  color: #7c4928;
+}
+
+:root[data-theme="beige"] .tt-badge.PRACTICAL {
+  background: rgba(180, 122, 74, 0.18);
+  border-color: rgba(180, 122, 74, 0.38);
+  color: #8c5425;
 }
 
 .tt-name {
@@ -953,22 +1015,42 @@ input:focus {
 .tt-meta-row {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.28rem;
   flex-wrap: wrap;
-}
-
-.tt-code {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.08rem 0.38rem;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  justify-content: center;
 }
 
 .tt-room {
   font-size: 0.7rem;
   color: var(--muted);
+  line-height: 1.15;
+}
+
+/* Course code bubble */
+.tt-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.42);
+}
+
+:root[data-theme="light"] .tt-code {
+  background: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+  border-color: rgba(225, 29, 72, 0.34);
+}
+
+:root[data-theme="beige"] .tt-code {
+  background: rgba(107, 66, 38, 0.14);
+  color: #5c371e;
+  border-color: rgba(107, 66, 38, 0.36);
 }
 
 .tt-slot-add {
@@ -993,7 +1075,109 @@ td:hover .tt-slot-add {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+@media (min-width: 921px) {
+  #timetableSection.container {
+    padding-top: clamp(1.1rem, 2.5vw, 2rem);
+    padding-bottom: 1.25rem;
+  }
+
+  #timetableSection .page-header {
+    margin-bottom: 0.85rem;
+  }
+
+  #timetableView.tt-card {
+    padding: 0.85rem;
+  }
+
+  #timetableView .tt-head {
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr) minmax(240px, 340px);
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+
+  #timetableView .tt-batch-label {
+    grid-column: 2;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: clamp(1.15rem, 1.55vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  #timetableView .tt-batch-label strong {
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+  }
+
+  #timetableView .tt-table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+
+  #timetableView .tt-grid.tt-compact th,
+  #timetableView .tt-grid.tt-compact td {
+    padding: 0.14rem;
+  }
+
+  #timetableView .tt-grid.tt-compact thead th {
+    position: static;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.68rem;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-time-col {
+    width: 82px;
+    font-size: 0.7rem;
+    line-height: 1.08;
+    padding: 0.14rem;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot {
+    padding: 0.22rem 0.26rem;
+    gap: 0.09rem;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-badge {
+    font-size: 0.5rem;
+    padding: 0.04rem 0.34rem;
+    line-height: 1.1;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-name {
+    font-size: 0.64rem;
+    line-height: 1.08;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-room {
+    font-size: 0.56rem;
+    line-height: 1.05;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-code {
+    font-size: 0.54rem;
+    padding: 0.05rem 0.38rem;
+    line-height: 1.1;
+  }
+
+  #timetableView .tt-slot-add {
+    min-height: 36px;
+    font-size: 0.85rem;
+  }
+}
+
 @media (max-width: 920px) {
+  .history-item .delete-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
   .layout-grid {
     grid-template-columns: 1fr;
   }
@@ -1143,140 +1327,162 @@ td:hover .tt-slot-add {
     text-align: center;
   }
 
-  /* Timetable-only single-screen mobile layout */
-  body:has(#timetableSection:not(.hidden)) .topbar-inner {
-    padding: 0.35rem 0.5rem;
-    gap: 0.35rem;
-  }
-
-  body:has(#timetableSection:not(.hidden)) .brand-name {
-    font-size: 0.9rem;
-  }
-
-  body:has(#timetableSection:not(.hidden)) .mode-switch {
-    order: 0;
-    width: auto;
-    padding: 0.14rem;
-    gap: 0.12rem;
-  }
-
-  body:has(#timetableSection:not(.hidden)) .mode-btn {
-    flex: 0 0 auto;
-    padding: 0.24rem 0.48rem;
-    font-size: 0.7rem;
-    gap: 0.22rem;
-  }
-
-  body:has(#timetableSection:not(.hidden)) .theme-switch {
-    padding: 0.24rem 0.48rem;
-    font-size: 0.7rem;
-  }
-
+  /* Mobile timetable: clean dropdown under picker, never above topbar */
   #timetableSection.container {
-    padding: 0.28rem 0.3rem 0.4rem;
-    height: calc(100dvh - 42px);
+    padding: 0.65rem 0.25rem 2.25rem;
+    height: auto;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    display: block;
+    overflow: visible;
   }
 
-  #timetableSection .page-header {
-    margin-bottom: 0.25rem;
-    gap: 0.25rem;
-  }
-
-  #timetableSection .page-header h1 {
-    font-size: 0.95rem;
-  }
-
-  #timetableSection .header-actions .btn-sm {
-    padding: 0.18rem 0.42rem;
-    font-size: 0.65rem;
+  #timetableSection .page-header .header-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   #timetableView.tt-card {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 0.32rem;
-    border-radius: 9px;
+    padding: 0.45rem;
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: visible;
+    position: relative;
+    z-index: 1;
   }
 
   #timetableView .tt-head {
-    margin-bottom: 0.22rem;
-    gap: 0.25rem;
-  }
-
-  #timetableView .tt-title {
-    font-size: 0.8rem;
-  }
-
-  #timetableView .tt-head .muted {
-    display: none;
+    position: relative;
+    z-index: 20;
+    margin-bottom: 0.5rem;
   }
 
   #timetableView .tt-picker {
-    min-width: 0;
+    position: relative;
+    z-index: 25;
     width: 100%;
+    max-width: none;
+    min-width: 0;
   }
 
-  #timetableView .tt-search {
-    padding: 0.24rem 0.45rem;
-    font-size: 0.72rem;
+  #timetableView .tt-menu {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    max-height: 260px;
+    z-index: 40;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.35rem;
+    box-shadow: var(--shadow);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
 
-  #timetableView .tt-dd-btn {
-    height: 26px;
-    padding: 0 0.42rem;
+  #timetableView .tt-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.62rem 0.82rem;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    line-height: 1.25;
+  }
+
+  #timetableView .tt-option.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
   }
 
   #timetableView .tt-table-wrap {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: 7px;
+    position: relative;
+    z-index: 1;
+    overflow-x: hidden;
+    overflow-y: visible;
+    border-radius: 8px;
+    background: var(--surface);
   }
 
   #timetableView .tt-grid.tt-compact {
     min-width: 0;
     width: 100%;
-    height: 100%;
     table-layout: fixed;
     border-collapse: collapse;
   }
 
   #timetableView .tt-grid.tt-compact thead th {
-    font-size: 0.48rem;
+    position: static;
+    font-size: 0.6rem;
+    font-weight: 700;
     letter-spacing: 0;
-    padding: 0.14rem 0.04rem;
+    padding: 0.38rem 0.1rem;
+    text-transform: none;
+    color: var(--text);
+    background: var(--surface-2);
   }
 
   #timetableView .tt-grid.tt-compact th,
   #timetableView .tt-grid.tt-compact td {
-    padding: 0.05rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+    background: var(--surface);
   }
 
   #timetableView .tt-grid.tt-compact .tt-time-col {
-    width: 34px;
-    font-size: 0.44rem;
-    line-height: 1.02;
-    padding: 0.04rem 0.02rem;
+    width: 42px;
+    font-size: 0.54rem;
+    font-weight: 600;
+    line-height: 1.15;
+    padding: 0.18rem 0.06rem;
+    color: var(--muted);
+    background: var(--surface);
   }
 
   #timetableView .tt-grid.tt-compact .tt-time-col span {
-    font-size: 0.38rem;
-    font-weight: 600;
+    display: block;
+    font-size: 0.48rem;
     color: var(--muted);
   }
 
+  #timetableView .tt-grid.tt-compact .tt-empty {
+    background: var(--surface);
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot-add {
+    width: 100%;
+    min-height: 54px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    opacity: 0.65;
+  }
+
   #timetableView .tt-grid.tt-compact .tt-slot {
-    padding: 0.09rem 0.08rem;
-    gap: 0.02rem;
-    border-radius: 4px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     text-align: center;
+    gap: 0.12rem;
+    padding: 0.24rem 0.12rem;
+    border: none;
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: none;
+    min-height: 54px;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot.is-edited {
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 
   #timetableView .tt-grid.tt-compact .tt-slot-del {
@@ -1284,49 +1490,38 @@ td:hover .tt-slot-add {
   }
 
   #timetableView .tt-grid.tt-compact .tt-badge {
-    align-self: center;
-    font-size: 0.36rem;
-    padding: 0.01rem 0.14rem;
+    font-size: 0.46rem;
+    font-weight: 700;
+    padding: 0.05rem 0.24rem;
     line-height: 1.1;
+    border-radius: 3px;
   }
 
   #timetableView .tt-grid.tt-compact .tt-name {
-    font-size: 0.41rem;
+    font-size: 0.54rem;
     font-weight: 700;
-    line-height: 1.02;
-    white-space: normal;
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-  }
-
-  #timetableView .tt-grid.tt-compact .tt-meta-row {
-    flex-direction: column;
-    gap: 0.01rem;
-    align-items: center;
-  }
-
-  #timetableView .tt-grid.tt-compact .tt-room {
-    font-size: 0.37rem;
-    line-height: 1;
-    white-space: normal;
-    overflow-wrap: normal;
+    line-height: 1.12;
+    color: var(--text);
+    overflow-wrap: break-word;
     word-break: normal;
   }
 
   #timetableView .tt-grid.tt-compact .tt-code {
-    font-size: 0.36rem;
-    line-height: 1.05;
-    padding: 0.01rem 0.12rem;
-    border-radius: 3px;
+    font-size: 0.48rem;
+    padding: 0.05rem 0.26rem;
+    line-height: 1.1;
+    border-radius: 4px;
   }
 
-  #timetableView .tt-slot-add {
-    min-height: 0;
-    height: 100%;
-    font-size: 0.6rem;
+  #timetableView .tt-grid.tt-compact .tt-room {
+    font-size: 0.46rem;
+    line-height: 1.1;
+    color: var(--muted);
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 }
+
 #cutoffsSection .tt-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1334,7 +1529,7 @@ td:hover .tt-slot-add {
 
 .cutoffs-table {
   width: 100%;
-  min-width: 620px;
+  min-width: 680px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -1352,10 +1547,12 @@ td:hover .tt-slot-add {
   text-align: left;
 }
 
-.cutoffs-table th:nth-child(n+2),
-.cutoffs-table td:nth-child(n+2) {
-  width: 84px;
+.cutoffs-table th:nth-child(n + 2),
+.cutoffs-table td:nth-child(n + 2) {
+  width: 96px;
   text-align: center;
+  white-space: nowrap;
+  padding-inline: 0.45rem;
 }
 
 .cutoffs-table thead th {
@@ -1369,27 +1566,7 @@ td:hover .tt-slot-add {
 .cutoffs-table tbody tr:nth-child(even) td {
   background: var(--surface);
 }
-.cutoffs-table {
-  width: 100%;
-  min-width: 680px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
 
-.cutoffs-table th:nth-child(n + 2),
-.cutoffs-table td:nth-child(n + 2) {
-  width: 96px;
-  text-align: center;
-  white-space: nowrap;
-  padding-inline: 0.45rem;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
 @media (max-width: 640px) {
   #cutoffsSection .tt-table-wrap {
     overflow-x: auto;

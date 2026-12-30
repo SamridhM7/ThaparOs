@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <meta name="color-scheme" content="dark light" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ThaparOS — GPA &amp; Timetable</title>
@@ -48,9 +49,9 @@
         </button>
       </nav>
       <div class="topbar-actions">
-        <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle dark and light theme">
+        <button id="themeToggle" class="theme-switch" type="button" aria-label="Toggle theme">
           <span id="themeIcon" class="theme-ico-wrap"></span>
-          <span class="theme-label" id="themeLabel">Dark</span>
+          <span class="theme-label" id="themeLabel">Auto</span>
         </button>
       </div>
     </div>
@@ -320,22 +321,18 @@
 
     <section class="card tt-card" id="timetableView">
       <div class="tt-head">
-        <div>
-          <h2 class="tt-title">Weekly timetable</h2>
-          <p class="muted">Click any slot to edit or add a class.</p>
-        </div>
-
         <div class="tt-picker" role="combobox" aria-expanded="false">
           <input
             id="batchSearchInput"
             class="tt-search mono"
             type="search"
-            placeholder="Search or pick batch (e.g. 2C42)"
+            placeholder="Search or pick subgroup"
             autocomplete="off"
           />
           <button id="batchDropdownBtn" class="btn btn-ghost tt-dd-btn" type="button" aria-label="Toggle batch list">▾</button>
           <div id="batchMenu" class="tt-menu hidden" role="listbox"></div>
         </div>
+        <div id="ttBatchLabel" class="tt-batch-label muted hidden"></div>
       </div>
 
       <div class="tt-table-wrap">
@@ -366,26 +363,12 @@
       <div class="field">
         <label for="cutoffsBranchSelect">Branch</label>
         <select id="cutoffsBranchSelect">
-  <option value="">Select branch</option>
-  <option value="COE">Computer Engineering (COE)</option>
-  <option value="COPC">Computer Science &amp; Engineering (COPC)</option>
-  <!-- <option value="CSBS">Computer Science &amp; Business Systems (CSBS)</option> -->
-  <option value="ENC">Electronics &amp; Computer Engineering (ENC)</option>
-  <!-- <option value="BIOTECH">Biotechnology (BT)</option> -->
-  <option value="ECE">Electronics &amp; Communication Engineering (ECE)</option>
-  <!-- <option value="EEC">Electrical &amp; Computer Engineering (EEC)</option> -->
-  <!-- <option value="EVD">Electronics Engineering (VLSI Design &amp; Technology) (EVD)</option> -->
-  <!-- <option value="EIC">Electronics (Instrumentation and Control) Engineering (EIC)</option> -->
-  <!-- <option value="EE">Electrical Engineering (EE)</option> -->
-  <!-- <option value="CIVIL">Civil Engineering with Computer Applications (CIVIL)</option> -->
-  <!-- <option value="CHEM">Chemical Engineering (CHEM)</option> -->
-  <!-- <option value="MEE">Mechanical Engineering (MEE)</option> -->
-  <!-- <option value="MCE">Mechatronics Engineering (MCE)</option> -->
-  <!-- <option value="RAI">Robotics &amp; Artificial Intelligence (RAI)</option> -->
-  <!-- <option value="BME">Biomedical Engineering (BME)</option> -->
-  <!-- <option value="AIML">Artificial Intelligence &amp; Machine Learning (AI &amp; ML)</option> -->
-  <!-- <option value="AIDS">Artificial Intelligence &amp; Data Science (AI &amp; DS)</option> -->
-</select>
+          <option value="">Select branch</option>
+          <option value="COE">💻 Computer Engineering (COE)</option>
+          <option value="COPC">🖥️ Computer Science &amp; Engineering (COPC)</option>
+          <option value="ENC">🔌 Electronics &amp; Computer Engineering (ENC)</option>
+          <option value="ECE">📡 Electronics &amp; Communication Engineering (ECE)</option>
+        </select>
       </div>
       <div class="field">
         <label for="cutoffsSemSelect">Semester</label>
@@ -421,6 +404,7 @@
       </div>
     </div>
   </main>
+
   <main class="container hidden" id="pyqsSection">
     <div class="page-header">
       <h1>PYQs</h1>
@@ -516,6 +500,66 @@
 
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "thaparos-theme-mode-v1";
+      const ORDER = ["auto", "dark", "beige", "light"];
+      const LABELS = {
+        auto: "Auto",
+        dark: "Dark",
+        beige: "Beige",
+        light: "Light"
+      };
+
+      const btn = document.getElementById("themeToggle");
+      const label = document.getElementById("themeLabel");
+      const icon = document.getElementById("themeIcon");
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function resolveTheme(mode) {
+        if (mode === "auto") return media.matches ? "dark" : "light";
+        return mode;
+      }
+
+      function renderIcon(mode) {
+        if (!icon) return;
+        if (mode === "auto") {
+          icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>`;
+        } else if (mode === "dark") {
+          icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        } else if (mode === "beige") {
+          icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg>`;
+        } else {
+          icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+        }
+      }
+
+      function applyMode(mode) {
+        const safeMode = ORDER.includes(mode) ? mode : "auto";
+        localStorage.setItem(STORAGE_KEY, safeMode);
+        const resolved = resolveTheme(safeMode);
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-mode", safeMode);
+        if (label) label.textContent = LABELS[safeMode];
+        renderIcon(safeMode);
+      }
+
+      let currentMode = localStorage.getItem(STORAGE_KEY) || "auto";
+      applyMode(currentMode);
+
+      btn?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const nextIdx = (ORDER.indexOf(currentMode) + 1) % ORDER.length;
+        currentMode = ORDER[nextIdx];
+        applyMode(currentMode);
+      }, true);
+
+      media.addEventListener("change", () => {
+        if (currentMode === "auto") applyMode("auto");
       });
     })();
   </script>
