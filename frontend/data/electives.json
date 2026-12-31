@@ -1,0 +1,240 @@
+{
+  "COE": {
+    "5": {
+      "PEC": [
+        { "code": "COE-5-PEC-01", "name": "Advanced Data Structures & Algorithms", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-02", "name": "Image Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-03", "name": "Microprocessor-Based Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-04", "name": "Embedded Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-05", "name": "Computer Graphics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-06", "name": "Quantum Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-07", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-08", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-09", "name": "Information Security", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-10", "name": "Data Mining", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-11", "name": "Natural Language Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-12", "name": "Wireless Networks", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-13", "name": "Mobile Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-14", "name": "Big Data Analytics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-15", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-5-PEC-16", "name": "Blockchain Technologies", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "6": {
+      "PEC": [
+        { "code": "COE-6-PEC-01", "name": "Embedded Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-02", "name": "Image Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-03", "name": "Microprocessor-Based Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-04", "name": "Quantum Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-05", "name": "Optimization Techniques", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-06", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-07", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-08", "name": "Natural Language Processing (NLP)", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-09", "name": "Wireless Networks", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-6-PEC-10", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "7": {
+      "PEC": [
+        { "code": "COE-7-PEC-01", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-02", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-03", "name": "Natural Language Processing (NLP)", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-04", "name": "Wireless Networks", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-05", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-06", "name": "Blockchain Technologies", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COE-7-PEC-07", "name": "Big Data Analytics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    }
+  },
+  "COPC": {
+    "5": {
+      "PEC": [
+        { "code": "COPC-5-PEC-01", "name": "Quantum Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-02", "name": "Optimization Techniques", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-03", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-04", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-05", "name": "Information Security", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-06", "name": "Data Mining", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-07", "name": "Natural Language Processing (NLP)", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-08", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-5-PEC-09", "name": "Blockchain Technologies", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "6": {
+      "PEC": [
+        { "code": "COPC-6-PEC-01", "name": "Quantum Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-6-PEC-02", "name": "Optimization Techniques", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-6-PEC-03", "name": "Microprocessor-Based Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-6-PEC-04", "name": "Embedded Systems Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-6-PEC-05", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-6-PEC-06", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "7": {
+      "PEC": [
+        { "code": "COPC-7-PEC-01", "name": "Distributed Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-7-PEC-02", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-7-PEC-03", "name": "Natural Language Processing (NLP)", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-7-PEC-04", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "COPC-7-PEC-05", "name": "Blockchain Technologies", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    }
+  },
+  "ENC": {
+    "5": {
+      "PEC": [
+        { "code": "ENC-5-PEC-01", "name": "Embedded Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-02", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-03", "name": "VLSI Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-04", "name": "Digital Signal Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-05", "name": "Machine Learning", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-06", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-07", "name": "Artificial Intelligence", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-08", "name": "Computer Architecture", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-09", "name": "Wireless Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-10", "name": "Robotics & Automation", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-11", "name": "Cyber-Physical Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-5-PEC-12", "name": "FPGA-based System Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "6": {
+      "PEC": [
+        { "code": "ENC-6-PEC-01", "name": "Embedded Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-02", "name": "IoT Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-03", "name": "VLSI Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-04", "name": "Digital Signal Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-05", "name": "Machine Learning", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-06", "name": "Cloud Computing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-07", "name": "Artificial Intelligence", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-08", "name": "Computer Architecture", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-09", "name": "Wireless Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-10", "name": "Robotics & Automation", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-11", "name": "Cyber-Physical Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-6-PEC-12", "name": "FPGA-based System Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "7": {
+      "PEC": [
+        { "code": "ENC-7-PEC-01", "name": "Advanced VLSI", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-7-PEC-02", "name": "Advanced DSP", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-7-PEC-03", "name": "Advanced IoT", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-7-PEC-04", "name": "Robotics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ENC-7-PEC-05", "name": "AI for Electronics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    }
+  },
+  "ECE": {
+    "5": {
+      "PEC": [
+        { "code": "ECE-5-PEC-01", "name": "VLSI Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-02", "name": "Digital Signal Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-03", "name": "RF & Microwave Engineering", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-04", "name": "Wireless Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-05", "name": "Embedded Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-06", "name": "IoT & Sensors", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-07", "name": "Optical Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-08", "name": "Satellite Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-09", "name": "Robotics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-5-PEC-10", "name": "Control Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "6": {
+      "PEC": [
+        { "code": "ECE-6-PEC-01", "name": "VLSI Design", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-02", "name": "Digital Signal Processing", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-03", "name": "RF & Microwave Engineering", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-04", "name": "Wireless Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-05", "name": "Embedded Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-06", "name": "IoT & Sensors", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-07", "name": "Optical Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-08", "name": "Satellite Communication", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-09", "name": "Robotics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-6-PEC-10", "name": "Control Systems", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    },
+    "7": {
+      "PEC": [
+        { "code": "ECE-7-PEC-01", "name": "Advanced VLSI", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-7-PEC-02", "name": "Advanced RF", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-7-PEC-03", "name": "Advanced DSP", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-7-PEC-04", "name": "Advanced IoT", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "ECE-7-PEC-05", "name": "Robotics", "credits": 3, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ],
+      "OEC": [
+        { "code": "GE-01", "name": "Evolutionary Psychology", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-02", "name": "Ethics & Risk Mitigation in AI", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-03", "name": "Aptitude Skills Building", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-04", "name": "Humanities for Engineers", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } },
+        { "code": "GE-05", "name": "Independent Study", "credits": 2, "cuts": { "A": null, "A-": null, "B": null, "B-": null, "C": null } }
+      ]
+    }
+  }
+}

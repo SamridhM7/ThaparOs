@@ -2718,3 +2718,146 @@ td:hover .tt-slot-add {
   text-align: right;
   padding: 0.5rem 1rem 0.75rem;
 }
+#cutoffsTableCard,
+#cutoffsTableCard .tt-table-wrap {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.cutoff-elective-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.cutoff-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cutoff-combo-input {
+  width: 100%;
+  padding: 0.42rem 2.2rem 0.42rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+}
+
+.cutoff-combo-toggle {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.cutoff-combo-toggle:hover {
+  color: var(--text);
+}
+
+.cutoff-combo-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 120;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.cutoff-combo-option,
+.cutoff-combo-empty {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.cutoff-combo-option {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.cutoff-combo-option:hover,
+.cutoff-combo-option.is-selected {
+  background: var(--surface-2, rgba(255, 255, 255, 0.08));
+}
+
+.cutoff-picker-modal-card {
+  width: min(460px, 94vw);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cutoff-picker-modal-card input[type="search"] {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+}
+
+.cutoff-picker-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cutoff-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cutoff-picker-item:last-child {
+  border-bottom: 0;
+}
+
+.cutoff-picker-item.is-selected {
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+}
+
+.cutoff-radio {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--muted);
+}
+
+.cutoff-radio.is-checked {
+  border-color: var(--accent, #60a5fa);
+  box-shadow: inset 0 0 0 3px var(--surface);
+  background: var(--accent, #60a5fa);
+}
