@@ -763,10 +763,61 @@
             </button>
             <div id="batchMenu" class="tt-menu hidden" role="listbox"></div>
           </div>
+
+          <div
+            class="tt-view-switch"
+            role="tablist"
+            aria-label="Timetable view"
+          >
+            <button
+              id="ttViewWeeklyBtn"
+              class="tt-view-btn active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              Weekly
+            </button>
+            <button
+              id="ttViewDailyBtn"
+              class="tt-view-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              Daily
+            </button>
+          </div>
+
           <div id="ttBatchLabel" class="tt-batch-label muted hidden"></div>
         </div>
 
-        <div class="tt-table-wrap">
+        <div
+          id="ttDayPills"
+          class="tt-day-pills hidden"
+          aria-label="Filter day"
+        >
+          <button class="tt-day-pill active" type="button" data-tt-day="ALL">
+            All Days
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="MONDAY">
+            Mon
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="TUESDAY">
+            Tue
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="WEDNESDAY">
+            Wed
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="THURSDAY">
+            Thu
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="FRIDAY">
+            Fri
+          </button>
+        </div>
+
+        <div class="tt-table-wrap" id="ttWeeklyWrap">
           <table class="tt-grid tt-compact" aria-label="Weekly timetable">
             <thead>
               <tr>
@@ -781,6 +832,12 @@
             <tbody id="ttBody"></tbody>
           </table>
         </div>
+
+        <div
+          id="ttDailyWrap"
+          class="tt-daily-wrap hidden"
+          aria-label="Daily timetable"
+        ></div>
       </section>
     </main>
 
@@ -3830,6 +3887,28 @@
               placeholder="LT302"
             />
           </div>
+          <div class="field" style="grid-column: span 2">
+            <label for="ttRoomInput">Room / Venue</label>
+            <input id="ttRoomInput" class="mono" type="text" placeholder="LT302" />
+          </div>
+          <div class="field" style="grid-column: span 2">
+            <label for="ttSlotSelect">Time Slot</label>
+            <select id="ttSlotSelect" class="mono">
+              <option value="1">08:00 AM</option>
+              <option value="2">08:50 AM</option>
+              <option value="3">09:40 AM</option>
+              <option value="4">10:30 AM</option>
+              <option value="5">11:20 AM</option>
+              <option value="6">12:10 PM</option>
+              <option value="7">01:00 PM</option>
+              <option value="8">01:50 PM</option>
+              <option value="9">02:40 PM</option>
+              <option value="10">03:30 PM</option>
+              <option value="11">04:20 PM</option>
+              <option value="12">05:10 PM</option>
+            </select>
+          </div>
+        </div> <!-- closes .predictor-grid -->
         </div>
 
         <div

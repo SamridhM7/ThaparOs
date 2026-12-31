@@ -1,5 +1,8 @@
 const TT_BATCH_KEY = "thaparos-tt-batch-v1";
 const TT_OVERRIDES_KEY = "thaparos-tt-overrides-v1";
+const TT_VIEW_KEY = "thaparos-tt-view-v1";
+const TT_DAY_KEY = "thaparos-tt-day-v1";
+
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
 const SLOTS = [
   [1, "08:00 AM", "08:00"],
@@ -20,6 +23,10 @@ let batches = [];
 let scheduleMap = {};
 let overrides = loadOverrides();
 let selectedBatch = "";
+let selectedView = localStorage.getItem(TT_VIEW_KEY) === "daily" ? "daily" : "weekly";
+let selectedDay = DAYS.includes(localStorage.getItem(TT_DAY_KEY) || "")
+  ? localStorage.getItem(TT_DAY_KEY)
+  : "ALL";
 let activeCell = null;
 let loadError = false;
 let touchMoved = false;
@@ -34,9 +41,16 @@ const ttBody = document.getElementById("ttBody");
 const ttResetEditsBtn = document.getElementById("ttResetEditsBtn");
 const ttDownloadBtn = document.getElementById("ttDownloadBtn");
 
+const ttViewWeeklyBtn = document.getElementById("ttViewWeeklyBtn");
+const ttViewDailyBtn = document.getElementById("ttViewDailyBtn");
+const ttDayPills = document.getElementById("ttDayPills");
+const ttWeeklyWrap = document.getElementById("ttWeeklyWrap");
+const ttDailyWrap = document.getElementById("ttDailyWrap");
+
 const ttEditModal = document.getElementById("ttEditModal");
 const ttEditTitle = document.getElementById("ttEditTitle");
 const ttEditMeta = document.getElementById("ttEditMeta");
+const ttSlotSelect = document.getElementById("ttSlotSelect");
 const ttTypeSelect = document.getElementById("ttTypeSelect");
 const ttCodeInput = document.getElementById("ttCodeInput");
 const ttNameInput = document.getElementById("ttNameInput");
@@ -214,6 +228,123 @@ function closeMenu() {
   searchInput?.closest(".tt-picker")?.setAttribute("aria-expanded", "false");
 }
 
+function syncViewUi() {
+  const isDaily = selectedView === "daily";
+  ttViewWeeklyBtn?.classList.toggle("active", !isDaily);
+  ttViewDailyBtn?.classList.toggle("active", isDaily);
+  ttViewWeeklyBtn?.setAttribute("aria-selected", String(!isDaily));
+  ttViewDailyBtn?.setAttribute("aria-selected", String(isDaily));
+
+  ttWeeklyWrap?.classList.toggle("hidden", isDaily);
+  ttDailyWrap?.classList.toggle("hidden", !isDaily);
+  ttDayPills?.classList.toggle("hidden", !isDaily);
+
+  ttDayPills?.querySelectorAll("[data-tt-day]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.ttDay === selectedDay);
+  });
+}
+
+function getDayClasses(batch, day) {
+  const items = [];
+  for (let i = 0; i < SLOTS.length; i += 1) {
+    const [slotNum, timeLabel] = SLOTS[i];
+    const { slot, edited } = getEffectiveSlot(batch, day, slotNum);
+    if (!slot) continue;
+
+    const rawType = String(slot.type || "LECTURE").toUpperCase();
+    const code = String(slot.code || "").trim();
+    const name = String(slot.name || slot.code || "Class").trim();
+    const room = String(slot.room || "").trim();
+    const prev = items[items.length - 1];
+
+    if (
+      prev &&
+      prev.code === code &&
+      prev.name === name &&
+      prev.type === rawType &&
+      prev.room === room &&
+      prev.endIdx === i - 1
+    ) {
+      prev.endIdx = i;
+      prev.endLabel = SLOTS[i + 1]?.[1] || "";
+      prev.edited = prev.edited || edited;
+    } else {
+      items.push({
+        slotNum,
+        startIdx: i,
+        endIdx: i,
+        startLabel: timeLabel,
+        endLabel: SLOTS[i + 1]?.[1] || "",
+        type: rawType,
+        code,
+        name,
+        room,
+        edited
+      });
+    }
+  }
+  return items.sort((a, b) => a.startIdx - b.startIdx);
+}
+
+function renderDaily() {
+  if (!ttDailyWrap) return;
+  if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
+    ttDailyWrap.innerHTML = `<div class="muted tt-daily-empty">Pick a subgroup above to view daily classes.</div>`;
+    return;
+  }
+
+  const daysToShow = selectedDay === "ALL" ? DAYS : DAYS.filter((d) => d === selectedDay);
+
+  ttDailyWrap.innerHTML = daysToShow.map((day) => {
+    const classes = getDayClasses(selectedBatch, day);
+    const occupied = new Set();
+    classes.forEach((c) => {
+      for (let i = c.startIdx; i <= c.endIdx; i += 1) occupied.add(i);
+    });
+
+    const firstOpenSlot = SLOTS.find(([,], idx) => !occupied.has(idx))?.[0] ?? 1;
+
+    const cardsHtml = classes.map((c) => {
+      const badgeClass = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(c.type) ? c.type : "LECTURE";
+      const timeRange = c.endLabel ? `${c.startLabel} – ${c.endLabel}` : c.startLabel;
+      const showRoom = c.room && c.room !== "-";
+      return `
+        <div class="tt-day-card tt-type-${badgeClass} ${c.edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${c.slotNum}">
+          <div class="tt-day-card-top">
+            <span class="mono tt-day-time">${escapeTtHtml(timeRange)}</span>
+            <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${c.slotNum}" aria-label="Remove slot">×</button>
+          </div>
+          <div class="tt-day-title">${escapeTtHtml(c.name)}</div>
+          <div class="tt-day-meta mono">
+            ${c.code ? `<span>${escapeTtHtml(c.code)}</span>` : ""}
+            ${showRoom ? `<span>${escapeTtHtml(c.room)}</span>` : ""}
+          </div>
+          <div class="tt-day-footer">
+            <span class="tt-badge ${badgeClass}">${escapeTtHtml(c.type)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const addCardHtml = `
+      <button class="tt-day-add-card" type="button" data-tt-day="${day}" data-tt-slot="${firstOpenSlot}" aria-label="Add class to ${day}">
+        <span class="tt-day-add-plus mono">+</span>
+        <span class="muted">Add class</span>
+      </button>
+    `;
+
+    return `
+      <section class="tt-day-section">
+        <div class="tt-day-head">
+          <h2 class="tt-day-heading">${day}</h2>
+          <span class="mono muted">${classes.length} ${classes.length === 1 ? "block" : "blocks"}</span>
+        </div>
+        <div class="tt-day-grid">${cardsHtml}${addCardHtml}</div>
+      </section>
+    `;
+  }).join("");
+}
+
 function selectBatch(chosen) {
   const resolved = resolveBatchKey(chosen);
   selectedBatch = resolved;
@@ -239,15 +370,20 @@ function renderGrid(batch, syncInput = false) {
   }
   if (ttBatchLabel) {
     if (selectedBatch) {
-      ttBatchLabel.innerHTML = `Weekly timetable for <strong>${escapeTtHtml(selectedBatch.toUpperCase())}</strong>`;
+      const viewLabel = selectedView === "daily" ? "Daily" : "Weekly";
+      ttBatchLabel.innerHTML = `${viewLabel} timetable for <strong>${escapeTtHtml(selectedBatch.toUpperCase())}</strong>`;
       ttBatchLabel.classList.remove("hidden");
     } else {
       ttBatchLabel.textContent = "";
       ttBatchLabel.classList.add("hidden");
     }
   }
+
+  syncViewUi();
+
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
     if (ttBody) ttBody.innerHTML = "";
+    renderDaily();
     return;
   }
   if (!ttBody) return;
@@ -265,14 +401,21 @@ function renderGrid(batch, syncInput = false) {
       const rawType = String(slot.type || "LECTURE").toUpperCase();
       const badgeClass = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(rawType) ? rawType : "LECTURE";
       const fullName = String(slot.name || slot.code || "Class").trim();
+      const roomText = String(slot.room || "").trim();
+      const showRoom = roomText && roomText !== "-";
+      const codeText = String(slot.code || "").trim();
       return `
         <td>
           <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(fullName)}">
             <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">×</button>
-            <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
             <div class="tt-name">${escapeTtHtml(fullName)}</div>
-            <div class="tt-room">${escapeTtHtml(slot.room)}</div>
-            <span class="tt-code mono">${escapeTtHtml(slot.code)}</span>
+            <div class="tt-meta-row">
+              <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
+            </div>
+            <div class="tt-meta-row">
+              ${codeText ? `<span class="tt-code mono">${escapeTtHtml(codeText)}</span>` : ""}
+              ${showRoom ? `<span class="tt-room mono">${escapeTtHtml(roomText)}</span>` : ""}
+            </div>
           </div>
         </td>
       `;
@@ -281,6 +424,8 @@ function renderGrid(batch, syncInput = false) {
     const timeHtml = timeLabel.replace(/\s+(AM|PM)$/i, "<br><span>$1</span>");
     return `<tr><td class="tt-time-col mono">${timeHtml}</td>${cells}</tr>`;
   }).join("");
+
+  renderDaily();
 }
 
 function setSlotOverride(batch, day, slotNum, value) {
@@ -293,25 +438,10 @@ function setSlotOverride(batch, day, slotNum, value) {
   renderGrid(key);
 }
 
-function openEditModal(day, slotNum) {
-  if (!selectedBatch) return;
-  if (!ttEditModal) {
-    const code = prompt("Course code (e.g. UCS303):", "") ?? "";
-    if (!code.trim()) return;
-    const name = prompt("Course name:", code.trim()) ?? code.trim();
-    const room = prompt("Room:", "-") ?? "-";
-    setSlotOverride(selectedBatch, day, slotNum, {
-      type: "LECTURE",
-      code: code.trim(),
-      name: name.trim(),
-      room: room.trim() || "-"
-    });
-    return;
-  }
-
-  activeCell = { day, slotNum: String(slotNum) };
-  const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
-  const timeLabel = SLOTS.find(([n]) => String(n) === String(slotNum))?.[1] || "";
+function syncModalSlotMeta(day, slotNum) {
+  const slotStr = String(slotNum || "1");
+  const { slot } = getEffectiveSlot(selectedBatch, day, slotStr);
+  const timeLabel = SLOTS.find(([n]) => String(n) === slotStr)?.[1] || "";
 
   ttEditTitle.textContent = slot ? "Edit Slot" : "Add Slot";
   ttEditMeta.textContent = `${selectedBatch} • ${day} • ${timeLabel}`;
@@ -321,6 +451,28 @@ function openEditModal(day, slotNum) {
   ttCodeInput.value = slot?.code || "";
   ttNameInput.value = slot?.name || "";
   ttRoomInput.value = slot?.room || "";
+}
+
+function openEditModal(day, slotNum) {
+  if (!selectedBatch) return;
+  const slotStr = String(slotNum || "1");
+  if (!ttEditModal) {
+    const code = prompt("Course code (e.g. UCS303):", "") ?? "";
+    if (!code.trim()) return;
+    const name = prompt("Course name:", code.trim()) ?? code.trim();
+    const room = prompt("Room:", "-") ?? "-";
+    setSlotOverride(selectedBatch, day, slotStr, {
+      type: "LECTURE",
+      code: code.trim(),
+      name: name.trim(),
+      room: room.trim() || "-"
+    });
+    return;
+  }
+
+  activeCell = { day, slotNum: slotStr };
+  if (ttSlotSelect) ttSlotSelect.value = slotStr;
+  syncModalSlotMeta(day, slotStr);
   ttEditModal.classList.remove("hidden");
 }
 
@@ -329,23 +481,97 @@ function closeEditModal() {
   ttEditModal?.classList.add("hidden");
 }
 
+function getCanvasColors(theme) {
+  if (theme === "beige") {
+    return {
+      bg: "#f6f1ea",
+      surface: "#fcf9f4",
+      surface2: "#ede4d8",
+      border: "#d8cbb8",
+      text: "#2a211b",
+      muted: "#6f5e52",
+      accent: "#6b4226",
+      codeBg: "rgba(107, 66, 38, 0.14)",
+      codeBorder: "rgba(107, 66, 38, 0.36)",
+      codeText: "#5c371e",
+      lectureBg: "rgba(107, 66, 38, 0.15)",
+      lectureBorder: "rgba(107, 66, 38, 0.34)",
+      lectureText: "#5c371e",
+      tutBg: "rgba(146, 92, 56, 0.16)",
+      tutBorder: "rgba(146, 92, 56, 0.34)",
+      tutText: "#7c4928",
+      pracBg: "rgba(180, 122, 74, 0.18)",
+      pracBorder: "rgba(180, 122, 74, 0.38)",
+      pracText: "#8c5425"
+    };
+  }
+  if (theme === "light") {
+    return {
+      bg: "#f5f6fa",
+      surface: "#ffffff",
+      surface2: "#f1f3f7",
+      border: "#dde2eb",
+      text: "#172033",
+      muted: "#667085",
+      accent: "#315fea",
+      codeBg: "rgba(225, 29, 72, 0.12)",
+      codeBorder: "rgba(225, 29, 72, 0.34)",
+      codeText: "#be123c",
+      lectureBg: "rgba(49, 95, 234, 0.12)",
+      lectureBorder: "rgba(49, 95, 234, 0.34)",
+      lectureText: "#315fea",
+      tutBg: "rgba(147, 51, 234, 0.12)",
+      tutBorder: "rgba(147, 51, 234, 0.34)",
+      tutText: "#7e22ce",
+      pracBg: "rgba(217, 119, 6, 0.14)",
+      pracBorder: "rgba(217, 119, 6, 0.36)",
+      pracText: "#b45309"
+    };
+  }
+  return {
+    bg: "#050609",
+    surface: "#0d1117",
+    surface2: "#131923",
+    border: "#202733",
+    text: "#e8edf5",
+    muted: "#8993a2",
+    accent: "#16cbe3",
+    codeBg: "rgba(244, 63, 94, 0.16)",
+    codeBorder: "rgba(251, 113, 133, 0.42)",
+    codeText: "#fda4af",
+    lectureBg: "rgba(22, 203, 227, 0.16)",
+    lectureBorder: "rgba(22, 203, 227, 0.34)",
+    lectureText: "#16cbe3",
+    tutBg: "rgba(168, 85, 247, 0.18)",
+    tutBorder: "rgba(192, 132, 252, 0.36)",
+    tutText: "#c084fc",
+    pracBg: "rgba(245, 158, 11, 0.18)",
+    pracBorder: "rgba(251, 191, 36, 0.38)",
+    pracText: "#fbbf24"
+  };
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 function downloadTimetablePng() {
   if (!selectedBatch) return;
-  const theme = document.documentElement.getAttribute("data-theme");
-  const isLight = theme === "light" || theme === "beige";
-  const bg = theme === "beige" ? "#f6f1ea" : isLight ? "#f5f6fa" : "#050609";
-  const surface = theme === "beige" ? "#fcf9f4" : isLight ? "#ffffff" : "#0d1117";
-  const surface2 = theme === "beige" ? "#ede4d8" : isLight ? "#f1f3f7" : "#131923";
-  const border = theme === "beige" ? "#d8cbb8" : isLight ? "#dde2eb" : "#202733";
-  const text = theme === "beige" ? "#2a211b" : isLight ? "#172033" : "#e8edf5";
-  const muted = theme === "beige" ? "#6f5e52" : isLight ? "#667085" : "#8993a2";
-  const accent = theme === "beige" ? "#6b4226" : isLight ? "#315fea" : "#16cbe3";
+  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  const pal = getCanvasColors(theme);
 
   const timeColW = 140;
-  const dayColW = 250;
+  const dayColW = 260;
   const headerH = 54;
   const topPad = 76;
-  const rowH = 88;
+  const rowH = 98;
   const pad = 24;
 
   const canvas = document.createElement("canvas");
@@ -353,28 +579,30 @@ function downloadTimetablePng() {
   canvas.height = pad + topPad + headerH + rowH * SLOTS.length + pad;
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = bg;
+  ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = text;
+  ctx.fillStyle = pal.text;
   ctx.font = "700 28px Inter, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
   ctx.fillText(`ThaparOS — ${selectedBatch} Timetable`, pad, pad + 30);
 
   const tableX = pad;
   const tableY = pad + topPad;
   const tableW = timeColW + dayColW * DAYS.length;
 
-  ctx.fillStyle = surface;
+  ctx.fillStyle = pal.surface;
   ctx.fillRect(tableX, tableY, tableW, headerH + rowH * SLOTS.length);
 
-  ctx.strokeStyle = border;
+  ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * SLOTS.length);
 
-  ctx.fillStyle = surface2;
+  ctx.fillStyle = pal.surface2;
   ctx.fillRect(tableX, tableY, tableW, headerH);
 
-  ctx.fillStyle = muted;
+  ctx.fillStyle = pal.muted;
   ctx.font = "700 14px Inter, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -386,20 +614,20 @@ function downloadTimetablePng() {
   SLOTS.forEach(([slotNum, label], rIdx) => {
     const y = tableY + headerH + rIdx * rowH;
 
-    ctx.strokeStyle = border;
+    ctx.strokeStyle = pal.border;
     ctx.beginPath();
     ctx.moveTo(tableX, y);
     ctx.lineTo(tableX + tableW, y);
     ctx.stroke();
 
-    ctx.fillStyle = text;
+    ctx.fillStyle = pal.text;
     ctx.font = "700 16px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.fillText(label, tableX + timeColW / 2, y + rowH / 2);
 
     DAYS.forEach((day, cIdx) => {
       const x = tableX + timeColW + cIdx * dayColW;
-      ctx.strokeStyle = border;
+      ctx.strokeStyle = pal.border;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x, y + rowH);
@@ -407,7 +635,7 @@ function downloadTimetablePng() {
 
       const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
       if (!slot) {
-        ctx.fillStyle = muted;
+        ctx.fillStyle = pal.muted;
         ctx.font = "500 16px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
         ctx.fillText("—", x + dayColW / 2, y + rowH / 2);
@@ -418,23 +646,63 @@ function downloadTimetablePng() {
       const cardY = y + 6;
       const cardW = dayColW - 12;
       const cardH = rowH - 12;
-      ctx.fillStyle = surface2;
-      ctx.fillRect(cardX, cardY, cardW, cardH);
+      ctx.fillStyle = pal.surface;
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 10);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const name = String(slot.name || slot.code || "Class").trim();
+      ctx.fillStyle = pal.text;
+      ctx.font = "600 13px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const clippedName = name.length > 36 ? `${name.slice(0, 35)}…` : name;
+      ctx.fillText(clippedName, cardX + 10, cardY + 19);
 
       const t = String(slot.type || "LECTURE").toUpperCase();
-      ctx.fillStyle = t === "PRACTICAL" ? "#f59e0b" : t === "TUTORIAL" ? "#c084fc" : accent;
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(t, cardX + 10, cardY + 16);
+      const badgePalette = t === "PRACTICAL"
+        ? { bg: pal.pracBg, border: pal.pracBorder, color: pal.pracText }
+        : t === "TUTORIAL"
+          ? { bg: pal.tutBg, border: pal.tutBorder, color: pal.tutText }
+          : { bg: pal.lectureBg, border: pal.lectureBorder, color: pal.lectureText };
 
-      ctx.fillStyle = text;
-      ctx.font = "600 13px Inter, sans-serif";
-      const name = String(slot.name || "");
-      ctx.fillText(name.length > 34 ? `${name.slice(0, 33)}…` : name, cardX + 10, cardY + 38);
+      ctx.font = "700 10px Inter, sans-serif";
+      const badgeW = ctx.measureText(t).width + 14;
+      const badgeH = 18;
+      ctx.fillStyle = badgePalette.bg;
+      drawRoundedRect(ctx, cardX + 10, cardY + 32, badgeW, badgeH, 9);
+      ctx.fill();
+      ctx.strokeStyle = badgePalette.border;
+      ctx.stroke();
+      ctx.fillStyle = badgePalette.color;
+      ctx.fillText(t, cardX + 17, cardY + 41);
 
-      ctx.fillStyle = muted;
-      ctx.font = "600 12px 'JetBrains Mono', monospace";
-      ctx.fillText(`${slot.code || ""}  ${slot.room || ""}`.trim(), cardX + 10, cardY + 60);
+      let cursorX = cardX + 10;
+      const metaY = cardY + 64;
+      const code = String(slot.code || "").trim();
+      const room = String(slot.room || "").trim();
+      const showRoom = room && room !== "-";
+
+      if (code) {
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        const codeW = ctx.measureText(code).width + 14;
+        ctx.fillStyle = pal.codeBg;
+        drawRoundedRect(ctx, cursorX, metaY - 9, codeW, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = pal.codeBorder;
+        ctx.stroke();
+        ctx.fillStyle = pal.codeText;
+        ctx.fillText(code, cursorX + 7, metaY);
+        cursorX += codeW + 8;
+      }
+
+      if (showRoom) {
+        ctx.fillStyle = pal.muted;
+        ctx.font = "600 11px 'JetBrains Mono', monospace";
+        ctx.fillText(room, cursorX, metaY);
+      }
     });
   });
 
@@ -577,6 +845,27 @@ async function initTimetable() {
     closeMenu();
   }, { passive: true });
 
+  ttViewWeeklyBtn?.addEventListener("click", () => {
+    selectedView = "weekly";
+    localStorage.setItem(TT_VIEW_KEY, selectedView);
+    renderGrid(selectedBatch, false);
+  });
+
+  ttViewDailyBtn?.addEventListener("click", () => {
+    selectedView = "daily";
+    localStorage.setItem(TT_VIEW_KEY, selectedView);
+    renderGrid(selectedBatch, false);
+  });
+
+  ttDayPills?.addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-tt-day]");
+    if (!pill) return;
+    const day = pill.dataset.ttDay || "ALL";
+    selectedDay = DAYS.includes(day) ? day : "ALL";
+    localStorage.setItem(TT_DAY_KEY, selectedDay);
+    renderGrid(selectedBatch, false);
+  });
+
   ttBody.addEventListener("click", (e) => {
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
     if (delBtn) {
@@ -589,6 +878,24 @@ async function initTimetable() {
     openEditModal(target.dataset.ttDay, target.dataset.ttSlot);
   });
 
+  ttDailyWrap?.addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
+    if (delBtn) {
+      e.stopPropagation();
+      setSlotOverride(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot, null);
+      return;
+    }
+    const card = e.target.closest("[data-tt-day][data-tt-slot]");
+    if (!card) return;
+    openEditModal(card.dataset.ttDay, card.dataset.ttSlot);
+  });
+
+  ttSlotSelect?.addEventListener("change", () => {
+    if (!activeCell || !selectedBatch) return;
+    activeCell.slotNum = String(ttSlotSelect.value || "1");
+    syncModalSlotMeta(activeCell.day, activeCell.slotNum);
+  });
+
   ttCloseModalBtn?.addEventListener("click", closeEditModal);
   ttEditModal?.addEventListener("click", (e) => {
     if (e.target === ttEditModal) closeEditModal();
@@ -597,7 +904,8 @@ async function initTimetable() {
   ttSaveSlotBtn?.addEventListener("click", () => {
     if (!activeCell || !selectedBatch) return;
     const { day, slotNum } = activeCell;
-    setSlotOverride(selectedBatch, day, slotNum, {
+    const chosenSlot = ttSlotSelect?.value || slotNum;
+    setSlotOverride(selectedBatch, day, chosenSlot, {
       type: ttTypeSelect.value,
       code: ttCodeInput.value.trim(),
       name: ttNameInput.value.trim() || ttCodeInput.value.trim() || "Class",
@@ -608,7 +916,8 @@ async function initTimetable() {
 
   ttClearSlotBtn?.addEventListener("click", () => {
     if (!activeCell || !selectedBatch) return;
-    setSlotOverride(selectedBatch, activeCell.day, activeCell.slotNum, null);
+    const chosenSlot = ttSlotSelect?.value || activeCell.slotNum;
+    setSlotOverride(selectedBatch, activeCell.day, chosenSlot, null);
     closeEditModal();
   });
 

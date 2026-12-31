@@ -2318,3 +2318,355 @@ td:hover .tt-slot-add {
     gap: 0.8rem;
   }
 }
+@media (min-width: 921px) {
+  body:has(#timetableSection:not(.hidden)) {
+    overflow: hidden;
+  }
+
+  #timetableSection.container {
+    height: calc(100dvh - 3.6rem);
+    min-height: 0;
+    padding: 0.55rem clamp(0.85rem, 2vw, 1.75rem) 0.7rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #timetableSection .page-header {
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  #timetableSection .page-header h1 {
+    font-size: 1.35rem;
+  }
+
+  #timetableView.tt-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.6rem 0.75rem;
+    overflow: hidden;
+  }
+
+  #timetableView .tt-head {
+    margin-bottom: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  #timetableView .tt-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #timetableView .tt-grid.tt-compact {
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #timetableView .tt-grid.tt-compact thead,
+  #timetableView .tt-grid.tt-compact tbody {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  #timetableView .tt-grid.tt-compact thead {
+    flex-shrink: 0;
+  }
+
+  #timetableView .tt-grid.tt-compact tbody {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  #timetableView .tt-grid.tt-compact tr {
+    display: grid;
+    grid-template-columns: 72px repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  #timetableView .tt-grid.tt-compact tbody tr {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  #timetableView .tt-grid.tt-compact th,
+  #timetableView .tt-grid.tt-compact td {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.14rem;
+    overflow: hidden;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-time-col {
+    width: auto;
+    font-size: 0.68rem;
+    line-height: 1.05;
+    padding: 0.1rem;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    gap: 0.08rem;
+    padding: 0.18rem 0.25rem;
+    border-radius: 6px;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot-del {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-slot:hover .tt-slot-del {
+    opacity: 0.85;
+    pointer-events: auto;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-badge {
+    font-size: 0.5rem;
+    padding: 0.02rem 0.3rem;
+    line-height: 1.05;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-name {
+    font-size: 0.65rem;
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-room {
+    font-size: 0.58rem;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  #timetableView .tt-grid.tt-compact .tt-code {
+    font-size: 0.54rem;
+    padding: 0.02rem 0.34rem;
+    line-height: 1.05;
+  }
+
+  #timetableView .tt-slot-add {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    font-size: 0.8rem;
+  }
+}
+/* Timetable Weekly / Daily toggle & cleaner daily cards */
+#timetableView .tt-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.tt-view-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  gap: 0.2rem;
+}
+
+.tt-view-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tt-view-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tt-day-pills {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.tt-day-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tt-day-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tt-daily-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.tt-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tt-day-heading {
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.tt-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.7rem;
+}
+
+.tt-day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.tt-day-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.tt-day-card.tt-type-LECTURE {
+  border-left: 3px solid var(--accent);
+}
+
+.tt-day-card.tt-type-TUTORIAL {
+  border-left: 3px solid #c084fc;
+}
+
+.tt-day-card.tt-type-PRACTICAL {
+  border-left: 3px solid #f59e0b;
+}
+
+.tt-day-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tt-day-time {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.tt-day-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tt-day-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tt-day-footer {
+  margin-top: auto;
+  padding-top: 0.15rem;
+}
+
+.tt-day-free,
+.tt-daily-empty {
+  padding: 0.65rem 0.1rem;
+  font-size: 0.88rem;
+}
+@media (min-width: 921px) {
+  body:has(#timetableSection:not(.hidden)):has(#ttWeeklyWrap:not(.hidden)) {
+    overflow: hidden;
+  }
+
+  body:has(#timetableSection:not(.hidden)):has(#ttDailyWrap:not(.hidden)) {
+    overflow: auto;
+  }
+
+  body:has(#timetableSection:not(.hidden)):has(#ttDailyWrap:not(.hidden)) #timetableSection.container {
+    height: auto;
+    min-height: calc(100dvh - 3.6rem);
+    overflow: visible;
+  }
+
+  body:has(#timetableSection:not(.hidden)):has(#ttDailyWrap:not(.hidden)) #timetableView.tt-card {
+    overflow: visible;
+  }
+}
+.tt-day-add-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 124px;
+  padding: 0.8rem 0.9rem;
+  border-radius: 13px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.tt-day-add-card:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tt-day-add-plus {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--accent);
+}
