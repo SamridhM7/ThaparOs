@@ -2714,3 +2714,7 @@ td:hover .tt-slot-add {
     grid-column: auto;
   }
 }
+.map-credit {
+  text-align: right;
+  padding: 0.5rem 1rem 0.75rem;
+}
