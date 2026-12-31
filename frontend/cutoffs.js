@@ -90,6 +90,36 @@
     return val === null || val === undefined || val === "" ? DEFAULT_CUT : String(val);
   }
 
+  function normalizeSubjectKey(name) {
+    return String(name || "")
+      .toLowerCase()
+      .replace(/\b(i|ii|iii|iv|v|1|2|3|4)\b/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function findOverrideCuts(branch, semKey, course) {
+    const semMap = cutsData?.cutOverrides?.[branch]?.[semKey];
+    if (!semMap || typeof semMap !== "object") return null;
+
+    const codeKey = String(course?.code || "").trim().toUpperCase();
+    if (codeKey && semMap[codeKey]) return semMap[codeKey];
+
+    const exact = normalizeSubjectKey(course?.name ?? course?.code);
+    if (exact && semMap[exact]) return semMap[exact];
+
+    for (const [key, val] of Object.entries(semMap)) {
+      const normKey = normalizeSubjectKey(key);
+      if (
+        normKey === exact ||
+        (exact && normKey && (exact.startsWith(normKey) || normKey.startsWith(exact)))
+      ) {
+        return val;
+      }
+    }
+    return null;
+  }
+
   function isElectiveRow(row) {
     const code = String(row.code || "").trim().toUpperCase();
     const name = String(row.name || "").trim().toLowerCase();
@@ -155,8 +185,29 @@
 
   function getRows(branch, sem) {
     const semKey = String(sem);
-    const custom = cutsData?.[branch]?.[semKey] ?? cutsData?.cuts?.[branch]?.[semKey];
+    const baseCourses =
+      typeof COURSE_DATA !== "undefined" ? COURSE_DATA?.[branch]?.[semKey] : null;
 
+    if (Array.isArray(baseCourses) && baseCourses.length) {
+      return baseCourses.map((c, idx) => {
+        const override = findOverrideCuts(branch, semKey, c);
+        return {
+          rowId: `${c.code || "row"}-${idx}`,
+          code: c.code ?? "",
+          name: c.name ?? c.code ?? "Subject",
+          credits: c.credits ?? 0,
+          isElective: Boolean(c.isElective),
+          electiveOptions: Array.isArray(c.options) ? c.options : null,
+          A: fmtCut(override?.A),
+          "A-": fmtCut(override?.["A-"]),
+          B: fmtCut(override?.B),
+          "B-": fmtCut(override?.["B-"]),
+          C: fmtCut(override?.C),
+        };
+      });
+    }
+
+    const custom = cutsData?.[branch]?.[semKey] ?? cutsData?.cuts?.[branch]?.[semKey];
     if (Array.isArray(custom) && custom.length) {
       return custom.map((r, idx) => ({
         rowId: `${r.code || "row"}-${idx}`,
@@ -173,23 +224,7 @@
       }));
     }
 
-    const baseCourses =
-      typeof COURSE_DATA !== "undefined" ? COURSE_DATA?.[branch]?.[semKey] : null;
-    if (!Array.isArray(baseCourses) || !baseCourses.length) return [];
-
-    return baseCourses.map((c, idx) => ({
-      rowId: `${c.code || "row"}-${idx}`,
-      code: c.code ?? "",
-      name: c.name ?? c.code ?? "Subject",
-      credits: c.credits ?? 0,
-      isElective: false,
-      electiveOptions: null,
-      A: DEFAULT_CUT,
-      "A-": DEFAULT_CUT,
-      B: DEFAULT_CUT,
-      "B-": DEFAULT_CUT,
-      C: DEFAULT_CUT,
-    }));
+    return [];
   }
 
   function renderElectiveCell(row, branch, sem, stateKey) {
