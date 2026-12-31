@@ -13,6 +13,30 @@
       { "code": "UHU003", "name": "Professional Communication", "credits": 3, "A": "72-76", "A-": "71-73", "B": null, "B-": null, "C": null },
       { "code": "UES102", "name": "Manufacturing Processes", "credits": 3, "A": "72-78", "A-": "70-71", "B": null, "B-": null, "C": null },
       { "code": "UMA023", "name": "Differential Equations and Linear Algebra", "credits": 3.5, "A": "84-85", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "3": [
+      { "code": "UCS301", "name": "Data Structures", "credits": 4, "A": "73-75", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS302", "name": "Operating Systems", "credits": 4, "A": "74", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS303", "name": "Object Oriented Programming", "credits": 4, "A": "80-83", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UMA301", "name": "Numerical and Linear Algebra", "credits": 4, "A": "86.5-90", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS304", "name": "Discrete Mathematical Structures", "credits": 4, "A": "67-68", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA015", "name": "Engineering Design Project I", "credits": 3, "A": "81-82", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "4": [
+      { "code": "UCS401", "name": "Database Management Systems", "credits": 4, "A": "80-86", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS402", "name": "Design and Analysis of Algorithms", "credits": 4, "A": "74", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS403", "name": "Computer Networks", "credits": 4, "A": "70", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UMA401", "name": "Probability and Statistics", "credits": 4, "A": "83-84", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS404", "name": "Artificial Intelligence", "credits": 3, "A": "76-80", "A-": "73", "B": null, "B-": null, "C": null },
+      { "code": "UTA024", "name": "Engineering Design Project II", "credits": 3, "A": "81-83", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTD003", "name": "Aptitude Skills Building", "credits": 2, "A": "78", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "5": [
+      { "code": "UCS501", "name": "Computer Architecture and Organization", "credits": 4, "A": "69-75+", "A-": "65-66", "B": null, "B-": null, "C": null },
+      { "code": "UCS502", "name": "Software Engineering", "credits": 4, "A": "79-80+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS503", "name": "Machine Learning", "credits": 4, "A": "76-82", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS504", "name": "Image Processing", "credits": 3, "A": null, "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UHU006", "name": "Ethics and Risk Mitigation in AI", "credits": 2, "A": null, "A-": null, "B": null, "B-": null, "C": null }
     ]
   },
   "COPC": {
@@ -29,6 +53,29 @@
       { "code": "UHU003", "name": "Professional Communication", "credits": 3, "A": "72-76", "A-": "71-73", "B": null, "B-": null, "C": null },
       { "code": "UES102", "name": "Manufacturing Processes", "credits": 3, "A": "72-78", "A-": "70-71", "B": null, "B-": null, "C": null },
       { "code": "UMA023", "name": "Differential Equations and Linear Algebra", "credits": 3.5, "A": "84-85", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "3": [
+      { "code": "UCS301", "name": "Data Structures", "credits": 4, "A": "73-75", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS302", "name": "Operating Systems", "credits": 4, "A": "74", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS303", "name": "Object Oriented Programming", "credits": 4, "A": "80", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UMA301", "name": "Numerical and Linear Algebra", "credits": 4, "A": "86.5-90", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS304", "name": "Discrete Mathematical Structures", "credits": 4, "A": "67-68", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA015", "name": "Engineering Design Project I", "credits": 3, "A": "81-82", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "4": [
+      { "code": "UCS401", "name": "Database Management Systems", "credits": 4, "A": "80+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS402", "name": "Design and Analysis of Algorithms", "credits": 4, "A": "74", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS403", "name": "Computer Networks", "credits": 4, "A": "70", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UMA401", "name": "Probability and Statistics", "credits": 4, "A": "83-84", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS404", "name": "Artificial Intelligence", "credits": 3, "A": "76-80+", "A-": "73", "B": null, "B-": null, "C": null },
+      { "code": "UTA024", "name": "Engineering Design Project II", "credits": 3, "A": "81-83", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTD003", "name": "Aptitude Skills Building", "credits": 2, "A": "78", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "5": [
+      { "code": "UCS501", "name": "Computer Architecture and Organization", "credits": 4, "A": "65-70", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS502", "name": "Software Engineering", "credits": 4, "A": "80+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS503", "name": "Machine Learning", "credits": 4, "A": "78-85", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS504", "name": "Image Processing", "credits": 3, "A": "75-80", "A-": null, "B": null, "B-": null, "C": null }
     ]
   },
   "ECE": {
@@ -45,6 +92,21 @@
       { "code": "UES013", "name": "Electrical & Electronics Engineering", "credits": 4.5, "A": "77-78", "A-": "69-70", "B": null, "B-": null, "C": null },
       { "code": "UEN008", "name": "Energy and Environment", "credits": 2, "A": "64-74", "A-": null, "B": null, "B-": null, "C": null },
       { "code": "UMA023", "name": "Differential Equations and Linear Algebra", "credits": 3.5, "A": "84-85", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "3": [
+      { "code": "UEC301", "name": "Digital System Design", "credits": 4, "A": "71-77", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UEC302", "name": "Optimization Techniques", "credits": 4, "A": "78-79", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UEC303", "name": "Analog Circuits", "credits": 4, "A": null, "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UEC304", "name": "Electromagnetic Field Theory", "credits": 4, "A": null, "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA015", "name": "Engineering Design Project I", "credits": 3, "A": "80+", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "4": [
+      { "code": "UEC401", "name": "Signals and Systems", "credits": 4, "A": "75+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UMA402", "name": "Numerical and Statistical Methods", "credits": 4, "A": "78+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS405", "name": "Data Structures", "credits": 4, "A": "69+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UEC402", "name": "Analog Electronics", "credits": 4, "A": "70+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UEC403", "name": "Information and Communication Theory", "credits": 4, "A": null, "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA024", "name": "Engineering Design Project II", "credits": 3, "A": "81+", "A-": null, "B": null, "B-": null, "C": null }
     ]
   },
   "ENC": {
@@ -61,6 +123,20 @@
       { "code": "UES013", "name": "Electrical & Electronics Engineering", "credits": 4.5, "A": "77-78", "A-": "69-70", "B": null, "B-": null, "C": null },
       { "code": "UEN008", "name": "Energy and Environment", "credits": 2, "A": "64-74", "A-": null, "B": null, "B-": null, "C": null },
       { "code": "UMA023", "name": "Differential Equations and Linear Algebra", "credits": 3.5, "A": "84-85", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "3": [
+      { "code": "UCS301", "name": "Data Structures", "credits": 4, "A": "73-75", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS302", "name": "Operating Systems", "credits": 4, "A": "74", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA015", "name": "Engineering Design Project I", "credits": 3, "A": "81-82", "A-": null, "B": null, "B-": null, "C": null }
+    ],
+    "4": [
+      { "code": "UCS401", "name": "Database Management Systems", "credits": 4, "A": "70-80", "A-": "68-70", "B": null, "B-": null, "C": null },
+      { "code": "UMA401", "name": "Probability and Statistics", "credits": 4, "A": "82+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS402", "name": "Design and Analysis of Algorithms", "credits": 4, "A": "69-79", "A-": "68", "B": null, "B-": null, "C": null },
+      { "code": "UCS406", "name": "Machine Learning", "credits": 4, "A": null, "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UTA024", "name": "Engineering Design Project II", "credits": 3, "A": "81+", "A-": null, "B": null, "B-": null, "C": null },
+      { "code": "UCS404", "name": "Artificial Intelligence", "credits": 3, "A": "74-80+", "A-": "73", "B": null, "B-": null, "C": null },
+      { "code": "UHU005", "name": "Human Psychology", "credits": 2, "A": null, "A-": null, "B": null, "B-": null, "C": null }
     ]
   }
 }
