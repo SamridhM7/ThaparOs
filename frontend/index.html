@@ -1,0 +1,4422 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta name="color-scheme" content="dark light" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      ThaparOS — TIET GPA Calculator, Timetable, Maps &amp; Contacts
+    </title>
+    <meta
+      name="description"
+      content="ThaparOS is a student utility hub for Thapar Institute of Engineering and Technology (TIET) Patiala: SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS campus map, academic calendar, and directory contacts."
+    />
+    <link rel="canonical" href="https://thaparos.vercel.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="ThaparOS — TIET GPA Calculator, Timetable, Maps &amp; Contacts"
+    />
+    <meta
+      property="og:description"
+      content="SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS map, academic calendar, and campus directory contacts for TIET Patiala."
+    />
+    <meta property="og:url" content="https://thaparos.vercel.app/" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ThaparOS",
+        "alternateName": ["Thapar OS", "ThaparGPS"],
+        "url": "https://thaparos.vercel.app/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "description": "Student hub for TIET Patiala with SGPA/CGPA calculator and predictor, timetables, grade cutoffs, campus map, academic calendar, and contacts."
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" data-mode="home" aria-label="ThaparOS Home">
+          <span class="brand-mark"></span>
+          <span class="brand-name">ThaparOS</span>
+        </a>
+
+        <div class="mode-switch-wrap">
+          <nav class="mode-switch" aria-label="Primary modes">
+            <button class="mode-btn" data-mode="timetable" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <span>Timetable</span>
+            </button>
+            <button class="mode-btn" data-mode="gpa" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="4" y="2" width="16" height="20" rx="3" />
+                <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+              </svg>
+              <span>GPA</span>
+            </button>
+            <button class="mode-btn" data-mode="pyqs" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+              <span>PYQs</span>
+            </button>
+            <button class="mode-btn" data-mode="cutoffs" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M3 3v18h18" />
+                <path d="M7 14l4-4 3 3 5-6" />
+              </svg>
+              <span>Cutoffs</span>
+            </button>
+            <button class="mode-btn" data-mode="maps" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"
+                />
+              </svg>
+              <span>Maps</span>
+            </button>
+            <button class="mode-btn" data-mode="contacts" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+                />
+              </svg>
+              <span>Contacts</span>
+            </button>
+            <button class="mode-btn" data-mode="calendar" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" />
+              </svg>
+              <span>Academic Calendar</span>
+            </button>
+          </nav>
+        </div>
+        <div class="topbar-actions">
+          <button
+            id="themeToggle"
+            class="theme-switch"
+            type="button"
+            aria-label="Toggle theme"
+          >
+            <span id="themeIcon" class="theme-ico-wrap"></span>
+            <span class="theme-label" id="themeLabel">Auto</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="homeSection">
+      <section class="home-hero">
+        <div class="home-badge mono">TIET Patiala • Unofficial</div>
+        <h1>ThaparOS</h1>
+        <p class="hero-subtitle">
+          everything you need to make your semester easy-in one spot made by a
+          user like you
+        </p>
+      </section>
+
+      <section class="home-grid" aria-label="ThaparOS modules">
+        <a class="card home-tile" href="/gpa" data-mode="gpa">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="4" y="2" width="16" height="20" rx="3" />
+              <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">GPA Calculator &amp; Predictor</div>
+            <p class="muted home-tile-desc">
+              SGPA/CGPA math, target solver, and saved history.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/timetable" data-mode="timetable">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Timetable</div>
+            <p class="muted home-tile-desc">
+              Subgroup schedules, local edits, and PNG export.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/cutoffs" data-mode="cutoffs">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 3 3 5-6" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Grade Cuts</div>
+            <p class="muted home-tile-desc">
+              Estimated relative cutoffs by branch and sem.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/maps" data-mode="maps">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"
+              />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">ThaparGPS</div>
+            <p class="muted home-tile-desc">
+              Campus map plus quick room and lab lookup.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/contacts" data-mode="contacts">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+              />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Directory Contacts</div>
+            <p class="muted home-tile-desc">
+              DoAA, DoSA, hostels, emergency, and campus lines.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/pyqs" data-mode="pyqs">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">PYQs</div>
+            <p class="muted home-tile-desc">
+              Past papers—holding until policy is clear.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/calendar" data-mode="calendar">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Academic Calendar</div>
+            <p class="muted home-tile-desc">
+              Even Sem 2026–27 schedule, holidays, MST/EST, and makeup days.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+
+      <footer class="home-footer muted">
+        Unofficial student project • Not affiliated with TIET Patiala
+      </footer>
+    </main>
+
+    <main class="container hidden" id="gpaSection">
+      <div class="page-header">
+        <h1>GPA Calculator</h1>
+        <div class="header-actions">
+          <button id="saveBtn" class="btn btn-primary" type="button">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              />
+              <path d="M17 21v-8H7v8M7 3v5h8" />
+            </svg>
+            <span>Save</span>
+          </button>
+          <button id="historyBtn" class="btn btn-ghost" type="button">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5M12 7v5l4 2" />
+            </svg>
+            <span>History</span>
+            <span id="historyCount" class="pill-count mono">0</span>
+          </button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span>Reset All</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <section class="main-col">
+          <div class="calc-tabs" role="tablist" aria-label="Calculator type">
+            <button
+              id="tabSgpa"
+              class="calc-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              SGPA
+            </button>
+            <button
+              id="tabCgpa"
+              class="calc-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              CGPA
+            </button>
+          </div>
+
+          <div
+            class="calc-tabs calc-subtabs"
+            role="tablist"
+            aria-label="Calculator sub-mode"
+          >
+            <button
+              id="tabSubCalc"
+              class="calc-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              SGPA Calculator
+            </button>
+            <button
+              id="tabSubPred"
+              class="calc-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              SGPA Predictor
+            </button>
+          </div>
+
+          <div id="sgpaView" class="view-stack">
+            <div class="card filter-card">
+              <div class="field">
+                <label for="branchSelect">Branch</label>
+                <select id="branchSelect">
+                  <option value="">Select branch</option>
+                  <option value="COE">💻 Computer Engineering (COE)</option>
+                  <option value="COPC">
+                    🖥️ Computer Science &amp; Engineering (COPC)
+                  </option>
+                  <option value="CSBS">
+                    📊 Computer Science &amp; Business Systems (CSBS)
+                  </option>
+                  <option value="ENC">
+                    🔌 Electronics &amp; Computer Engineering (ENC)
+                  </option>
+                  <option value="BIOTECH">🧬 Biotechnology (BT)</option>
+                  <option value="ECE">
+                    📡 Electronics &amp; Communication Engineering (ECE)
+                  </option>
+                  <option value="EEC">
+                    ⚡ Electrical &amp; Computer Engineering (EEC)
+                  </option>
+                  <option value="EVD">
+                    🧠 Electronics Engineering (VLSI Design &amp; Technology)
+                    (EVD)
+                  </option>
+                  <option value="EIC">
+                    🎛️ Electronics (Instrumentation and Control) Engineering
+                    (EIC)
+                  </option>
+                  <option value="EE">⚡ Electrical Engineering (EE)</option>
+                  <option value="CIVIL">
+                    🏗️ Civil Engineering with Computer Applications (CIVIL)
+                  </option>
+                  <option value="CHEM">🧪 Chemical Engineering (CHEM)</option>
+                  <option value="MEE">⚙️ Mechanical Engineering (MEE)</option>
+                  <option value="MCE">🤖 Mechatronics Engineering (MCE)</option>
+                  <option value="RAI">
+                    🦾 Robotics &amp; Artificial Intelligence (RAI)
+                  </option>
+                  <option value="BME">🩺 Biomedical Engineering (BME)</option>
+                  <option value="AIML">
+                    🤖 Artificial Intelligence &amp; Machine Learning (AI &amp;
+                    ML)
+                  </option>
+                  <option value="AIDS">
+                    📉 Artificial Intelligence &amp; Data Science (AI &amp; DS)
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="semesterSelect">Semester</label>
+                <select id="semesterSelect"></select>
+              </div>
+            </div>
+
+            <div id="sgpaCalcPanel" class="view-stack">
+              <div class="card courses-card">
+                <div class="courses-head">
+                  <span id="courseSummaryTitle" class="courses-title"
+                    >Select a branch &amp; semester</span
+                  >
+                  <span id="courseCountMeta" class="mono muted"
+                    >0 courses • 0.0 cr</span
+                  >
+                </div>
+
+                <div id="coursesList" class="courses-list"></div>
+
+                <button id="addCourseBtn" class="btn btn-dashed" type="button">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Add Custom Course</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sgpaPredPanel" class="view-stack hidden">
+              <div class="card solver-card">
+                <div class="courses-head">
+                  <span class="courses-title"
+                    >SGPA Range &amp; Target Solver</span
+                  >
+                  <span id="sgpaSolverRangeMeta" class="mono muted"
+                    >Range: --</span
+                  >
+                </div>
+
+                <p class="muted" style="margin-bottom: 0.75rem">
+                  Lock grades, edit credits, or add/remove subjects for this
+                  semester.
+                </p>
+
+                <div id="sgpaSolverList" class="solver-list"></div>
+
+                <div
+                  class="predictor-actions"
+                  style="margin-top: 0; margin-bottom: 0.85rem"
+                >
+                  <button
+                    id="addSolverCourseBtn"
+                    class="btn btn-dashed"
+                    type="button"
+                  >
+                    + Add Course to Predictor
+                  </button>
+                </div>
+
+                <div class="sgpa-solver-controls">
+                  <div class="field">
+                    <label for="sgpaTargetInput">Target SGPA</label>
+                    <input
+                      id="sgpaTargetInput"
+                      class="mono"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="10"
+                    />
+                  </div>
+                  <button
+                    id="solveSgpaBtn"
+                    class="btn btn-primary"
+                    type="button"
+                  >
+                    Solve Grades
+                  </button>
+                </div>
+
+                <div id="sgpaSolverResult" class="predict-result hidden"></div>
+
+                <div
+                  id="sgpaImpossibleBox"
+                  class="solver-impossible-box hidden"
+                >
+                  <img
+                    class="solver-impossible-gif"
+                    src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
+                    alt="Funny sad cat meme"
+                    loading="lazy"
+                  />
+                  <div>
+                    <div class="solver-impossible-title">
+                      sorry not possible
+                    </div>
+                    <div id="sgpaImpossibleSub" class="muted"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="cgpaView" class="view-stack hidden">
+            <div id="cgpaCalcPanel" class="card courses-card">
+              <div class="courses-head">
+                <span class="courses-title">Semester SGPAs &amp; Credits</span>
+                <span id="cgpaSemMeta" class="mono muted">0 sems • 0.0 cr</span>
+              </div>
+
+              <div id="semestersList" class="semesters-list"></div>
+
+              <button id="addSemesterBtn" class="btn btn-dashed" type="button">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>Add Semester</span>
+              </button>
+            </div>
+
+            <div id="cgpaPredPanel" class="card predictor-card hidden">
+              <div class="courses-head">
+                <span class="courses-title">CGPA Predictor</span>
+                <span id="predictorHint" class="mono muted">5 inputs</span>
+              </div>
+
+              <div class="predictor-grid">
+                <div class="field">
+                  <label for="predBranch">Branch</label>
+                  <select id="predBranch">
+                    <option value="">Select branch</option>
+                    <option value="COE">COE</option>
+                    <option value="COPC">COPC</option>
+                    <option value="CSBS">CSBS</option>
+                    <option value="ENC">ENC</option>
+                    <option value="BIOTECH">BIOTECH</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEC">EEC</option>
+                    <option value="EVD">EVD</option>
+                    <option value="EIC">EIC</option>
+                    <option value="EE">EE</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="CHEM">CHEM</option>
+                    <option value="MEE">MEE</option>
+                    <option value="MCE">MCE</option>
+                    <option value="RAI">RAI</option>
+                    <option value="BME">BME</option>
+                    <option value="AIML">AIML</option>
+                    <option value="AIDS">AIDS</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="predCurrentSem">Semesters completed</label>
+                  <select id="predCurrentSem">
+                    <option value="">Select semester</option>
+                    <option value="1">Sem 1</option>
+                    <option value="2">Sem 2</option>
+                    <option value="3">Sem 3</option>
+                    <option value="4">Sem 4</option>
+                    <option value="5">Sem 5</option>
+                    <option value="6">Sem 6</option>
+                    <option value="7">Sem 7</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="predCurrentCgpa">Current CGPA</label>
+                  <input
+                    id="predCurrentCgpa"
+                    class="mono"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="10"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="predTargetCgpa">Target CGPA</label>
+                  <input
+                    id="predTargetCgpa"
+                    class="mono"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="10"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="predTargetSem">Target semester</label>
+                  <select id="predTargetSem">
+                    <option value="">Select semester</option>
+                    <option value="2">Sem 2</option>
+                    <option value="3">Sem 3</option>
+                    <option value="4">Sem 4</option>
+                    <option value="5">Sem 5</option>
+                    <option value="6">Sem 6</option>
+                    <option value="7">Sem 7</option>
+                    <option value="8">Sem 8</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="predictor-actions">
+                <button
+                  id="runMultiPredictBtn"
+                  class="btn btn-primary"
+                  type="button"
+                >
+                  Check Target
+                </button>
+              </div>
+
+              <div id="multiPredictResult" class="predict-result hidden"></div>
+
+              <div class="impossible-card hidden" id="impossibleCard">
+                <img
+                  class="sad-cat-gif"
+                  src="https://media.tenor.com/XPT5nUEaYzcAAAAM/standing-kitty.gif"
+                  alt="Funny sad cat meme"
+                  loading="lazy"
+                />
+                <div class="impossible-title">sorry not possible</div>
+                <p class="muted" id="impossibleSub"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-col">
+          <div class="card readout-card">
+            <div id="readoutLabel" class="readout-label">Current SGPA</div>
+            <div id="gpaValue" class="readout-score mono">0.00</div>
+          </div>
+
+          <div id="sgpaGradingCard" class="card">
+            <div class="card-title">TIET Grading</div>
+            <div class="grade-grid mono">
+              <span>A+ / A : 10</span>
+              <span>A- : 9</span>
+              <span>B : 8</span>
+              <span>B- : 7</span>
+              <span>C : 6</span>
+              <span>D : 4</span>
+              <span>E : 2</span>
+              <span>F : 0</span>
+              <span class="grade-excluded">I / X : Excluded</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="container hidden" id="timetableSection">
+      <div class="page-header">
+        <h1>Timetable</h1>
+        <div class="header-actions">
+          <button
+            id="ttDownloadBtn"
+            class="btn btn-primary btn-sm"
+            type="button"
+          >
+            Download PNG
+          </button>
+          <button
+            id="ttResetEditsBtn"
+            class="btn btn-ghost btn-sm"
+            type="button"
+          >
+            Reset Batch Edits
+          </button>
+        </div>
+      </div>
+
+      <section class="card tt-card" id="timetableView">
+        <div class="tt-head">
+          <div class="tt-picker" role="combobox" aria-expanded="false">
+            <input
+              id="batchSearchInput"
+              class="tt-search mono"
+              type="search"
+              placeholder="Search or pick subgroup"
+              autocomplete="off"
+            />
+            <button
+              id="batchDropdownBtn"
+              class="btn btn-ghost tt-dd-btn"
+              type="button"
+              aria-label="Toggle batch list"
+            >
+              ▾
+            </button>
+            <div id="batchMenu" class="tt-menu hidden" role="listbox"></div>
+          </div>
+
+          <div
+            class="tt-view-switch"
+            role="tablist"
+            aria-label="Timetable view"
+          >
+            <button
+              id="ttViewWeeklyBtn"
+              class="tt-view-btn active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              Weekly
+            </button>
+            <button
+              id="ttViewDailyBtn"
+              class="tt-view-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              Daily
+            </button>
+          </div>
+
+          <div id="ttBatchLabel" class="tt-batch-label muted hidden"></div>
+        </div>
+
+        <div
+          id="ttDayPills"
+          class="tt-day-pills hidden"
+          aria-label="Filter day"
+        >
+          <button class="tt-day-pill active" type="button" data-tt-day="ALL">
+            All Days
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="MONDAY">
+            Mon
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="TUESDAY">
+            Tue
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="WEDNESDAY">
+            Wed
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="THURSDAY">
+            Thu
+          </button>
+          <button class="tt-day-pill" type="button" data-tt-day="FRIDAY">
+            Fri
+          </button>
+        </div>
+
+        <div class="tt-table-wrap" id="ttWeeklyWrap">
+          <table class="tt-grid tt-compact" aria-label="Weekly timetable">
+            <thead>
+              <tr>
+                <th class="tt-time-col">Time</th>
+                <th>Monday</th>
+                <th>Tuesday</th>
+                <th>Wednesday</th>
+                <th>Thursday</th>
+                <th>Friday</th>
+              </tr>
+            </thead>
+            <tbody id="ttBody"></tbody>
+          </table>
+        </div>
+
+        <div
+          id="ttDailyWrap"
+          class="tt-daily-wrap hidden"
+          aria-label="Daily timetable"
+        ></div>
+      </section>
+    </main>
+
+    <main class="container hidden" id="cutoffsSection">
+      <div class="page-header">
+        <h1>Grade Cuts</h1>
+        <div class="page-header-meta">
+          <p class="cutoffs-subtitle">
+            Crowd-sourced / estimated relative cutoffs
+            <span class="cutoffs-updated">(last updated january 2027)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="card filter-card" style="margin-bottom: 1.1rem">
+        <div class="field">
+          <label for="cutoffsBranchSelect">Branch</label>
+          <select id="cutoffsBranchSelect">
+            <option value="">Select branch</option>
+            <option value="COE">💻 Computer Engineering (COE)</option>
+            <option value="COPC">
+              🖥️ Computer Science &amp; Engineering (COPC)
+            </option>
+            <option value="ENC">
+              🔌 Electronics &amp; Computer Engineering (ENC)
+            </option>
+            <option value="ECE">
+              📡 Electronics &amp; Communication Engineering (ECE)
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cutoffsSemSelect">Semester</label>
+          <select id="cutoffsSemSelect">
+            <option value="">Select semester</option>
+            <option value="1">Sem 1</option>
+            <option value="2">Sem 2</option>
+            <option value="3">Sem 3</option>
+            <option value="4">Sem 4</option>
+            <option value="5">Sem 5</option>
+            <option value="6">Sem 6</option>
+            <option value="7">Sem 7</option>
+            <option value="8">Sem 8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card tt-card" id="cutoffsTableCard">
+        <div class="tt-table-wrap">
+          <table class="cutoffs-table" aria-label="Grade cuts">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th class="mono">A</th>
+                <th class="mono">A-</th>
+                <th class="mono">B</th>
+                <th class="mono">B-</th>
+                <th class="mono">C</th>
+              </tr>
+            </thead>
+            <tbody id="cutoffsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <main class="container hidden" id="pyqsSection">
+      <div class="page-header">
+        <h1>PYQs</h1>
+      </div>
+      <div class="card">
+        <p class="muted">Coming soon(maybe never idk if its allowed T-T).</p>
+      </div>
+    </main>
+
+    <main class="container hidden" id="mapsSection">
+      <div class="page-header">
+        <h1>ThaparGPS</h1>
+        <span class="muted">Fresher campus map</span>
+      </div>
+
+      <div class="card tt-card">
+        <div class="courses-head">
+          <span class="courses-title">Campus Map</span>
+          <div class="map-head-actions">
+            <button
+              id="downloadMapBtn"
+              class="btn btn-primary btn-sm"
+              type="button"
+            >
+              Download
+            </button>
+            <button
+              id="resetMapZoomBtn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+            >
+              Reset Zoom
+            </button>
+          </div>
+        </div>
+        <div class="map-frame">
+          <img
+            id="campusMapImg"
+            src="./data/map.png"
+            alt="Thapar Institute campus map"
+            loading="lazy"
+          />
+        </div>
+        <p class="muted map-credit">Source: Frosh Society, TIET</p>
+        <div class="card" style="margin-top: 1rem">
+          <div class="field">
+            <label for="roomSearchInput">Room &amp; Lab Finder</label>
+            <input
+              id="roomSearchInput"
+              class="mono"
+              type="search"
+              placeholder="Search room or lab (e.g. G203, PL-05, LT302, LP101)"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main class="container hidden" id="calendarSection">
+      <div class="page-header">
+        <h1>Academic Calendar</h1>
+        <span class="muted">Even Sem 2026–27 • UG &amp; PG</span>
+      </div>
+
+      <div class="card tt-card">
+        <div class="courses-head">
+          <span class="courses-title">Academic Calendar</span>
+          <div class="map-head-actions">
+            <button
+              id="downloadCalendarBtn"
+              class="btn btn-primary btn-sm"
+              type="button"
+            >
+              Download
+            </button>
+            <button
+              id="resetCalendarZoomBtn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+            >
+              Reset Zoom
+            </button>
+          </div>
+        </div>
+        <div class="map-frame">
+          <img
+            id="academicCalendarImg"
+            src="./data/calendar.png"
+            alt="Thapar Institute Academic Calendar Even Semester 2026-27"
+            loading="lazy"
+          />
+        </div>
+        <p class="muted map-credit">Source: Official TIET (DoAA email)</p>
+      </div>
+    </main>
+
+    <main class="container hidden" id="contactsSection">
+      <div class="page-header">
+        <h1>Contacts</h1>
+        <span class="muted">Public thapar.edu directory contacts</span>
+      </div>
+
+      <div id="contactSearchBar" class="contact-search-wrap">
+        <div class="contact-search-inner">
+          <input
+            id="contactSearchInput"
+            type="search"
+            placeholder="Search &amp; press Enter (e.g. dosa, hostel i, ambaram, medical)"
+            autocomplete="off"
+          />
+          <div
+            id="contactSearchMsg"
+            class="contact-search-msg hidden"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </div>
+      </div>
+
+      <div class="view-stack">
+        <!-- ADMIN -->
+        <details class="card contact-group" open>
+          <summary class="contact-group-head">
+            <span class="card-title">Admin</span>
+            <span class="contact-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="contact-rows">
+            <!-- DoAA -->
+            <details class="contact-subgroup" open>
+              <summary class="contact-subgroup-head">
+                <span>DoAA (Dean of Academic Affairs)</span>
+                <span class="contact-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="contact-rows">
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Dean, Academic Affairs</div>
+                    <div class="muted">Dr. Shruti Sharma</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393022"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:doaa@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Academic Affairs-1)
+                    </div>
+                    <div class="muted">Dr. Kishore Khanna</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393233"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adoaa1@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Academic Affairs-2)
+                    </div>
+                    <div class="muted">Dr. Supreet Bhullar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393233"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adoaa2@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Senior Assistant</div>
+                    <div class="muted">Mr. Abhikash Gupta</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393232"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:doaaoffice@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Associate</div>
+                    <div class="muted">Mr. Suraj Kumar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393012"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:doaaoffice@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- DoSA -->
+            <details class="contact-subgroup" open>
+              <summary class="contact-subgroup-head">
+                <span>DoSA (Dean of Student Affairs)</span>
+                <span class="contact-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="contact-rows">
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Dean, Student Affairs</div>
+                    <div class="muted">Dr. Meenakshi Rana</div>
+                  </div>
+                  <div class="contact-actions">
+                    <a class="btn btn-ghost btn-sm" href="tel:+911752393013"
+                      >Call</a
+                    >
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:dosa@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Student Affairs-1)
+                    </div>
+                    <div class="muted">Dr. Ashish Purohit</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adosa1@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Student Affairs-2)
+                    </div>
+                    <div class="muted">Dr. Neeraj Grover</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adosa2@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Student Affairs-3)
+                    </div>
+                    <div class="muted">Dr. Sumit Chandok</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adosa3@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Associate Dean (Student Affairs-4)
+                    </div>
+                    <div class="muted">Dr. Vishal Srivastava</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:adosa4@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Senior Assistant</div>
+                    <div class="muted">Mr. Avinash Kumar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:avinash.kumar@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Senior Assistant</div>
+                    <div class="muted">Mr. Naminder Kumar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:dosa.office@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Senior Associate</div>
+                    <div class="muted">Mr. Surinder Singh</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:dosa.office@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Senior Associate</div>
+                    <div class="muted">Mr. Raghav Bhatnagar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:dosa.office@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Assistant</div>
+                    <div class="muted">Mrs. Shabnam Rani</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:shabnam.rani@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- CoE -->
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">COE (Controller of Examinations)</div>
+                <div class="muted">Prof. Naveen Kwatra</div>
+              </div>
+              <div class="contact-actions">
+                <a class="btn btn-ghost btn-sm" href="tel:+919988821166"
+                  >Call</a
+                >
+                <a class="btn btn-ghost btn-sm" href="mailto:nkwatra@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <!-- Registrar -->
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Registrar Office</div>
+                <div class="muted">Dr. Gurbinder Singh</div>
+              </div>
+              <div class="contact-actions">
+                <a class="btn btn-ghost btn-sm" href="tel:+911752393021"
+                  >Call</a
+                >
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="mailto:registrar@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- EMERGENCY -->
+        <details class="card contact-group" open>
+          <summary class="contact-group-head">
+            <span class="card-title">Emergency</span>
+            <span class="contact-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="contact-rows">
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Medical / Health Centre</div>
+                <div class="muted">Dr. Vishal Srivastava</div>
+              </div>
+              <div class="contact-actions">
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                >
+                  Call
+                </button>
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="mailto:healthcentre@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Ambulance</div>
+                <div class="muted">24/7 emergency transport</div>
+              </div>
+              <div class="contact-actions">
+                <a class="btn btn-ghost btn-sm" href="tel:+918288008122"
+                  >Call</a
+                >
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                >
+                  Email
+                </button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- HOSTELS -->
+        <details class="card contact-group" open>
+          <summary class="contact-group-head">
+            <span class="card-title">Hostels</span>
+            <span class="contact-chevron" aria-hidden="true">▾</span>
+          </summary>
+
+          <div class="contact-rows">
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Hostel Management (AO Hostels)</div>
+              </div>
+              <div class="contact-actions">
+                <a class="btn btn-ghost btn-sm" href="tel:+918288008135"
+                  >Call</a
+                >
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="mailto:ao_hostels@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <!-- BOYS HOSTELS -->
+            <details class="contact-subgroup" open>
+              <summary class="contact-subgroup-head">
+                <span>Boys Hostels (A–Z)</span>
+                <span class="contact-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="contact-rows">
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Coordinating Warden (Boys)</div>
+                    <div class="muted">Dr. Mohit Agarwal</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:cowarden1@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Agira Hall (Hostel A)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <div class="contact-row">
+                      <div>
+                        <div class="contact-name">Reception</div>
+                      </div>
+                      <div class="contact-actions">
+                        <a class="btn btn-ghost btn-sm" href="tel:+919115611510"
+                          >Call</a
+                        >
+                        <button
+                          class="btn btn-ghost btn-sm"
+                          type="button"
+                          disabled
+                          aria-disabled="true"
+                        >
+                          Email
+                        </button>
+                      </div>
+                    </div>
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person"
+                              >Dr. Pramod Kumar Vaishnav</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288008640"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.agira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Sandeep Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608801"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.agira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Ram Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919814202987"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.agira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Amrinder Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919464600180"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.agira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Thakur Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919877831617"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.agira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Amritam Hall (Hostel B)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <div class="contact-row">
+                      <div>
+                        <div class="contact-name">Reception</div>
+                      </div>
+                      <div class="contact-actions">
+                        <a class="btn btn-ghost btn-sm" href="tel:+919115611512"
+                          >Call</a
+                        >
+                        <button
+                          class="btn btn-ghost btn-sm"
+                          type="button"
+                          disabled
+                          aria-disabled="true"
+                        >
+                          Email
+                        </button>
+                      </div>
+                    </div>
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Pratik Tiwari</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919039293105"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.amritam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Hardeep Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608802"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.amritam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Tushar Sehgal</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919877516478"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.amritam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Maninder Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919855594440"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.amritam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Hardeep Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919781141433"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.amritam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Prithvi Hall (Hostel C)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person"
+                              >Dr. Hari Shankar Singh</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918090143992"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.prithvi@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mr. Gurmeet Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608803"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.prithvi@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker</span>
+                            <span class="role-person">Ram Naresh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919780365771"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.prithvi@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Neeram Hall (Hostel D)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Danie Roy A. B</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115600155"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.neeram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Mandeep Daniel</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115600144"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.neeram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Manish Kumar</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+916280678837"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.neeram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Arvindar Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919855684107"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.neeram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Karanveer Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+916283854368"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.neeram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Hostel FRF/G</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Surjit Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919728433699"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.frfg@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mrs. Neeru Gupta</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919988329580"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.frfg@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker</span>
+                            <span class="role-person">Mrs. Shikha Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917888857834"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.frfg@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Vyan Hall (Hostel H)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Sandeep Pandey</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288008179"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vyan@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person"
+                              >Mr. Varinderdeep Singh</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919464567143"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyan@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Gurpreet Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+916239138634"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyan@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Kawaljeet Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917986534871"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyan@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Tejas Hall (Hostel J)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person"
+                              >Dr. Atul Kumar Upadhyay</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917579448505"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.tejas@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Jaspal Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288008178"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.tejas@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Avtar Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919876664547"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.tejas@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Ajay Kumar</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917986578196"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.tejas@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Nishan Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919464969982"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.tejas@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Ambaram Hall (Hostel K)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Yogesh Tatte</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917709387438"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.ambaram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mr. Kuldeep Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917508380066"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ambaram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Satnam Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918427993205"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ambaram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Jaspreet Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918556887825"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ambaram@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Viyat Hall (Hostel L)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Bharat Garg</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608834"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.viyat@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mr. Rajesh Kumar</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608840"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.viyat@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker</span>
+                            <span class="role-person">Mr. Karamjit Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918224069562"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.viyat@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Anantam Hall (Hostel M)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person"
+                              >Dr. Shivendra Shivani</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919319588365"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.anantam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Satgur Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917889523067"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.anantam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Arun Mattu</span>
+                          </div>
+                          <div class="contact-actions">
+                            <button
+                              class="btn btn-ghost btn-sm"
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                            >
+                              Call
+                            </button>
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.anantam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Jagseer Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919464600180"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.anantam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Amrinder Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <button
+                              class="btn btn-ghost btn-sm"
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                            >
+                              Call
+                            </button>
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.anantam@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Vyom Hall (Hostel O)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person"
+                              >Dr. Ashish Kumar Gupta</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919993409206"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vyom@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Jaspreet Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917009039508"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyom@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mr. Nitin Bhardwaj</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919855547422"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyom@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mr. Rajeev Jindal</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+91769667652"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyom@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mr. Gurvinder Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918699677205"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vyom@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+              </div>
+            </details>
+
+            <!-- GIRLS HOSTELS -->
+            <details class="contact-subgroup" open>
+              <summary class="contact-subgroup-head">
+                <span>Girls Hostels (A–Z)</span>
+                <span class="contact-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="contact-rows">
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Coordinating Warden (Girls)</div>
+                    <div class="muted">Dr. Richa Babbar</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:cowarden2@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Vasudha Hall – Block E (Hostel E)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Kavita</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919654040633"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vasudhae@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">S. Mukhtiar Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608806"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vasudhae@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Rinkle Sharma</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919592949344"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vasudhae@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mrs. Suman</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919988716515"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vasudhae@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Vasudha Hall – Block G (Hostel G)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Deepa Mudgal</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917340997983"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vasudhag@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mr. Vijay Kumar</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608809"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vasudhag@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker</span>
+                            <span class="role-person">Ms. Gagandeep Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919814016892"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vasudhag@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Ira Hall (Hostel I)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Anupam Sharma</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919855572517"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Asst. Warden</span>
+                            <span class="role-person">Dr. Ruchika Lamba</span>
+                          </div>
+                          <div class="contact-actions">
+                            <button
+                              class="btn btn-ghost btn-sm"
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                            >
+                              Call
+                            </button>
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mrs. Shiva Maurya</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608807"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mrs. Anuradha Yadav</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918699112625"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Lakhvir Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917986445408"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mrs. Amarprit Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917973129929"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ira@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Ananta Hall (Hostel N)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Geeta Kasana</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919878262723"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Asst. Warden</span>
+                            <span class="role-person">Dr. Anu Mittal</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919996412318"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mr. Kuldeep Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115608810"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person"
+                              >Mrs. Sukhwinder Kaur</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919463425988"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Jyoti Badauni</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918847448020"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person"
+                              >Mrs. Sukhwinder Kaur</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919888953557"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.ananta@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Dhriti Hall (Hostel PG)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. M. Vasundhra</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288008174"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.dhriti@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Asst. Warden</span>
+                            <span class="role-person"
+                              >Dr. Trishna Choudhury</span
+                            >
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115600644"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.dhriti@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker</span>
+                            <span class="role-person">Mr. Bagicha Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918264921367"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.dhriti@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Virpal Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919915394184"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.dhriti@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mrs. Rajwinder Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919357777232"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.dhriti@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Pavani Hall (Hostel PG-2)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Swati Sondhi</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288005496"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Asst. Warden</span>
+                            <span class="role-person">Dr. Himali Horo</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918486120481"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mrs. Jasvir Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288005495"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Mrs. Sunita</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918437165623"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 3</span>
+                            <span class="role-person">Mrs. Tarnveer Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919877767645"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Jyoti Badauni</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288003204"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mrs. Suman Kumari</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+918288003205"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.pavani@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+
+                <details class="contact-row hostel-card" open>
+                  <summary class="contact-name">
+                    <span>Vahni Hall (Hostel Q)</span>
+                    <span class="contact-chevron" aria-hidden="true">▾</span>
+                  </summary>
+                  <div class="hostel-roles">
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Warden</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Warden</span>
+                            <span class="role-person">Dr. Parimita Roy</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919988034083"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Asst. Warden</span>
+                            <span class="role-person">Dr. Garima Singh</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917505500249"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:warden.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+
+                    <details class="contact-subgroup" open>
+                      <summary class="contact-subgroup-head">
+                        <span>Caretaker</span>
+                        <span class="contact-chevron" aria-hidden="true"
+                          >▾</span
+                        >
+                      </summary>
+                      <div class="contact-rows">
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 1</span>
+                            <span class="role-person">Mrs. Pawandeep</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919115130700"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Day Caretaker 2</span>
+                            <span class="role-person">Ms. Usha Verma</span>
+                          </div>
+                          <div class="contact-actions">
+                            <button
+                              class="btn btn-ghost btn-sm"
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                            >
+                              Call
+                            </button>
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 1</span>
+                            <span class="role-person">Mrs. Dilpreet Kaur</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+917986971106"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                        <div class="hostel-role-row">
+                          <div class="hostel-role-meta">
+                            <span class="role-label">Night Caretaker 2</span>
+                            <span class="role-person">Mrs. Pooja Verma</span>
+                          </div>
+                          <div class="contact-actions">
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="tel:+919988814753"
+                              >Call</a
+                            >
+                            <a
+                              class="btn btn-ghost btn-sm"
+                              href="mailto:caretaker.vahni@thapar.edu"
+                              >Email</a
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </details>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- PUBLIC -->
+        <details class="card contact-group" open>
+          <summary class="contact-group-head">
+            <span class="card-title">Public</span>
+            <span class="contact-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="contact-rows">
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Admissions Helpline</div>
+              </div>
+              <div class="contact-actions">
+                <a class="btn btn-ghost btn-sm" href="tel:18002024100">Call</a>
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="mailto:admissions@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <details class="contact-subgroup" open>
+              <summary class="contact-subgroup-head">
+                <span>Counselling Cell (TICC)</span>
+                <span class="contact-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="contact-rows">
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">
+                      Senior Manager (Student Counsellor)
+                    </div>
+                    <div class="muted">Dr. Sonam Dullat</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:sonam.dullat@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Assistant Counsellor</div>
+                    <div class="muted">Ms. Sukhpreet Kaur</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:sukhpreet.kaur@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+
+                <div class="contact-row">
+                  <div>
+                    <div class="contact-name">Assistant Counsellor</div>
+                    <div class="muted">Mr. Ajit Khanal</div>
+                  </div>
+                  <div class="contact-actions">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      Call
+                    </button>
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      href="mailto:ajit.khanal@thapar.edu"
+                      >Email</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Director, Sports</div>
+                <div class="muted">Mr. Lakhbir Singh</div>
+              </div>
+              <div class="contact-actions">
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                >
+                  Call
+                </button>
+                <a class="btn btn-ghost btn-sm" href="mailto:lakhbir@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Head, Food &amp; Beverage</div>
+                <div class="muted">Mr. Harsh Preet Singh Neerav</div>
+              </div>
+              <div class="contact-actions">
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                >
+                  Call
+                </button>
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="mailto:harshpreet.neerav@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+
+            <div class="contact-row">
+              <div>
+                <div class="contact-name">Associate IT (All Hostels)</div>
+                <div class="muted">Mr. Navjot Sharma</div>
+              </div>
+              <div class="contact-actions">
+                <button
+                  class="btn btn-ghost btn-sm"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                >
+                  Call
+                </button>
+                <a class="btn btn-ghost btn-sm" href="mailto:itmh@thapar.edu"
+                  >Email</a
+                >
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <p class="muted" style="font-size: 0.8rem; margin-top: 0.25rem">
+          Public directory details from thapar.edu. Verify before urgent visits.
+        </p>
+      </div>
+    </main>
+
+    <div class="mobile-gpa-bar hidden" aria-hidden="true">
+      <div>
+        <div id="mobileLabel" class="mobile-gpa-label">Current SGPA</div>
+        <div id="mobileMeta" class="mono muted">0 courses • 0.0 cr</div>
+      </div>
+      <div id="mobileGpaValue" class="mono mobile-gpa-score">0.00</div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <div
+      id="historyModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="historyTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="historyTitle">Saved History</h2>
+          <div class="modal-header-actions">
+            <button
+              id="clearHistoryBtn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+            >
+              Clear
+            </button>
+            <button
+              id="closeHistoryBtn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+        <p class="muted modal-sub">Click any saved snapshot to reload it.</p>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+
+    <div
+      id="ttEditModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ttEditTitle"
+    >
+      <div class="modal-card tt-edit-modal-card">
+        <div class="modal-header">
+          <h2 id="ttEditTitle">Edit Slot</h2>
+          <button
+            id="ttCloseModalBtn"
+            class="btn btn-ghost btn-sm"
+            type="button"
+          >
+            Close
+          </button>
+        </div>
+        <p id="ttEditMeta" class="muted modal-sub"></p>
+
+        <div class="predictor-grid tt-edit-grid">
+          <div class="field">
+            <label for="ttTypeSelect">Type</label>
+            <select id="ttTypeSelect" class="mono">
+              <option value="LECTURE">LECTURE</option>
+              <option value="TUTORIAL">TUTORIAL</option>
+              <option value="PRACTICAL">PRACTICAL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ttCodeInput">Course Code</label>
+            <input
+              id="ttCodeInput"
+              class="mono"
+              type="text"
+              placeholder="UCS303"
+            />
+          </div>
+          <div class="field tt-span-2">
+            <label for="ttNameInput">Course Name</label>
+            <input
+              id="ttNameInput"
+              type="text"
+              placeholder="Operating Systems"
+            />
+          </div>
+          <div class="field tt-span-2">
+            <label for="ttRoomInput">Room / Venue</label>
+            <input
+              id="ttRoomInput"
+              class="mono"
+              type="text"
+              placeholder="LT302"
+            />
+          </div>
+          <div
+            id="ttSlotField"
+            class="predictor-grid tt-span-2 hidden"
+            style="grid-template-columns: 1fr 1fr; gap: 0.7rem; padding: 0"
+          >
+            <div class="field">
+              <label for="ttStartSlotSelect">Start Time</label>
+              <select id="ttStartSlotSelect" class="mono">
+                <option value="1">08:00 AM</option>
+                <option value="2">08:50 AM</option>
+                <option value="3">09:40 AM</option>
+                <option value="4">10:30 AM</option>
+                <option value="5">11:20 AM</option>
+                <option value="6">12:10 PM</option>
+                <option value="7">01:00 PM</option>
+                <option value="8">01:50 PM</option>
+                <option value="9">02:40 PM</option>
+                <option value="10">03:30 PM</option>
+                <option value="11">04:20 PM</option>
+                <option value="12">05:10 PM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ttEndSlotSelect">End Time</label>
+              <select id="ttEndSlotSelect" class="mono">
+                <option value="1">08:50 AM</option>
+                <option value="2">09:40 AM</option>
+                <option value="3">10:30 AM</option>
+                <option value="4">11:20 AM</option>
+                <option value="5">12:10 PM</option>
+                <option value="6">01:00 PM</option>
+                <option value="7">01:50 PM</option>
+                <option value="8">02:40 PM</option>
+                <option value="9">03:30 PM</option>
+                <option value="10">04:20 PM</option>
+                <option value="11">05:10 PM</option>
+                <option value="12">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="tt-modal-actions">
+          <button id="ttClearSlotBtn" class="btn btn-ghost" type="button">
+            Clear Slot
+          </button>
+          <button id="ttSaveSlotBtn" class="btn btn-primary" type="button">
+            Save Slot
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="gpa.js"></script>
+    <script src="timetable.js"></script>
+    <script src="cutoffs.js"></script>
+    <script>
+      (() => {
+        const buttons = document.querySelectorAll(".mode-switch .mode-btn");
+        const navEl = document.querySelector(".mode-switch");
+        const wrapEl = document.querySelector(".mode-switch-wrap");
+        const sections = {
+          home: document.getElementById("homeSection"),
+          gpa: document.getElementById("gpaSection"),
+          timetable: document.getElementById("timetableSection"),
+          cutoffs: document.getElementById("cutoffsSection"),
+          pyqs: document.getElementById("pyqsSection"),
+          maps: document.getElementById("mapsSection"),
+          calendar: document.getElementById("calendarSection"),
+          contacts: document.getElementById("contactsSection"),
+        };
+        const mobileBar = document.querySelector(".mobile-gpa-bar");
+
+        const ROUTE_TO_MODE = {
+          "/": "home",
+          "/gpa": "gpa",
+          "/timetable": "timetable",
+          "/cutoffs": "cutoffs",
+          "/pyqs": "pyqs",
+          "/maps": "maps",
+          "/calendar": "calendar",
+          "/contacts": "contacts",
+        };
+
+        const MODE_TO_ROUTE = Object.fromEntries(
+          Object.entries(ROUTE_TO_MODE).map(([path, mode]) => [mode, path]),
+        );
+
+        function getModeFromPath() {
+          const path = window.location.pathname.replace(/\/+$/, "") || "/";
+          return ROUTE_TO_MODE[path] || "home";
+        }
+
+        function switchMode(mode, { updateUrl = true } = {}) {
+          const safeMode = sections[mode] ? mode : "home";
+
+          buttons.forEach((btn) => {
+            const isMatch = btn.dataset.mode === safeMode;
+            btn.classList.toggle("active", isMatch);
+            if (isMatch) {
+              btn.scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest",
+              });
+            }
+          });
+
+          Object.entries(sections).forEach(([key, el]) => {
+            if (el) el.classList.toggle("hidden", key !== safeMode);
+          });
+
+          if (mobileBar)
+            mobileBar.classList.toggle("hidden", safeMode !== "gpa");
+
+          if (updateUrl) {
+            const nextPath = MODE_TO_ROUTE[safeMode] || "/";
+            if (window.location.pathname !== nextPath) {
+              history.pushState({ mode: safeMode }, "", nextPath);
+            }
+          }
+        }
+
+        document.querySelectorAll("[data-mode]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            switchMode(el.dataset.mode);
+          });
+        });
+
+        window.addEventListener("popstate", () => {
+          switchMode(getModeFromPath(), { updateUrl: false });
+        });
+
+        function updateFadeState() {
+          if (!navEl || !wrapEl) return;
+          const isMobile = window.matchMedia("(max-width: 920px)").matches;
+          const atEnd =
+            navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 8;
+          wrapEl.classList.toggle("at-end", !isMobile || atEnd);
+        }
+
+        navEl?.addEventListener("scroll", updateFadeState, { passive: true });
+        window.addEventListener("resize", updateFadeState);
+        updateFadeState();
+
+        // ThaparGPS room decoder + zoom + download
+        const ROOM_RULES = [
+          {
+            prefix: "G",
+            label: "G Block",
+            floorFromDigits: true,
+            note: "Academic block",
+          },
+          {
+            prefix: "PL-",
+            label: "Practical Lab Block",
+            floorFromDigits: false,
+            note: "Lab sessions",
+          },
+          {
+            prefix: "LT",
+            label: "Lecture Theatre Complex",
+            floorFromDigits: true,
+            note: "Large lectures",
+          },
+          {
+            prefix: "LP",
+            label: "LP Block",
+            floorFromDigits: true,
+            note: "Labs & classrooms",
+          },
+        ];
+        const roomInput = document.getElementById("roomSearchInput");
+        const roomOut = document.getElementById("roomDecodeResult");
+        roomInput?.addEventListener("input", () => {
+          if (!roomOut) return;
+          const q = roomInput.value.trim().toUpperCase();
+          if (!q) {
+            roomOut.innerHTML = `<span class="muted">Type a room or lab code to see its block and floor.</span>`;
+            return;
+          }
+          const rule = ROOM_RULES.find((r) => q.startsWith(r.prefix));
+          if (!rule) {
+            roomOut.innerHTML = `<strong>${q}</strong> — <span class="muted">No block rule yet. Check the map below.</span>`;
+            return;
+          }
+          const numMatch = q.match(/(\d+)/);
+          const floorText =
+            rule.floorFromDigits && numMatch
+              ? ` • Floor ${numMatch[1][0]}`
+              : "";
+          roomOut.innerHTML = `<strong>${q}</strong> → <strong>${rule.label}</strong>${floorText} <span class="muted">(${rule.note})</span>`;
+        });
+
+        function attachZoomAndDownload(imgId, resetId, downloadId, filename) {
+          const img = document.getElementById(imgId);
+          const resetBtn = document.getElementById(resetId);
+          const downloadBtn = document.getElementById(downloadId);
+          let scale = 1;
+
+          img?.addEventListener("click", () => {
+            scale = scale >= 2 ? 1 : Number((scale + 0.5).toFixed(1));
+            img.style.transform = `scale(${scale})`;
+          });
+
+          resetBtn?.addEventListener("click", () => {
+            scale = 1;
+            if (img) img.style.transform = "scale(1)";
+          });
+
+          downloadBtn?.addEventListener("click", () => {
+            const src = img?.currentSrc || img?.getAttribute("src");
+            if (!src) return;
+            const a = document.createElement("a");
+            a.href = src;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          });
+        }
+
+        attachZoomAndDownload(
+          "campusMapImg",
+          "resetMapZoomBtn",
+          "downloadMapBtn",
+          "Thapar-Campus-Map.png",
+        );
+        attachZoomAndDownload(
+          "academicCalendarImg",
+          "resetCalendarZoomBtn",
+          "downloadCalendarBtn",
+          "Thapar-Academic-Calendar-2026-27.png",
+        );
+
+        // Contacts scroll-aware teleport search (Enter only)
+        const contactSearchBar = document.getElementById("contactSearchBar");
+        const contactSearch = document.getElementById("contactSearchInput");
+        const contactSearchMsg = document.getElementById("contactSearchMsg");
+        const contactsRoot = document.getElementById("contactsSection");
+        let msgTimer = null;
+        let lastScrollY = window.scrollY;
+
+        function showContactMsg(text) {
+          if (!contactSearchMsg) return;
+          clearTimeout(msgTimer);
+          contactSearchMsg.textContent = text;
+          contactSearchMsg.classList.remove("hidden");
+          msgTimer = setTimeout(() => {
+            contactSearchMsg.classList.add("hidden");
+          }, 2200);
+        }
+
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!contactSearchBar || contactsRoot?.classList.contains("hidden"))
+              return;
+            const y = window.scrollY;
+            const delta = y - lastScrollY;
+            lastScrollY = y;
+
+            if (document.activeElement === contactSearch || y < 140) {
+              contactSearchBar.classList.remove("is-hidden");
+              return;
+            }
+            if (delta > 8) {
+              contactSearchBar.classList.add("is-hidden");
+            } else if (delta < -6) {
+              contactSearchBar.classList.remove("is-hidden");
+            }
+          },
+          { passive: true },
+        );
+
+        document
+          .querySelector('.mode-btn[data-mode="contacts"]')
+          ?.addEventListener("click", () => {
+            lastScrollY = window.scrollY;
+            contactSearchBar?.classList.remove("is-hidden");
+          });
+
+        contactSearch?.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" || !contactsRoot) return;
+          e.preventDefault();
+
+          const q = contactSearch.value.trim().toLowerCase();
+          contactsRoot
+            .querySelectorAll(".contact-match-flash")
+            .forEach((el) => {
+              el.classList.remove("contact-match-flash");
+            });
+
+          if (!q) {
+            showContactMsg("Type a name, office, or hostel first");
+            return;
+          }
+
+          const normalizeHostelQuery = (str) => {
+            const s = str.toLowerCase().replace(/\s+/g, " ").trim();
+            const a = s.match(/^hostel\s+([a-z0-9/-]+)$/);
+            if (a) return `hostel:${a[1]}`;
+            const b = s.match(/^([a-z0-9/-]+)\s+hostel$/);
+            if (b) return `hostel:${b[1]}`;
+            return s;
+          };
+
+          const extractHostelCodes = (summaryText) => {
+            const s = summaryText.toLowerCase();
+            const codes = new Set();
+            for (const m of s.matchAll(/hostel\s+([a-z0-9/-]+)/g)) {
+              codes.add(m[1]);
+            }
+            return codes;
+          };
+
+          const targets = Array.from(
+            contactsRoot.querySelectorAll(
+              ".hostel-card, .contact-subgroup, .contact-row",
+            ),
+          );
+
+          const normQ = normalizeHostelQuery(q);
+          const isHostelCodeQuery = normQ.startsWith("hostel:");
+          const targetCode = isHostelCodeQuery
+            ? normQ.slice("hostel:".length)
+            : "";
+
+          let match = null;
+
+          if (isHostelCodeQuery) {
+            match =
+              targets.find((el) => {
+                if (!el.classList.contains("hostel-card")) return false;
+                const summary =
+                  el.querySelector(":scope > summary")?.textContent || "";
+                return extractHostelCodes(summary).has(targetCode);
+              }) || null;
+          }
+
+          if (!match) {
+            match =
+              targets.find((el) => {
+                if (el.tagName === "DETAILS") {
+                  const title =
+                    el.querySelector(":scope > summary")?.textContent || "";
+                  return title.toLowerCase().includes(q);
+                }
+                return el.textContent.toLowerCase().includes(q);
+              }) || null;
+          }
+          if (!match) {
+            showContactMsg(`No match for "${contactSearch.value.trim()}"`);
+            return;
+          }
+
+          contactSearchMsg?.classList.add("hidden");
+
+          let node = match;
+          while (node && node !== contactsRoot) {
+            if (node.tagName === "DETAILS") node.open = true;
+            node = node.parentElement;
+          }
+
+          match.classList.add("contact-match-flash");
+          contactSearchBar?.classList.remove("is-hidden");
+
+          const offset = (contactSearchBar?.offsetHeight || 64) + 92;
+          const top =
+            match.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+
+          setTimeout(() => match.classList.remove("contact-match-flash"), 1600);
+        });
+
+        // Sync mobile sticky search bar offset with actual topbar height
+        const topbarEl = document.querySelector(".topbar");
+        function syncContactSearchTop() {
+          if (!contactSearchBar || !topbarEl) return;
+          const isMobile = window.matchMedia("(max-width: 920px)").matches;
+          contactSearchBar.style.top = isMobile
+            ? `${topbarEl.offsetHeight + 8}px`
+            : "4.55rem";
+        }
+        window.addEventListener("resize", syncContactSearchTop, {
+          passive: true,
+        });
+        document
+          .querySelector('.mode-btn[data-mode="contacts"]')
+          ?.addEventListener("click", () => {
+            lastScrollY = window.scrollY;
+            contactSearchBar?.classList.remove("is-hidden");
+            requestAnimationFrame(syncContactSearchTop);
+          });
+        syncContactSearchTop();
+
+        // Sync initial view with current URL path
+        switchMode(getModeFromPath(), { updateUrl: false });
+      })();
+    </script>
+    <script>
+      (() => {
+        const STORAGE_KEY = "thaparos-theme-mode-v1";
+        const ORDER = ["auto", "dark", "beige", "light"];
+        const LABELS = {
+          auto: "Auto",
+          dark: "Dark",
+          beige: "Beige",
+          light: "Light",
+        };
+
+        const btn = document.getElementById("themeToggle");
+        const label = document.getElementById("themeLabel");
+        const icon = document.getElementById("themeIcon");
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function resolveTheme(mode) {
+          if (mode === "auto") return media.matches ? "dark" : "light";
+          return mode;
+        }
+
+        function renderIcon(mode) {
+          if (!icon) return;
+          if (mode === "auto") {
+            icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>`;
+          } else if (mode === "dark") {
+            icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+          } else if (mode === "beige") {
+            icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/></svg>`;
+          } else {
+            icon.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+          }
+        }
+
+        function applyMode(mode) {
+          const safeMode = ORDER.includes(mode) ? mode : "auto";
+          localStorage.setItem(STORAGE_KEY, safeMode);
+          const resolved = resolveTheme(safeMode);
+          document.documentElement.setAttribute("data-theme", resolved);
+          document.documentElement.setAttribute("data-theme-mode", safeMode);
+          if (label) label.textContent = LABELS[safeMode];
+          renderIcon(safeMode);
+        }
+
+        let currentMode = localStorage.getItem(STORAGE_KEY) || "auto";
+        applyMode(currentMode);
+
+        btn?.addEventListener(
+          "click",
+          (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const nextIdx = (ORDER.indexOf(currentMode) + 1) % ORDER.length;
+            currentMode = ORDER[nextIdx];
+            applyMode(currentMode);
+          },
+          true,
+        );
+
+        media.addEventListener("change", () => {
+          if (currentMode === "auto") applyMode("auto");
+        });
+      })();
+    </script>
+  </body>
+</html>
