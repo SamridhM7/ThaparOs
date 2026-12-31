@@ -93,9 +93,10 @@
   function normalizeSubjectKey(name) {
     return String(name || "")
       .toLowerCase()
-      .replace(/\b(i|ii|iii|iv|v|1|2|3|4)\b/g, "")
+      .replace(/\b(and|of|the|for|in|i|ii|iii|iv|v|1|2|3|4)\b/g, " ")
       .replace(/[^a-z0-9]+/g, " ")
-      .trim();
+      .trim()
+      .replace(/\s+/g, " ");
   }
 
   function findOverrideCuts(branch, semKey, course) {
@@ -105,18 +106,21 @@
     const codeKey = String(course?.code || "").trim().toUpperCase();
     if (codeKey && semMap[codeKey]) return semMap[codeKey];
 
-    const exact = normalizeSubjectKey(course?.name ?? course?.code);
-    if (exact && semMap[exact]) return semMap[exact];
+    const normCourse = normalizeSubjectKey(course?.name ?? course?.code);
+    if (!normCourse) return null;
 
     for (const [key, val] of Object.entries(semMap)) {
       const normKey = normalizeSubjectKey(key);
-      if (
-        normKey === exact ||
-        (exact && normKey && (exact.startsWith(normKey) || normKey.startsWith(exact)))
-      ) {
+      if (normKey === normCourse) return val;
+    }
+
+    for (const [key, val] of Object.entries(semMap)) {
+      const normKey = normalizeSubjectKey(key);
+      if (normKey && (normCourse.startsWith(normKey) || normKey.startsWith(normCourse))) {
         return val;
       }
     }
+
     return null;
   }
 
