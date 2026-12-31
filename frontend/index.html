@@ -3836,7 +3836,7 @@
       aria-modal="true"
       aria-labelledby="ttEditTitle"
     >
-      <div class="modal-card">
+      <div class="modal-card tt-edit-modal-card">
         <div class="modal-header">
           <h2 id="ttEditTitle">Edit Slot</h2>
           <button
@@ -3849,10 +3849,7 @@
         </div>
         <p id="ttEditMeta" class="muted modal-sub"></p>
 
-        <div
-          class="predictor-grid"
-          style="grid-template-columns: 1fr 1fr; margin-bottom: 0.75rem"
-        >
+        <div class="predictor-grid tt-edit-grid">
           <div class="field">
             <label for="ttTypeSelect">Type</label>
             <select id="ttTypeSelect" class="mono">
@@ -3870,7 +3867,7 @@
               placeholder="UCS303"
             />
           </div>
-          <div class="field" style="grid-column: span 2">
+          <div class="field tt-span-2">
             <label for="ttNameInput">Course Name</label>
             <input
               id="ttNameInput"
@@ -3878,7 +3875,7 @@
               placeholder="Operating Systems"
             />
           </div>
-          <div class="field" style="grid-column: span 2">
+          <div class="field tt-span-2">
             <label for="ttRoomInput">Room / Venue</label>
             <input
               id="ttRoomInput"
@@ -3887,11 +3884,7 @@
               placeholder="LT302"
             />
           </div>
-          <div class="field" style="grid-column: span 2">
-            <label for="ttRoomInput">Room / Venue</label>
-            <input id="ttRoomInput" class="mono" type="text" placeholder="LT302" />
-          </div>
-          <div class="field" style="grid-column: span 2">
+          <div class="field tt-span-2">
             <label for="ttSlotSelect">Time Slot</label>
             <select id="ttSlotSelect" class="mono">
               <option value="1">08:00 AM</option>
@@ -3908,13 +3901,9 @@
               <option value="12">05:10 PM</option>
             </select>
           </div>
-        </div> <!-- closes .predictor-grid -->
         </div>
 
-        <div
-          class="predictor-actions"
-          style="justify-content: space-between; margin-top: 0.5rem"
-        >
+        <div class="tt-modal-actions">
           <button id="ttClearSlotBtn" class="btn btn-ghost" type="button">
             Clear Slot
           </button>
@@ -3923,6 +3912,7 @@
           </button>
         </div>
       </div>
+    </div>
     </div>
 
     <script src="gpa.js"></script>
