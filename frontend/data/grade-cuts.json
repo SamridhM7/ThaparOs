@@ -2,99 +2,99 @@
   "cutOverrides": {
     "COE": {
       "1": {
-        "chemistry": { "A": "86-87", "A-": "76-77" },
-        "programming for problem solving": { "A": "81-83", "A-": "72-75" },
-        "electrical electronics engineering": { "A": "77-78", "A-": "69-70" },
-        "energy and environment": { "A": "64-74" },
-        "calculus for engineers": { "A": "85-86", "A-": "77-78" }
+        "chemistry": { "A": "87-86", "A-": "77-76" },
+        "programming for problem solving": { "A": "83-81", "A-": "75-72" },
+        "electrical electronics engineering": { "A": "78-77", "A-": "70-69" },
+        "energy and environment": { "A": "74-70" },
+        "calculus for engineers": { "A": "86-85", "A-": "78-77" }
       },
       "2": {
-        "physics": { "A": "84-85", "A-": "73-75" },
-        "engineering drawing": { "A": "82-87", "A-": "75-76" },
-        "professional communication": { "A": "72-76", "A-": "71-73" },
-        "manufacturing processes": { "A": "72-78", "A-": "70-71" },
-        "differential equations and linear algebra": { "A": "84-85" }
+        "physics": { "A": "85-84", "A-": "75-73" },
+        "engineering drawing": { "A": "87-82", "A-": "76-75" },
+        "professional communication": { "A": "76-75", "A-": "71-70" },
+        "manufacturing processes": { "A": "78-72", "A-": "71-70" },
+        "differential equations and linear algebra": { "A": "85-84" }
       },
       "3": {
-        "data structures": { "A": "73-75" },
+        "data structures": { "A": "75-73" },
         "operating system": { "A": "74" },
-        "object oriented programming": { "A": "80-83" },
+        "object oriented programming": { "A": "83-80" },
         "numerical linear algebra": { "A": "86.5" },
-        "discrete mathematical structures": { "A": "67-68" },
-        "engineering design project": { "A": "81-82" }
+        "discrete mathematical structures": { "A": "68-67" },
+        "engineering design project": { "A": "82-81" }
       },
       "4": {
-        "database management systems": { "A": "80-86" },
+        "database management systems": { "A": "86-80" },
         "design and analysis of algorithms": { "A": "74" },
         "computer networks": { "A": "70" },
-        "probability and statistics": { "A": "83-84" },
-        "artificial intelligence": { "A": "76-80", "A-": "73" },
-        "engineering design project": { "A": "81-83" },
+        "probability and statistics": { "A": "84-83" },
+        "artificial intelligence": { "A": "80-76", "A-": "73" },
+        "engineering design project": { "A": "83-81" },
         "aptitude skills building": { "A": "78" }
       },
       "5": {
-        "computer architecture and organization": { "A": "69-75+", "A-": "65-66" },
-        "software engineering": { "A": "79-80+" },
-        "machine learning": { "A": "76-82" }
+        "computer architecture and organization": { "A": "75+-69", "A-": "66-65" },
+        "software engineering": { "A": "80+-79" },
+        "machine learning": { "A": "82-76" }
       }
     },
     "COPC": {
       "1": {
-        "chemistry": { "A": "86-87", "A-": "76-77" },
-        "programming for problem solving": { "A": "81-83", "A-": "72-75" },
-        "electrical electronics engineering": { "A": "77-78", "A-": "69-70" },
-        "energy and environment": { "A": "64-74" },
-        "calculus for engineers": { "A": "85-86", "A-": "77-78" }
+        "chemistry": { "A": "87-86", "A-": "77-76" },
+        "programming for problem solving": { "A": "83-81", "A-": "75-72" },
+        "electrical electronics engineering": { "A": "78-77", "A-": "70-69" },
+        "energy and environment": { "A": "74-70" },
+        "calculus for engineers": { "A": "86-85", "A-": "78-77" }
       },
       "2": {
-        "physics": { "A": "84-85", "A-": "73-75" },
-        "engineering drawing": { "A": "82-87", "A-": "75-76" },
-        "professional communication": { "A": "72-76", "A-": "71-73" },
-        "manufacturing processes": { "A": "72-78", "A-": "70-71" },
-        "differential equations and linear algebra": { "A": "84-85" }
+        "physics": { "A": "85-84", "A-": "75-73" },
+        "engineering drawing": { "A": "87-82", "A-": "76-75" },
+        "professional communication": { "A": "76-75", "A-": "71-70" },
+        "manufacturing processes": { "A": "78-72", "A-": "71-70" },
+        "differential equations and linear algebra": { "A": "85-84" }
       },
       "3": {
-        "data structures": { "A": "73-75" },
+        "data structures": { "A": "75-73" },
         "operating system": { "A": "74" },
         "object oriented programming": { "A": "80" },
         "numerical linear algebra": { "A": "86.5" },
-        "discrete mathematical structures": { "A": "67-68" },
-        "engineering design project": { "A": "81-82" }
+        "discrete mathematical structures": { "A": "68-67" },
+        "engineering design project": { "A": "82-81" }
       },
       "4": {
-        "database management systems": { "A": "80+" },
+        "database management systems": { "A": "86-80" },
         "design and analysis of algorithms": { "A": "74" },
         "computer networks": { "A": "70" },
-        "probability and statistics": { "A": "83-84" },
-        "artificial intelligence": { "A": "76-80+", "A-": "73" },
-        "engineering design project": { "A": "81-83" },
+        "probability and statistics": { "A": "84-83" },
+        "artificial intelligence": { "A": "80+-76", "A-": "73" },
+        "engineering design project": { "A": "83-81" },
         "aptitude skills building": { "A": "78" }
       },
       "5": {
-        "computer architecture and organization": { "A": "65-70" },
+        "computer architecture and organization": { "A": "70-65" },
         "software engineering": { "A": "80+" },
-        "machine learning": { "A": "78-85" },
-        "image processing": { "A": "75-80" }
+        "machine learning": { "A": "85-78" },
+        "image processing": { "A": "80-75" }
       }
     },
     "ECE": {
       "1": {
-        "physics": { "A": "84-85", "A-": "73-75" },
-        "engineering drawing": { "A": "82-87", "A-": "75-76" },
-        "professional communication": { "A": "72-76", "A-": "71-73" },
-        "manufacturing processes": { "A": "72-78", "A-": "70-71" },
-        "calculus for engineers": { "A": "85-86", "A-": "77-78" }
+        "physics": { "A": "85-84", "A-": "75-73" },
+        "engineering drawing": { "A": "87-82", "A-": "76-75" },
+        "professional communication": { "A": "76-75", "A-": "71-70" },
+        "manufacturing processes": { "A": "78-72", "A-": "71-70" },
+        "calculus for engineers": { "A": "86-85", "A-": "78-77" }
       },
       "2": {
-        "chemistry": { "A": "86-87", "A-": "76-77" },
-        "programming for problem solving": { "A": "81-83", "A-": "72-75" },
-        "electrical electronics engineering": { "A": "77-78", "A-": "69-70" },
-        "energy and environment": { "A": "64-74" },
-        "differential equations and linear algebra": { "A": "84-85" }
+        "chemistry": { "A": "87-86", "A-": "77-76" },
+        "programming for problem solving": { "A": "83-81", "A-": "75-72" },
+        "electrical electronics engineering": { "A": "78-77", "A-": "70-69" },
+        "energy and environment": { "A": "74-70" },
+        "differential equations and linear algebra": { "A": "85-84" }
       },
       "3": {
-        "digital system design": { "A": "71-77" },
-        "optimization techniques": { "A": "78-79" },
+        "digital system design": { "A": "77-71" },
+        "optimization techniques": { "A": "79-78" },
         "engineering design project": { "A": "80+" }
       },
       "4": {
@@ -107,30 +107,30 @@
     },
     "ENC": {
       "1": {
-        "physics": { "A": "84-85", "A-": "73-75" },
-        "engineering drawing": { "A": "82-87", "A-": "75-76" },
-        "professional communication": { "A": "72-76", "A-": "71-73" },
-        "manufacturing processes": { "A": "72-78", "A-": "70-71" },
-        "calculus for engineers": { "A": "85-86", "A-": "77-78" }
+        "physics": { "A": "85-84", "A-": "75-73" },
+        "engineering drawing": { "A": "87-82", "A-": "76-75" },
+        "professional communication": { "A": "76-75", "A-": "71-70" },
+        "manufacturing processes": { "A": "78-72", "A-": "71-70" },
+        "calculus for engineers": { "A": "86-85", "A-": "78-77" }
       },
       "2": {
-        "chemistry": { "A": "86-87", "A-": "76-77" },
-        "programming for problem solving": { "A": "81-83", "A-": "72-75" },
-        "electrical electronics engineering": { "A": "77-78", "A-": "69-70" },
-        "energy and environment": { "A": "64-74" },
-        "differential equations and linear algebra": { "A": "84-85" }
+        "chemistry": { "A": "87-86", "A-": "77-76" },
+        "programming for problem solving": { "A": "83-81", "A-": "75-72" },
+        "electrical electronics engineering": { "A": "78-77", "A-": "70-69" },
+        "energy and environment": { "A": "74-70" },
+        "differential equations and linear algebra": { "A": "85-84" }
       },
       "3": {
-        "data structures": { "A": "73-75" },
+        "data structures": { "A": "75-73" },
         "operating system": { "A": "74" },
-        "engineering design project": { "A": "81-82" }
+        "engineering design project": { "A": "82-81" }
       },
       "4": {
-        "database management systems": { "A": "70-80", "A-": "68-70" },
+        "database management systems": { "A": "80-75", "A-": "70-68" },
         "probability and statistics": { "A": "82+" },
-        "design and analysis of algorithms": { "A": "69-79", "A-": "68" },
+        "design and analysis of algorithms": { "A": "79-75", "A-": "68" },
         "engineering design project": { "A": "81+" },
-        "artificial intelligence": { "A": "74-80+", "A-": "73" }
+        "artificial intelligence": { "A": "80+-74", "A-": "73" }
       }
     }
   }
