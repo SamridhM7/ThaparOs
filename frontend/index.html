@@ -9,7 +9,7 @@
     </title>
     <meta
       name="description"
-      content="ThaparOS is a student utility hub for Thapar Institute of Engineering and Technology (TIET) Patiala: SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS campus map, and directory contacts."
+      content="ThaparOS is a student utility hub for Thapar Institute of Engineering and Technology (TIET) Patiala: SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS campus map, academic calendar, and directory contacts."
     />
     <link rel="canonical" href="https://thaparos.vercel.app/" />
 
@@ -20,7 +20,7 @@
     />
     <meta
       property="og:description"
-      content="SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS map, and campus directory contacts for TIET Patiala."
+      content="SGPA/CGPA calculator and predictor, timetables, grade cutoffs, ThaparGPS map, academic calendar, and campus directory contacts for TIET Patiala."
     />
     <meta property="og:url" content="https://thaparos.vercel.app/" />
 
@@ -33,7 +33,7 @@
         "url": "https://thaparos.vercel.app/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
-        "description": "Student hub for TIET Patiala with SGPA/CGPA calculator and predictor, timetables, grade cutoffs, campus map, and contacts."
+        "description": "Student hub for TIET Patiala with SGPA/CGPA calculator and predictor, timetables, grade cutoffs, campus map, academic calendar, and contacts."
       }
     </script>
 
@@ -137,6 +137,19 @@
                 />
               </svg>
               <span>Contacts</span>
+            </button>
+            <button class="mode-btn" data-mode="calendar" type="button">
+              <svg
+                class="ico"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" />
+              </svg>
+              <span>Academic Calendar</span>
             </button>
           </nav>
         </div>
@@ -296,6 +309,28 @@
             <div class="home-tile-title">PYQs</div>
             <p class="muted home-tile-desc">
               Past papers—holding until policy is clear.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/calendar" data-mode="calendar">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Academic Calendar</div>
+            <p class="muted home-tile-desc">
+              Even Sem 2026–27 schedule, holidays, MST/EST, and makeup days.
             </p>
           </div>
           <span class="home-tile-arrow" aria-hidden="true">→</span>
@@ -963,6 +998,47 @@
             >
           </div>
         </div>
+      </div>
+    </main>
+
+    <main class="container hidden" id="calendarSection">
+      <div class="page-header">
+        <h1>Academic Calendar</h1>
+        <span class="muted">Even Sem 2026–27 • UG &amp; PG</span>
+      </div>
+
+      <div class="card tt-card">
+        <div class="courses-head">
+          <span class="courses-title">Academic Calendar</span>
+          <div class="map-head-actions">
+            <button
+              id="downloadCalendarBtn"
+              class="btn btn-primary btn-sm"
+              type="button"
+            >
+              Download
+            </button>
+            <button
+              id="resetCalendarZoomBtn"
+              class="btn btn-ghost btn-sm"
+              type="button"
+            >
+              Reset Zoom
+            </button>
+          </div>
+        </div>
+        <div class="map-frame">
+          <img
+            id="academicCalendarImg"
+            src="./data/calendar.png"
+            alt="Thapar Institute Academic Calendar Even Semester 2026-27"
+            loading="lazy"
+          />
+        </div>
+        <p class="muted map-credit">
+          Source: Official TIET (DoAA email) • Makeup TT: 30 Jan = Mon, 24 Apr =
+          Fri
+        </p>
       </div>
     </main>
 
@@ -3951,6 +4027,7 @@
           cutoffs: document.getElementById("cutoffsSection"),
           pyqs: document.getElementById("pyqsSection"),
           maps: document.getElementById("mapsSection"),
+          calendar: document.getElementById("calendarSection"),
           contacts: document.getElementById("contactsSection"),
         };
         const mobileBar = document.querySelector(".mobile-gpa-bar");
@@ -3962,6 +4039,7 @@
           "/cutoffs": "cutoffs",
           "/pyqs": "pyqs",
           "/maps": "maps",
+          "/calendar": "calendar",
           "/contacts": "contacts",
         };
 
@@ -4076,28 +4154,46 @@
           roomOut.innerHTML = `<strong>${q}</strong> → <strong>${rule.label}</strong>${floorText} <span class="muted">(${rule.note})</span>`;
         });
 
-        const mapImg = document.getElementById("campusMapImg");
-        const resetZoomBtn = document.getElementById("resetMapZoomBtn");
-        const downloadMapBtn = document.getElementById("downloadMapBtn");
-        let mapScale = 1;
-        mapImg?.addEventListener("click", () => {
-          mapScale = mapScale >= 2 ? 1 : Number((mapScale + 0.5).toFixed(1));
-          mapImg.style.transform = `scale(${mapScale})`;
-        });
-        resetZoomBtn?.addEventListener("click", () => {
-          mapScale = 1;
-          if (mapImg) mapImg.style.transform = "scale(1)";
-        });
-        downloadMapBtn?.addEventListener("click", () => {
-          const src = mapImg?.currentSrc || mapImg?.getAttribute("src");
-          if (!src) return;
-          const a = document.createElement("a");
-          a.href = src;
-          a.download = "Thapar-Campus-Map.png";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        });
+        function attachZoomAndDownload(imgId, resetId, downloadId, filename) {
+          const img = document.getElementById(imgId);
+          const resetBtn = document.getElementById(resetId);
+          const downloadBtn = document.getElementById(downloadId);
+          let scale = 1;
+
+          img?.addEventListener("click", () => {
+            scale = scale >= 2 ? 1 : Number((scale + 0.5).toFixed(1));
+            img.style.transform = `scale(${scale})`;
+          });
+
+          resetBtn?.addEventListener("click", () => {
+            scale = 1;
+            if (img) img.style.transform = "scale(1)";
+          });
+
+          downloadBtn?.addEventListener("click", () => {
+            const src = img?.currentSrc || img?.getAttribute("src");
+            if (!src) return;
+            const a = document.createElement("a");
+            a.href = src;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          });
+        }
+
+        attachZoomAndDownload(
+          "campusMapImg",
+          "resetMapZoomBtn",
+          "downloadMapBtn",
+          "Thapar-Campus-Map.png",
+        );
+        attachZoomAndDownload(
+          "academicCalendarImg",
+          "resetCalendarZoomBtn",
+          "downloadCalendarBtn",
+          "Thapar-Academic-Calendar-2026-27.png",
+        );
 
         // Contacts scroll-aware teleport search (Enter only)
         const contactSearchBar = document.getElementById("contactSearchBar");
