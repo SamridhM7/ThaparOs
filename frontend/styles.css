@@ -2072,9 +2072,249 @@ td:hover .tt-slot-add {
   }
 }
 @media (max-width: 920px) {
+  #contactsSection .page-header {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  #contactsSection .page-header > .muted {
+    display: none;
+  }
+
+  #contactsSection,
+  #contactsSection .view-stack {
+    overflow: visible;
+  }
+
   #contactsSection .contact-search-wrap {
-    top: 7.35rem;
-    padding-inline: 0.35rem;
+    position: sticky;
+    top: 7.15rem;
+    z-index: 95;
+    padding-inline: 0.25rem;
     margin-top: 0.25rem;
+    margin-bottom: 1rem;
+  }
+}
+.home-hero {
+  padding: 2.25rem 0 1.75rem;
+  max-width: 680px;
+}
+
+.home-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  margin-bottom: 0.9rem;
+  opacity: 0.9;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  line-height: 1.1;
+  margin: 0 0 0.7rem;
+}
+
+.home-sub {
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0 0 1.25rem;
+}
+
+.home-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-top: 0.5rem;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent, #38bdf8);
+}
+
+.home-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.15rem;
+}
+
+.home-ico {
+  width: 20px;
+  height: 20px;
+}
+
+.home-route {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.home-card-title {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.home-card-desc {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.home-footer-note {
+  font-size: 0.8rem;
+  margin-top: 1.75rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 920px) {
+  .home-hero {
+    padding: 1.25rem 0 1.15rem;
+  }
+
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+/* ThaparOS Homepage tiles — high-specificity override */
+#homeSection .home-hero {
+  padding: 2.5rem 0 1.6rem;
+  max-width: 640px;
+}
+
+#homeSection .home-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  margin-bottom: 0.85rem;
+  opacity: 0.85;
+}
+
+#homeSection .home-hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.65rem;
+}
+
+#homeSection .home-sub {
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+#homeSection .home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+#homeSection a.card.home-tile,
+#homeSection a.home-tile:link,
+#homeSection a.home-tile:visited {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 1.05rem 1.15rem;
+  text-decoration: none;
+  color: var(--text, inherit);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+#homeSection a.home-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent, #38bdf8);
+  text-decoration: none;
+}
+
+#homeSection a.home-tile:active {
+  transform: scale(0.99);
+}
+
+#homeSection .home-tile-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  flex-shrink: 0;
+}
+
+#homeSection .home-tile-body {
+  min-width: 0;
+}
+
+#homeSection .home-tile-title {
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+#homeSection .home-tile-desc {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 0.2rem 0 0;
+  text-decoration: none;
+}
+
+#homeSection .home-tile-arrow {
+  font-size: 1rem;
+  opacity: 0.5;
+  text-decoration: none;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+#homeSection a.home-tile:hover .home-tile-arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+#homeSection .home-footer {
+  font-size: 0.8rem;
+  margin-top: 1.75rem;
+  padding-bottom: 1.5rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  #homeSection .home-hero {
+    padding: 1.25rem 0 1rem;
+  }
+
+  #homeSection .home-grid {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  #homeSection a.card.home-tile {
+    padding: 0.9rem 1rem;
+    gap: 0.8rem;
   }
 }

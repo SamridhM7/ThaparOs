@@ -49,7 +49,7 @@
   <body>
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="#gpa" aria-label="ThaparOS Home">
+        <a class="brand" href="/" data-mode="home" aria-label="ThaparOS Home">
           <span class="brand-mark"></span>
           <span class="brand-name">ThaparOS</span>
         </a>
@@ -69,7 +69,7 @@
               </svg>
               <span>Timetable</span>
             </button>
-            <button class="mode-btn active" data-mode="gpa" type="button">
+            <button class="mode-btn" data-mode="gpa" type="button">
               <svg
                 class="ico"
                 viewBox="0 0 24 24"
@@ -154,7 +154,160 @@
       </div>
     </header>
 
-    <main class="container" id="gpaSection">
+    <main class="container" id="homeSection">
+      <section class="home-hero">
+        <div class="home-badge mono">TIET Patiala • Unofficial</div>
+        <h1>ThaparOS</h1>
+        <p class="home-sub muted">
+          everything you need to make your semester easy-in one fast spot made
+          by a user like you
+        </p>
+      </section>
+
+      <section class="home-grid" aria-label="ThaparOS modules">
+        <a class="card home-tile" href="/gpa" data-mode="gpa">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="4" y="2" width="16" height="20" rx="3" />
+              <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">GPA Calculator &amp; Predictor</div>
+            <p class="muted home-tile-desc">
+              SGPA/CGPA math, target solver, and saved history.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/timetable" data-mode="timetable">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Timetable</div>
+            <p class="muted home-tile-desc">
+              Subgroup schedules, local edits, and PNG export.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/cutoffs" data-mode="cutoffs">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 3 3 5-6" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Grade Cuts</div>
+            <p class="muted home-tile-desc">
+              Estimated relative cutoffs by branch and sem.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/maps" data-mode="maps">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7"
+              />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">ThaparGPS</div>
+            <p class="muted home-tile-desc">
+              Campus map plus quick room and lab lookup.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/contacts" data-mode="contacts">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+              />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">Directory Contacts</div>
+            <p class="muted home-tile-desc">
+              DoAA, DoSA, hostels, emergency, and campus lines.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="card home-tile" href="/pyqs" data-mode="pyqs">
+          <div class="home-tile-icon">
+            <svg
+              class="ico"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+          </div>
+          <div class="home-tile-body">
+            <div class="home-tile-title">PYQs</div>
+            <p class="muted home-tile-desc">
+              Past papers—holding until policy is clear.
+            </p>
+          </div>
+          <span class="home-tile-arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+
+      <footer class="home-footer muted">
+        Unofficial student project • Not affiliated with TIET Patiala
+      </footer>
+    </main>
+
+    <main class="container hidden" id="gpaSection">
       <div class="page-header">
         <h1>GPA Calculator</h1>
         <div class="header-actions">
@@ -634,7 +787,10 @@
     <main class="container hidden" id="cutoffsSection">
       <div class="page-header">
         <h1>Grade Cuts</h1>
-        <span class="muted">Crowd-sourced / estimated relative cutoffs</span>
+        <div class="page-header-meta">
+          <span class="muted">Crowd-sourced / estimated relative cutoffs</span>
+          <span class="muted page-header-sub">(last updated january 2027)</span>
+        </div>
       </div>
 
       <div class="card filter-card" style="margin-bottom: 1.1rem">
@@ -743,6 +899,11 @@
               placeholder="Search room or lab (e.g. G203, PL-05, LT302, LP101)"
               autocomplete="off"
             />
+          </div>
+          <div id="roomDecodeResult" style="margin-top: 0.6rem">
+            <span class="muted"
+              >Type a room or lab code to see its block and floor.</span
+            >
           </div>
         </div>
       </div>
@@ -3569,7 +3730,7 @@
       </div>
     </main>
 
-    <div class="mobile-gpa-bar" aria-hidden="true">
+    <div class="mobile-gpa-bar hidden" aria-hidden="true">
       <div>
         <div id="mobileLabel" class="mobile-gpa-label">Current SGPA</div>
         <div id="mobileMeta" class="mono muted">0 courses • 0.0 cr</div>
@@ -3694,6 +3855,7 @@
         const navEl = document.querySelector(".mode-switch");
         const wrapEl = document.querySelector(".mode-switch-wrap");
         const sections = {
+          home: document.getElementById("homeSection"),
           gpa: document.getElementById("gpaSection"),
           timetable: document.getElementById("timetableSection"),
           cutoffs: document.getElementById("cutoffsSection"),
@@ -3703,9 +3865,30 @@
         };
         const mobileBar = document.querySelector(".mobile-gpa-bar");
 
-        function switchMode(mode) {
+        const ROUTE_TO_MODE = {
+          "/": "home",
+          "/gpa": "gpa",
+          "/timetable": "timetable",
+          "/cutoffs": "cutoffs",
+          "/pyqs": "pyqs",
+          "/maps": "maps",
+          "/contacts": "contacts",
+        };
+
+        const MODE_TO_ROUTE = Object.fromEntries(
+          Object.entries(ROUTE_TO_MODE).map(([path, mode]) => [mode, path]),
+        );
+
+        function getModeFromPath() {
+          const path = window.location.pathname.replace(/\/+$/, "") || "/";
+          return ROUTE_TO_MODE[path] || "home";
+        }
+
+        function switchMode(mode, { updateUrl = true } = {}) {
+          const safeMode = sections[mode] ? mode : "home";
+
           buttons.forEach((btn) => {
-            const isMatch = btn.dataset.mode === mode;
+            const isMatch = btn.dataset.mode === safeMode;
             btn.classList.toggle("active", isMatch);
             if (isMatch) {
               btn.scrollIntoView({
@@ -3715,14 +3898,31 @@
               });
             }
           });
+
           Object.entries(sections).forEach(([key, el]) => {
-            if (el) el.classList.toggle("hidden", key !== mode);
+            if (el) el.classList.toggle("hidden", key !== safeMode);
           });
-          if (mobileBar) mobileBar.classList.toggle("hidden", mode !== "gpa");
+
+          if (mobileBar)
+            mobileBar.classList.toggle("hidden", safeMode !== "gpa");
+
+          if (updateUrl) {
+            const nextPath = MODE_TO_ROUTE[safeMode] || "/";
+            if (window.location.pathname !== nextPath) {
+              history.pushState({ mode: safeMode }, "", nextPath);
+            }
+          }
         }
 
-        buttons.forEach((btn) => {
-          btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+        document.querySelectorAll("[data-mode]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            switchMode(el.dataset.mode);
+          });
+        });
+
+        window.addEventListener("popstate", () => {
+          switchMode(getModeFromPath(), { updateUrl: false });
         });
 
         function updateFadeState() {
@@ -3969,6 +4169,9 @@
             requestAnimationFrame(syncContactSearchTop);
           });
         syncContactSearchTop();
+
+        // Sync initial view with current URL path
+        switchMode(getModeFromPath(), { updateUrl: false });
       })();
     </script>
     <script>

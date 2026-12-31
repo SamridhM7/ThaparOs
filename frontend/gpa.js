@@ -1375,7 +1375,7 @@ function syncSubTabPanels() {
   tabSubCalc?.setAttribute("aria-selected", String(isCalc));
   tabSubPred?.setAttribute("aria-selected", String(!isCalc));
 
-  if (tabSubCalc) tabSubCalc.textContent = isSgpa ? "SGPA Calculator" : "CGPA Calculator";
+  if (tabSubCalc) tabSubCalc.textContent = isSgpa ? "SGPA Calculator " : "CGPA Calculator ";
   if (tabSubPred) tabSubPred.textContent = isSgpa ? "SGPA Predictor" : "CGPA Predictor";
 
   mobileGpaBar?.classList.toggle("hidden", !isCalc);
