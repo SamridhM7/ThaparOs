@@ -50,7 +50,9 @@ const ttDailyWrap = document.getElementById("ttDailyWrap");
 const ttEditModal = document.getElementById("ttEditModal");
 const ttEditTitle = document.getElementById("ttEditTitle");
 const ttEditMeta = document.getElementById("ttEditMeta");
-const ttSlotSelect = document.getElementById("ttSlotSelect");
+const ttSlotField = document.getElementById("ttSlotField");
+const ttStartSlotSelect = document.getElementById("ttStartSlotSelect");
+const ttEndSlotSelect = document.getElementById("ttEndSlotSelect");
 const ttTypeSelect = document.getElementById("ttTypeSelect");
 const ttCodeInput = document.getElementById("ttCodeInput");
 const ttNameInput = document.getElementById("ttNameInput");
@@ -186,6 +188,35 @@ function getEffectiveSlot(batch, day, slotNum) {
   return { slot: base, edited: false };
 }
 
+function getVisibleWeeklySlots(batch) {
+  let lastIdx = 5;
+  for (let i = 0; i < SLOTS.length; i += 1) {
+    const slotNum = SLOTS[i][0];
+    const hasClass = DAYS.some((day) => Boolean(getEffectiveSlot(batch, day, slotNum).slot));
+    if (hasClass) lastIdx = Math.max(lastIdx, i);
+  }
+  return SLOTS.slice(0, lastIdx + 1);
+}
+
+function getSlotSpanEnd(batch, day, startSlotNum) {
+  const startIdx = SLOTS.findIndex(([n]) => String(n) === String(startSlotNum));
+  if (startIdx === -1) return String(startSlotNum);
+  const { slot } = getEffectiveSlot(batch, day, startSlotNum);
+  if (!slot) return String(startSlotNum);
+
+  const key = `${slot.type}|${slot.code}|${slot.name}|${slot.room}`;
+  let endIdx = startIdx;
+  while (endIdx + 1 < SLOTS.length) {
+    const nextNum = SLOTS[endIdx + 1][0];
+    const next = getEffectiveSlot(batch, day, nextNum).slot;
+    if (!next) break;
+    const nextKey = `${next.type}|${next.code}|${next.name}|${next.room}`;
+    if (nextKey !== key) break;
+    endIdx += 1;
+  }
+  return String(SLOTS[endIdx][0]);
+}
+
 function renderBatchMenu(filter = "") {
   if (!batchMenu) return;
   if (!batches.length) {
@@ -266,7 +297,7 @@ function getDayClasses(batch, day) {
       prev.endIdx === i - 1
     ) {
       prev.endIdx = i;
-      prev.endLabel = SLOTS[i + 1]?.[1] || "";
+      prev.endLabel = SLOTS[i + 1]?.[1] || "06:00 PM";
       prev.edited = prev.edited || edited;
     } else {
       items.push({
@@ -274,7 +305,7 @@ function getDayClasses(batch, day) {
         startIdx: i,
         endIdx: i,
         startLabel: timeLabel,
-        endLabel: SLOTS[i + 1]?.[1] || "",
+        endLabel: SLOTS[i + 1]?.[1] || "06:00 PM",
         type: rawType,
         code,
         name,
@@ -388,7 +419,9 @@ function renderGrid(batch, syncInput = false) {
   }
   if (!ttBody) return;
 
-  ttBody.innerHTML = SLOTS.map(([slotNum, timeLabel]) => {
+  const visibleSlots = getVisibleWeeklySlots(selectedBatch);
+
+  ttBody.innerHTML = visibleSlots.map(([slotNum, timeLabel]) => {
     const cells = DAYS.map((day) => {
       const { slot, edited } = getEffectiveSlot(selectedBatch, day, slotNum);
       if (!slot) {
@@ -438,13 +471,38 @@ function setSlotOverride(batch, day, slotNum, value) {
   renderGrid(key);
 }
 
-function syncModalSlotMeta(day, slotNum) {
-  const slotStr = String(slotNum || "1");
-  const { slot } = getEffectiveSlot(selectedBatch, day, slotStr);
-  const timeLabel = SLOTS.find(([n]) => String(n) === slotStr)?.[1] || "";
+function setSlotRangeOverride(batch, day, startSlotNum, endSlotNum, value) {
+  const key = resolveBatchKey(batch);
+  if (!key) return;
+  const startIdx = SLOTS.findIndex(([n]) => String(n) === String(startSlotNum));
+  const endIdx = SLOTS.findIndex(([n]) => String(n) === String(endSlotNum));
+  if (startIdx === -1) return;
+
+  const lo = startIdx;
+  const hi = endIdx >= startIdx ? endIdx : startIdx;
+
+  overrides[key] = overrides[key] || {};
+  overrides[key][day] = overrides[key][day] || {};
+  for (let i = lo; i <= hi; i += 1) {
+    const targetNum = String(SLOTS[i][0]);
+    overrides[key][day][targetNum] = value ? { ...value } : null;
+  }
+  saveOverrides();
+  renderGrid(key);
+}
+
+function syncModalSlotMeta(day, startSlotNum) {
+  const startStr = String(startSlotNum || "1");
+  const { slot } = getEffectiveSlot(selectedBatch, day, startStr);
+  const startLabel = SLOTS.find(([n]) => String(n) === startStr)?.[1] || "";
+  const endNum = Number(ttEndSlotSelect?.value || startStr);
+  const endLabel = ttEndSlotSelect?.querySelector(`option[value="${endNum}"]`)?.textContent || "";
 
   ttEditTitle.textContent = slot ? "Edit Slot" : "Add Slot";
-  ttEditMeta.textContent = `${selectedBatch} • ${day} • ${timeLabel}`;
+  ttEditMeta.textContent = selectedView === "daily" && endLabel && endNum > Number(startStr)
+    ? `${selectedBatch} • ${day} • ${startLabel} – ${endLabel}`
+    : `${selectedBatch} • ${day} • ${startLabel}`;
+
   ttTypeSelect.value = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(String(slot?.type || "").toUpperCase())
     ? String(slot.type).toUpperCase()
     : "LECTURE";
@@ -455,13 +513,13 @@ function syncModalSlotMeta(day, slotNum) {
 
 function openEditModal(day, slotNum) {
   if (!selectedBatch) return;
-  const slotStr = String(slotNum || "1");
+  const startStr = String(slotNum || "1");
   if (!ttEditModal) {
     const code = prompt("Course code (e.g. UCS303):", "") ?? "";
     if (!code.trim()) return;
     const name = prompt("Course name:", code.trim()) ?? code.trim();
     const room = prompt("Room:", "-") ?? "-";
-    setSlotOverride(selectedBatch, day, slotStr, {
+    setSlotOverride(selectedBatch, day, startStr, {
       type: "LECTURE",
       code: code.trim(),
       name: name.trim(),
@@ -470,9 +528,15 @@ function openEditModal(day, slotNum) {
     return;
   }
 
-  activeCell = { day, slotNum: slotStr };
-  if (ttSlotSelect) ttSlotSelect.value = slotStr;
-  syncModalSlotMeta(day, slotStr);
+  const endStr = selectedView === "daily" ? getSlotSpanEnd(selectedBatch, day, startStr) : startStr;
+  activeCell = { day, slotNum: startStr, endSlotNum: endStr };
+
+  const showSlotPicker = selectedView === "daily";
+  ttSlotField?.classList.toggle("hidden", !showSlotPicker);
+
+  if (ttStartSlotSelect) ttStartSlotSelect.value = startStr;
+  if (ttEndSlotSelect) ttEndSlotSelect.value = endStr;
+  syncModalSlotMeta(day, startStr);
   ttEditModal.classList.remove("hidden");
 }
 
@@ -566,6 +630,7 @@ function downloadTimetablePng() {
   if (!selectedBatch) return;
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   const pal = getCanvasColors(theme);
+  const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
   const timeColW = 140;
   const dayColW = 260;
@@ -576,7 +641,7 @@ function downloadTimetablePng() {
 
   const canvas = document.createElement("canvas");
   canvas.width = pad * 2 + timeColW + dayColW * DAYS.length;
-  canvas.height = pad + topPad + headerH + rowH * SLOTS.length + pad;
+  canvas.height = pad + topPad + headerH + rowH * visibleSlots.length + pad;
   const ctx = canvas.getContext("2d");
 
   ctx.fillStyle = pal.bg;
@@ -593,11 +658,11 @@ function downloadTimetablePng() {
   const tableW = timeColW + dayColW * DAYS.length;
 
   ctx.fillStyle = pal.surface;
-  ctx.fillRect(tableX, tableY, tableW, headerH + rowH * SLOTS.length);
+  ctx.fillRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
 
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * SLOTS.length);
+  ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
 
   ctx.fillStyle = pal.surface2;
   ctx.fillRect(tableX, tableY, tableW, headerH);
@@ -611,7 +676,7 @@ function downloadTimetablePng() {
     ctx.fillText(d, tableX + timeColW + i * dayColW + dayColW / 2, tableY + headerH / 2);
   });
 
-  SLOTS.forEach(([slotNum, label], rIdx) => {
+  visibleSlots.forEach(([slotNum, label], rIdx) => {
     const y = tableY + headerH + rIdx * rowH;
 
     ctx.strokeStyle = pal.border;
@@ -882,7 +947,8 @@ async function initTimetable() {
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
     if (delBtn) {
       e.stopPropagation();
-      setSlotOverride(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot, null);
+      const endSlot = getSlotSpanEnd(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot);
+      setSlotRangeOverride(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot, endSlot, null);
       return;
     }
     const card = e.target.closest("[data-tt-day][data-tt-slot]");
@@ -890,10 +956,25 @@ async function initTimetable() {
     openEditModal(card.dataset.ttDay, card.dataset.ttSlot);
   });
 
-  ttSlotSelect?.addEventListener("change", () => {
+  ttStartSlotSelect?.addEventListener("change", () => {
     if (!activeCell || !selectedBatch) return;
-    activeCell.slotNum = String(ttSlotSelect.value || "1");
+    const startNum = Number(ttStartSlotSelect.value || "1");
+    if (ttEndSlotSelect && Number(ttEndSlotSelect.value) < startNum) {
+      ttEndSlotSelect.value = String(startNum);
+    }
+    activeCell.slotNum = String(startNum);
     syncModalSlotMeta(activeCell.day, activeCell.slotNum);
+  });
+
+  ttEndSlotSelect?.addEventListener("change", () => {
+    if (!activeCell || !selectedBatch) return;
+    const startNum = Number(ttStartSlotSelect?.value || activeCell.slotNum || "1");
+    const endNum = Number(ttEndSlotSelect.value || startNum);
+    if (endNum < startNum) {
+      ttEndSlotSelect.value = String(startNum);
+    }
+    activeCell.endSlotNum = ttEndSlotSelect.value;
+    syncModalSlotMeta(activeCell.day, String(startNum));
   });
 
   ttCloseModalBtn?.addEventListener("click", closeEditModal);
@@ -903,9 +984,9 @@ async function initTimetable() {
 
   ttSaveSlotBtn?.addEventListener("click", () => {
     if (!activeCell || !selectedBatch) return;
-    const { day, slotNum } = activeCell;
-    const chosenSlot = ttSlotSelect?.value || slotNum;
-    setSlotOverride(selectedBatch, day, chosenSlot, {
+    const startSlot = selectedView === "daily" && ttStartSlotSelect ? ttStartSlotSelect.value : activeCell.slotNum;
+    const endSlot = selectedView === "daily" && ttEndSlotSelect ? ttEndSlotSelect.value : startSlot;
+    setSlotRangeOverride(selectedBatch, activeCell.day, startSlot, endSlot, {
       type: ttTypeSelect.value,
       code: ttCodeInput.value.trim(),
       name: ttNameInput.value.trim() || ttCodeInput.value.trim() || "Class",
@@ -916,8 +997,9 @@ async function initTimetable() {
 
   ttClearSlotBtn?.addEventListener("click", () => {
     if (!activeCell || !selectedBatch) return;
-    const chosenSlot = ttSlotSelect?.value || activeCell.slotNum;
-    setSlotOverride(selectedBatch, activeCell.day, chosenSlot, null);
+    const startSlot = selectedView === "daily" && ttStartSlotSelect ? ttStartSlotSelect.value : activeCell.slotNum;
+    const endSlot = selectedView === "daily" && ttEndSlotSelect ? ttEndSlotSelect.value : startSlot;
+    setSlotRangeOverride(selectedBatch, activeCell.day, startSlot, endSlot, null);
     closeEditModal();
   });
 

@@ -3884,22 +3884,45 @@
               placeholder="LT302"
             />
           </div>
-          <div class="field tt-span-2">
-            <label for="ttSlotSelect">Time Slot</label>
-            <select id="ttSlotSelect" class="mono">
-              <option value="1">08:00 AM</option>
-              <option value="2">08:50 AM</option>
-              <option value="3">09:40 AM</option>
-              <option value="4">10:30 AM</option>
-              <option value="5">11:20 AM</option>
-              <option value="6">12:10 PM</option>
-              <option value="7">01:00 PM</option>
-              <option value="8">01:50 PM</option>
-              <option value="9">02:40 PM</option>
-              <option value="10">03:30 PM</option>
-              <option value="11">04:20 PM</option>
-              <option value="12">05:10 PM</option>
-            </select>
+          <div
+            id="ttSlotField"
+            class="predictor-grid tt-span-2 hidden"
+            style="grid-template-columns: 1fr 1fr; gap: 0.7rem; padding: 0"
+          >
+            <div class="field">
+              <label for="ttStartSlotSelect">Start Time</label>
+              <select id="ttStartSlotSelect" class="mono">
+                <option value="1">08:00 AM</option>
+                <option value="2">08:50 AM</option>
+                <option value="3">09:40 AM</option>
+                <option value="4">10:30 AM</option>
+                <option value="5">11:20 AM</option>
+                <option value="6">12:10 PM</option>
+                <option value="7">01:00 PM</option>
+                <option value="8">01:50 PM</option>
+                <option value="9">02:40 PM</option>
+                <option value="10">03:30 PM</option>
+                <option value="11">04:20 PM</option>
+                <option value="12">05:10 PM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ttEndSlotSelect">End Time</label>
+              <select id="ttEndSlotSelect" class="mono">
+                <option value="1">08:50 AM</option>
+                <option value="2">09:40 AM</option>
+                <option value="3">10:30 AM</option>
+                <option value="4">11:20 AM</option>
+                <option value="5">12:10 PM</option>
+                <option value="6">01:00 PM</option>
+                <option value="7">01:50 PM</option>
+                <option value="8">02:40 PM</option>
+                <option value="9">03:30 PM</option>
+                <option value="10">04:20 PM</option>
+                <option value="11">05:10 PM</option>
+                <option value="12">06:00 PM</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -3912,7 +3935,6 @@
           </button>
         </div>
       </div>
-    </div>
     </div>
 
     <script src="gpa.js"></script>
