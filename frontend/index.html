@@ -799,28 +799,39 @@
             <div id="batchMenu" class="tt-menu hidden" role="listbox"></div>
           </div>
 
-          <div
-            class="tt-view-switch"
-            role="tablist"
-            aria-label="Timetable view"
-          >
-            <button
-              id="ttViewWeeklyBtn"
-              class="tt-view-btn active"
-              type="button"
-              role="tab"
-              aria-selected="true"
+          <div class="tt-view-controls">
+            <div
+              class="tt-view-switch"
+              role="tablist"
+              aria-label="Timetable view"
             >
-              Weekly
-            </button>
+              <button
+                id="ttViewWeeklyBtn"
+                class="tt-view-btn active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+              >
+                Weekly
+              </button>
+
+              <button
+                id="ttViewDailyBtn"
+                class="tt-view-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Daily
+              </button>
+            </div>
+
             <button
-              id="ttViewDailyBtn"
-              class="tt-view-btn"
+              id="ttChooseElectivesBtn"
+              class="btn btn-ghost btn-sm"
               type="button"
-              role="tab"
-              aria-selected="false"
             >
-              Daily
+              Choose electives
             </button>
           </div>
 
@@ -3973,6 +3984,8 @@
                 <option value="10">03:30 PM</option>
                 <option value="11">04:20 PM</option>
                 <option value="12">05:10 PM</option>
+                <option value="13">06:00 PM</option>
+                <option value="14">06:50 PM</option>
               </select>
             </div>
             <div class="field">
@@ -3990,6 +4003,8 @@
                 <option value="10">04:20 PM</option>
                 <option value="11">05:10 PM</option>
                 <option value="12">06:00 PM</option>
+                <option value="13">06:50 PM</option>
+                <option value="14">07:40 PM</option>
               </select>
             </div>
           </div>
@@ -4001,6 +4016,43 @@
           </button>
           <button id="ttSaveSlotBtn" class="btn btn-primary" type="button">
             Save Slot
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="ttElectivePickerModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ttElectivePickerTitle"
+    >
+      <div class="modal-card tt-elective-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="ttElectivePickerTitle">Choose your electives</h2>
+            <p
+              id="ttElectivePickerMeta"
+              class="muted modal-sub"
+              style="margin: 0.2rem 0 0"
+            ></p>
+          </div>
+          <button
+            id="ttCloseElectivePickerBtn"
+            class="btn btn-ghost btn-sm"
+            type="button"
+          >
+            Close
+          </button>
+        </div>
+        <div id="ttElectivePickerList" class="tt-elective-picker-list"></div>
+        <div class="tt-modal-actions">
+          <button id="ttClearElectivesBtn" class="btn btn-ghost" type="button">
+            Clear all
+          </button>
+          <button id="ttSaveElectivesBtn" class="btn btn-primary" type="button">
+            Show my week
           </button>
         </div>
       </div>
@@ -4329,8 +4381,6 @@
                 return el.textContent.toLowerCase().includes(q);
               });
 
-              // Avoid highlighting both a parent <details> and a nested child row for the exact same match if desired,
-              // or keep distinct elements in DOM order so every Enter visibly moves down.
               contactMatches = rawMatches.filter(
                 (el, idx, arr) =>
                   !arr.some(

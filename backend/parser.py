@@ -1,208 +1,268 @@
+import datetime
 import json
+import os
 import re
-import sys
-from pathlib import Path
+from collections import defaultdict
+
 import openpyxl
+import pypdf
 
-COURSE_NAMES = {
-    "UCB009": "Chemistry",
-    "UES103": "Programming for Problem Solving",
-    "UES013": "Electrical & Electronics Engineering",
-    "UEN008": "Energy and Environment",
-    "UMA022": "Calculus for Engineers",
-    "UPH013": "Physics",
-    "UES101": "Engineering Drawing",
-    "UHU003": "Professional Communication",
-    "UES102": "Manufacturing Processes",
-    "UMA023": "Differential Equations and Linear Algebra",
-    "UCS303": "Operating Systems",
-    "UTA018": "Object Oriented Programming",
-    "UCS301": "Data Structures",
-    "UCS405": "Discrete Mathematical Structures",
-    "UTA016": "Engineering Design Project",
-    "UMA021": "Numerical Linear Algebra",
-    "UHU052": "The Evolutionary Basis of Human Behaviour for Engineers",
-    "UCS320": "Introduction to Sustainable Green Computing",
-    "UCS415": "Design and Analysis of Algorithms",
-    "UCS310": "Database Management Systems",
-    "UCS414": "Computer Networks",
-    "UCS321": "AI for Engineers",
-    "UMA401": "Probability and Statistics",
-    "UTA024": "Engineering Design Project II",
-    "UTD003": "Aptitude Skills Building",
-}
-
-DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
-SLOT_TIMES = {
-    1: ("08:00", "08:50"),
-    2: ("08:50", "09:40"),
-    3: ("09:40", "10:30"),
-    4: ("10:30", "11:20"),
-    5: ("11:20", "12:10"),
-    6: ("12:10", "13:00"),
-    7: ("13:00", "13:50"),
-    8: ("13:50", "14:40"),
-    9: ("14:40", "15:30"),
-    10: ("15:30", "16:20"),
-    11: ("16:20", "17:10"),
-    12: ("17:10", "18:00"),
-}
-
-COURSE_RE = re.compile(r"\b([A-Z]{2,4}\d{3})\s*([LTP])\b")
+COURSE_TOKEN_RE = re.compile(r"\b([UOGP][A-Z]{2,3}\d{3}[A-Z]?)\b")
+BASE_CODE_RE = re.compile(r"^(.*?)(?<=\d)[LTPS]$")
+DAY_LETTERS = {"M": "Monday", "T": "Tuesday", "W": "Wednesday",
+               "H": "Thursday", "F": "Friday", "S": "Saturday"}
 
 
-def build_merge_map(ws):
-    m = {}
+def normalize_base_code(code: str) -> str:
+    code = code.strip().upper()
+    m = BASE_CODE_RE.match(code)
+    return m.group(1) if m else code
+
+
+def infer_class_type(code: str, row_hint: str = "") -> str:
+    hint = row_hint.upper()
+    if "PRAC" in hint or "LAB" in hint:
+        return "PRACTICAL"
+    if "TUT" in hint:
+        return "TUTORIAL"
+    if code.endswith("P"):
+        return "PRACTICAL"
+    if code.endswith("T"):
+        return "TUTORIAL"
+    return "LECTURE"
+
+
+def format_time(val) -> str | None:
+    if isinstance(val, datetime.time):
+        return val.strftime("%H:%M")
+    if isinstance(val, datetime.datetime):
+        return val.strftime("%H:%M")
+    if isinstance(val, str):
+        s = re.sub(r"\s+", "", val.upper())
+        m = re.match(r"^(\d{1,2}):(\d{2})(?::\d{2})?(AM|PM)?$", s)
+        if not m:
+            return None
+        hh, mm, ap = int(m.group(1)), int(m.group(2)), m.group(3)
+        if ap == "PM" and hh < 12:
+            hh += 12
+        elif ap == "AM" and hh == 12:
+            hh = 0
+        return f"{hh:02d}:{mm:02d}"
+    return None
+
+
+def unmerge_sheet(ws) -> dict[tuple[int, int], object]:
+    """Build a (row, col) -> value map with merged ranges expanded."""
+    grid = {}
+    for r in range(1, ws.max_row + 1):
+        for c in range(1, ws.max_column + 1):
+            v = ws.cell(r, c).value
+            if v is not None:
+                grid[(r, c)] = v
+
     for rng in ws.merged_cells.ranges:
-        val = ws.cell(rng.min_row, rng.min_col).value
-        if val is None:
-            continue
+        top_val = ws.cell(rng.min_row, rng.min_col).value
         for r in range(rng.min_row, rng.max_row + 1):
-            for c in range(rng.min_col, rng.max_col + 1):
-                m[(r, c)] = val
-    return m
+            for c in range(rng.min_col, rng.max_column + 1):
+                grid[(r, c)] = top_val
+    return grid
 
 
-def get_val(ws, merge_map, r, c):
-    v = ws.cell(r, c).value
-    return v if v is not None else merge_map.get((r, c))
+def extract_pdf_course_names(pdf_dir: str = ".") -> dict[str, str]:
+    """Best-effort course catalog from syllabus PDFs in pdf_dir."""
+    catalog = {}
+    line_re = re.compile(
+        r"\b([UOGP][A-Z]{2,3}\d{3}[A-Z]?)\s*[:\-–—]?\s+([A-Za-z][A-Za-z0-9\s,&\-\(\)\/\.:]{3,75})")
+    for fname in sorted(os.listdir(pdf_dir)):
+        if not fname.lower().endswith(".pdf"):
+            continue
+        try:
+            reader = pypdf.PdfReader(os.path.join(pdf_dir, fname))
+            for page in reader.pages[:30]:
+                text = page.extract_text() or ""
+                for raw_line in text.splitlines():
+                    line = " ".join(raw_line.split())
+                    m = line_re.search(line)
+                    if not m:
+                        continue
+                    base = normalize_base_code(m.group(1))
+                    name = re.sub(
+                        r"\s+\d+(?:\.\d+)?(?:\s+\d+(?:\.\d+)?)*\s*$", "", m.group(2)).strip(" -–—:,")
+                    if len(name) >= 4 and base not in catalog:
+                        catalog[base] = name
+        except Exception:
+            continue
+    return catalog
 
 
-def parse_slot(vals):
-    cleaned = [str(v).strip()
-               for v in vals if v is not None and str(v).strip()]
-    if not cleaned:
-        return None
-    joined = " | ".join(cleaned)
-    m = COURSE_RE.search(joined)
-    if not m:
-        return None
+def split_slash_aligned(course_cell: str, room_cell: str) -> list[tuple[str, str]]:
+    """Pair slash-separated elective codes with their corresponding rooms."""
+    codes = [p.strip().upper() for p in course_cell.split("/") if p.strip()]
+    rooms = [p.strip() for p in (room_cell or "").split("/") if p.strip()]
+    pairs = []
+    for i, code in enumerate(codes):
+        if not COURSE_TOKEN_RE.search(code):
+            continue
+        room = rooms[i] if i < len(rooms) else (rooms[0] if rooms else "-")
+        pairs.append((code, room))
+    return pairs
 
-    base_code, suffix = m.group(1), m.group(2)
-    code = f"{base_code}{suffix}"
-    class_type = {"P": "PRACTICAL", "T": "TUTORIAL", "L": "LECTURE"}[suffix]
-    name = COURSE_NAMES.get(base_code, base_code)
 
-    room_part = COURSE_RE.sub("", joined, count=1).strip(" |")
-    parts = [
-        p.strip()
-        for p in room_part.split("|")
-        if p.strip()
-        and p.strip().upper() not in {"LAB", "LAV", "OTHER"}
-        and not p.strip().upper().startswith(("LAB ", "LAB|", "LAV ", "LAV|"))
-    ]
-    room = parts[0] if parts else "-"
+def parse_excel_timetable(xlsx_path: str, pdf_dir: str = ".") -> dict:
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    pdf_names = extract_pdf_course_names(pdf_dir)
+
+    batches = set()
+    raw_schedules = defaultdict(list)
+    courses_catalog = {}
+
+    for sheet_name in wb.sheetnames:
+        ws = wb[sheet_name]
+        grid = unmerge_sheet(ws)
+
+        # Locate batch header columns (LECTURE / TUTORIAL / PRACTICAL rows)
+        col_batches: dict[int, list[tuple[str, str]]] = defaultdict(list)
+        for r in range(1, min(ws.max_row + 1, 25)):
+            row_type = str(grid.get((r, 3), "")
+                           or grid.get((r, 4), "")).upper()
+            for c in range(5, ws.max_column + 1):
+                val = grid.get((r, c))
+                if isinstance(val, str):
+                    token = val.strip().upper()
+                    if re.match(r"^[1-4][A-Z0-9]{1,4}$", token):
+                        ctype = "PRACTICAL" if "PRAC" in row_type else (
+                            "TUTORIAL" if "TUT" in row_type else "LECTURE")
+                        col_batches[c].append((token, ctype))
+                        batches.add(token)
+
+        # Detect day blocks using vertical M-O-N / T-U-E markers in col 1 or 2
+        current_day = "Monday"
+        day_rows: dict[int, str] = {}
+        day_buf = []
+        for r in range(8, ws.max_row + 1):
+            marker = str(grid.get((r, 1), "") or grid.get(
+                (r, 2), "") or "").strip().upper()
+            if len(marker) == 1 and marker.isalpha():
+                day_buf.append((r, marker))
+                joined = "".join(x[1] for x in day_buf[-3:])
+                for k, v in DAY_LETTERS.items():
+                    if joined.startswith(k):
+                        current_day = v
+            for rr, _ in day_buf:
+                day_rows[rr] = current_day
+
+        # Scan time rows and read course + room pairs below them
+        for r in range(8, ws.max_row + 1):
+            start_t = format_time(grid.get((r, 4)) or grid.get((r, 5)))
+            if not start_t:
+                continue
+            day = day_rows.get(r, "Monday")
+            next_t = format_time(grid.get((r + 2, 4)) or grid.get((r + 2, 5)))
+            end_t = next_t or start_t
+
+            for c, batch_list in col_batches.items():
+                course_val = grid.get((r, c))
+                if not isinstance(course_val, str) or not COURSE_TOKEN_RE.search(course_val):
+                    continue
+                room_val = str(grid.get((r + 1, c), "-") or "-").strip()
+                pairs = split_slash_aligned(course_val, room_val)
+                if not pairs:
+                    continue
+
+                for batch, default_ctype in batch_list:
+                    for code, room in pairs:
+                        base = normalize_base_code(code)
+                        ctype = infer_class_type(code, default_ctype)
+                        name = pdf_names.get(base, base)
+                        courses_catalog.setdefault(
+                            base, {"course_code": base, "course_name": name})
+                        raw_schedules[batch].append({
+                            "day": day,
+                            "start_time": start_t,
+                            "end_time": end_t,
+                            "course_code": code,
+                            "base_course_code": base,
+                            "course_name": name,
+                            "class_type": ctype,
+                            "room": room,
+                            "alternate_week": False,
+                            "sheet": sheet_name,
+                        })
+
+    # Deduplicate + collapse elective slots into selectable options
+    final_schedules = {}
+    unmapped = set()
+
+    for batch in sorted(batches):
+        entries = raw_schedules.get(batch, [])
+        dedup = {}
+        for e in entries:
+            key = (e["day"], e["start_time"], e["end_time"],
+                   e["class_type"], e["course_code"], e["room"])
+            dedup[key] = e
+
+        slot_groups = defaultdict(list)
+        for e in dedup.values():
+            slot_groups[(e["day"], e["start_time"], e["end_time"],
+                         e["class_type"], e["alternate_week"])].append(e)
+
+        cleaned = []
+        for (day, st, et, ctype, alt), grp in slot_groups.items():
+            distinct_bases = list(dict.fromkeys(
+                g["base_course_code"] for g in grp))
+            for b in distinct_bases:
+                if courses_catalog.get(b, {}).get("course_name") == b:
+                    unmapped.add(b)
+
+            if len(distinct_bases) > 1:
+                options = [
+                    {
+                        "course_code": g["course_code"],
+                        "base_course_code": g["base_course_code"],
+                        "course_name": g["course_name"],
+                        "room": g["room"],
+                    }
+                    for g in grp
+                ]
+                cleaned.append({
+                    "day": day,
+                    "start_time": st,
+                    "end_time": et,
+                    "course_code": "/".join(distinct_bases),
+                    "course_name": f"Elective ({', '.join(distinct_bases)})",
+                    "class_type": ctype,
+                    "room": options[0]["room"],
+                    "alternate_week": alt,
+                    "sheet": grp[0]["sheet"],
+                    "is_elective": True,
+                    "elective_options": options,
+                })
+            else:
+                item = dict(grp[0])
+                item["is_elective"] = False
+                item["elective_options"] = []
+                cleaned.append(item)
+
+        cleaned.sort(key=lambda x: (
+            x["day"], x["start_time"], x["class_type"], x["course_code"]))
+        final_schedules[batch] = cleaned
 
     return {
-        "course_code": code,
-        "course_name": name,
-        "class_type": class_type,
-        "room": room,
-        "alternate_week": "ALTERNATE" in joined.upper(),
+        "meta": {
+            "source_xlsx": os.path.basename(xlsx_path),
+            "total_batches": len(batches),
+            "unmapped_codes": sorted(unmapped),
+        },
+        "batches": sorted(batches),
+        "courses": courses_catalog,
+        "schedules": final_schedules,
     }
 
 
-def main():
-    xlsx_path = Path(sys.argv[1] if len(sys.argv) >
-                     1 else "backend/data/UG-IIb.xlsx")
-    out_path = Path(sys.argv[2] if len(sys.argv) >
-                    2 else "frontend/data/timetable-coe-3.json")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
-    ws = wb["Sheet1"]
-    merge_map = build_merge_map(ws)
-
-    subgroups = set()
-    for c in range(5, ws.max_column + 1):
-        for r in (4, 5, 6):
-            v = get_val(ws, merge_map, r, c)
-            if isinstance(v, str) and re.fullmatch(r"2C\d{2,}", v.strip()):
-                subgroups.add(v.strip())
-    batches = sorted(subgroups)
-
-    col_meta = {}
-    for c in range(5, ws.max_column + 1):
-        lec = get_val(ws, merge_map, 4, c)
-        tut = get_val(ws, merge_map, 5, c)
-        prac = get_val(ws, merge_map, 6, c)
-        col_meta[c] = {
-            "lec": str(lec).strip() if lec else None,
-            "tut": str(tut).strip() if tut else None,
-            "prac": str(prac).strip() if prac else None,
-        }
-
-    blocks = []
-    cur_sr, cur_rows = None, []
-    for r in range(8, ws.max_row + 1):
-        sr = ws.cell(r, 2).value
-        hr = ws.cell(r, 4).value
-        if sr is not None and hr is not None:
-            if cur_rows:
-                blocks.append((cur_sr, cur_rows))
-            cur_sr = int(sr)
-            cur_rows = [r]
-        elif cur_rows:
-            cur_rows.append(r)
-    if cur_rows:
-        blocks.append((cur_sr, cur_rows))
-
-    out = {g: [] for g in batches}
-    seen = {g: set() for g in batches}
-
-    for b_idx, (sr, rows) in enumerate(blocks):
-        day_idx = b_idx // 14
-        if day_idx >= 5 or sr not in SLOT_TIMES:
-            continue
-        day_upper = DAYS[day_idx]
-        day_title = day_upper.title()
-        start_time, end_time = SLOT_TIMES[sr]
-
-        for c, meta in col_meta.items():
-            vals = [get_val(ws, merge_map, r, c) for r in rows]
-            slot = parse_slot(vals)
-            if not slot:
-                continue
-
-            targets = []
-            if meta["tut"] and meta["tut"] in out:
-                targets = [meta["tut"]]
-            elif meta["prac"] and re.fullmatch(r"2C\d+[A-Z]", meta["prac"]):
-                prefix = re.match(r"(2C\d+)", meta["prac"]).group(1)
-                targets = [g for g in batches if g.startswith(prefix)]
-
-            if slot["class_type"] == "LECTURE" and meta["lec"]:
-                lec_m = re.search(r"(2C\d+)", meta["lec"].upper())
-                if lec_m:
-                    prefix = lec_m.group(1)
-                    targets = list(dict.fromkeys(
-                        targets + [g for g in batches if g.startswith(prefix)]))
-
-            duration = 2 if slot["class_type"] == "PRACTICAL" and (
-                sr + 1) in SLOT_TIMES else 1
-            final_end = SLOT_TIMES[sr + 1][1] if duration == 2 else end_time
-
-            for g in targets:
-                key = (day_upper, sr, slot["course_code"])
-                if key in seen[g]:
-                    continue
-                seen[g].add(key)
-
-                out[g].append({
-                    "day": day_title,
-                    "start_time": start_time,
-                    "end_time": final_end,
-                    "duration": duration,
-                    "course_code": slot["course_code"],
-                    "course_name": slot["course_name"],
-                    "class_type": slot["class_type"],
-                    "room": slot["room"],
-                    "alternate_week": slot["alternate_week"],
-                })
-
-    out_path.write_text(json.dumps(out, indent=2))
-    print(f"Wrote {len(batches)} batches to {out_path}")
-
-
 if __name__ == "__main__":
-    main()
+    result = parse_excel_timetable(
+        "TIME TABLE JAN_TO_MAY_2027 (1).xlsx", pdf_dir=".")
+    with open("timetable_parsed.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=2)
+    print("Done. Batches:", len(result["batches"]), "Unmapped:", len(
+        result["meta"]["unmapped_codes"]))

@@ -1,9 +1,13 @@
 const TT_BATCH_KEY = "thaparos-tt-batch-v1";
 const TT_OVERRIDES_KEY = "thaparos-tt-overrides-v1";
+const TT_ELECTIVES_KEY = "thaparos-tt-electives-v1";
+const TT_BATCH_ELECTIVES_KEY = "thaparos-tt-batch-electives-v1";
 const TT_VIEW_KEY = "thaparos-tt-view-v1";
 const TT_DAY_KEY = "thaparos-tt-day-v1";
 
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
+
+// 50-minute slots from 08:00 AM up to 07:40 PM (14 slots + end boundary)
 const SLOTS = [
   [1, "08:00 AM", "08:00"],
   [2, "08:50 AM", "08:50"],
@@ -16,18 +20,26 @@ const SLOTS = [
   [9, "02:40 PM", "14:40"],
   [10, "03:30 PM", "15:30"],
   [11, "04:20 PM", "16:20"],
-  [12, "05:10 PM", "17:10"]
+  [12, "05:10 PM", "17:10"],
+  [13, "06:00 PM", "18:00"],
+  [14, "06:50 PM", "18:50"]
 ];
+const DAY_END_LABEL = "07:40 PM";
 
 let batches = [];
+let courseCatalog = {};
 let scheduleMap = {};
-let overrides = loadOverrides();
+let overrides = loadJsonStorage(TT_OVERRIDES_KEY, {});
+let electiveChoices = loadJsonStorage(TT_ELECTIVES_KEY, {});
+let batchElectiveSelection = loadJsonStorage(TT_BATCH_ELECTIVES_KEY, {});
 let selectedBatch = "";
 let selectedView = localStorage.getItem(TT_VIEW_KEY) === "daily" ? "daily" : "weekly";
 let selectedDay = DAYS.includes(localStorage.getItem(TT_DAY_KEY) || "")
   ? localStorage.getItem(TT_DAY_KEY)
   : "ALL";
 let activeCell = null;
+let activeElectiveContext = null;
+let pendingElectiveCodes = new Set();
 let loadError = false;
 let touchMoved = false;
 let menuJustOpenedAt = 0;
@@ -38,6 +50,7 @@ const dropdownBtn = document.getElementById("batchDropdownBtn");
 const batchMenu = document.getElementById("batchMenu");
 const ttBatchLabel = document.getElementById("ttBatchLabel");
 const ttBody = document.getElementById("ttBody");
+const ttChooseElectivesBtn = document.getElementById("ttChooseElectivesBtn");
 const ttResetEditsBtn = document.getElementById("ttResetEditsBtn");
 const ttDownloadBtn = document.getElementById("ttDownloadBtn");
 
@@ -61,17 +74,32 @@ const ttCloseModalBtn = document.getElementById("ttCloseModalBtn");
 const ttClearSlotBtn = document.getElementById("ttClearSlotBtn");
 const ttSaveSlotBtn = document.getElementById("ttSaveSlotBtn");
 
-function loadOverrides() {
+const ttElectivePickerModal = document.getElementById("ttElectivePickerModal");
+const ttElectivePickerMeta = document.getElementById("ttElectivePickerMeta");
+const ttElectivePickerList = document.getElementById("ttElectivePickerList");
+const ttCloseElectivePickerBtn = document.getElementById("ttCloseElectivePickerBtn");
+const ttClearElectivesBtn = document.getElementById("ttClearElectivesBtn");
+const ttSaveElectivesBtn = document.getElementById("ttSaveElectivesBtn");
+
+function loadJsonStorage(key, fallback) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(TT_OVERRIDES_KEY) || "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
+    const parsed = JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+    return parsed && typeof parsed === "object" ? parsed : fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
 
 function saveOverrides() {
   localStorage.setItem(TT_OVERRIDES_KEY, JSON.stringify(overrides));
+}
+
+function saveElectiveChoices() {
+  localStorage.setItem(TT_ELECTIVES_KEY, JSON.stringify(electiveChoices));
+}
+
+function saveBatchElectiveSelection() {
+  localStorage.setItem(TT_BATCH_ELECTIVES_KEY, JSON.stringify(batchElectiveSelection));
 }
 
 function escapeTtHtml(val) {
@@ -94,6 +122,23 @@ function normalizeTime(t) {
   const m = s.match(/^(\d{1,2}):(\d{2})/);
   if (!m) return s;
   return `${String(Number(m[1])).padStart(2, "0")}:${m[2]}`;
+}
+
+function baseCodeFrom(code) {
+  return String(code || "").trim().toUpperCase().replace(/(?<=\d)[LTPS]$/i, "");
+}
+
+function resolveCourseName(code, fallbackName) {
+  const clean = String(fallbackName || "").trim();
+  const base = baseCodeFrom(code);
+  const catalogEntry = courseCatalog?.[base] || courseCatalog?.[code];
+  const catalogName = typeof catalogEntry === "string"
+    ? catalogEntry
+    : catalogEntry?.course_name;
+
+  if (catalogName && catalogName.toUpperCase() !== base) return catalogName;
+  if (clean && clean.toUpperCase() !== base) return clean;
+  return clean || base || "Class";
 }
 
 function inferDuration(item, startNorm) {
@@ -119,8 +164,51 @@ function isJunkSlot(item) {
   return false;
 }
 
+function populateSlotSelects() {
+  if (!ttStartSlotSelect || !ttEndSlotSelect) return;
+  const optionsHtml = SLOTS.map(
+    ([num, label]) => `<option value="${num}">${escapeTtHtml(label)}</option>`
+  ).join("");
+  ttStartSlotSelect.innerHTML = optionsHtml;
+  ttEndSlotSelect.innerHTML = optionsHtml;
+}
+
+function splitElectiveField(value) {
+  return String(value ?? "")
+    .split(/\s*\/\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function normalizeElectiveOptions(item) {
+  const explicit = Array.isArray(item?.elective_options) ? item.elective_options : [];
+  if (explicit.length) {
+    return explicit.map((opt) => ({
+      course_code: String(opt?.course_code || "").trim(),
+      base_course_code: baseCodeFrom(opt?.base_course_code || opt?.course_code || ""),
+      course_name: resolveCourseName(opt?.course_code, opt?.course_name),
+      room: String(opt?.room || "-").trim() || "-"
+    })).filter((opt) => opt.base_course_code);
+  }
+
+  // Older timetable exports sometimes store parallel elective choices as
+  // slash-separated course codes, names and rooms in one timetable row.
+  const codes = splitElectiveField(item?.course_code);
+  if (codes.length < 2) return [];
+  const names = splitElectiveField(item?.course_name);
+  const rooms = splitElectiveField(item?.room);
+
+  return codes.map((code, index) => ({
+    course_code: code,
+    base_course_code: baseCodeFrom(code),
+    course_name: resolveCourseName(code, names[index] || names[0] || code),
+    room: rooms[index] || rooms[0] || "-"
+  })).filter((opt) => opt.base_course_code);
+}
+
 function normalizeDataset(raw) {
-  if (!raw || typeof raw !== "object") return { list: [], map: {} };
+  if (!raw || typeof raw !== "object") return { list: [], map: {}, catalog: {} };
+  courseCatalog = raw.courses && typeof raw.courses === "object" ? raw.courses : {};
   const source = raw.schedules && typeof raw.schedules === "object" ? raw.schedules : raw;
   const list = Array.isArray(raw.batches) && raw.batches.length
     ? [...raw.batches]
@@ -145,12 +233,20 @@ function normalizeDataset(raw) {
 
         const classType = String(item?.class_type || "LECTURE").toUpperCase();
         const duration = classType === "PRACTICAL" ? Math.max(2, inferDuration(item, startNorm)) : 1;
+        const rawCode = String(item?.course_code || "").trim();
+        const options = normalizeElectiveOptions(item);
+        const isElective = Boolean(item?.is_elective) || options.length > 1;
+
         const slotObj = {
           type: classType,
-          name: item?.course_name || item?.course_code || "Class",
-          room: item?.room || "-",
-          code: item?.course_code || "",
-          alternateWeek: Boolean(item?.alternate_week)
+          code: rawCode,
+          name: isElective
+            ? (item?.course_name || `Elective (${options.length})`)
+            : resolveCourseName(rawCode, item?.course_name),
+          room: String(item?.room || "-").trim() || "-",
+          alternateWeek: Boolean(item?.alternate_week),
+          isElective,
+          electiveOptions: options
         };
 
         for (let k = 0; k < duration && slotIdx + k < SLOTS.length; k += 1) {
@@ -165,7 +261,7 @@ function normalizeDataset(raw) {
       map[batch] = entry;
     }
   }
-  return { list, map };
+  return { list, map, catalog: courseCatalog };
 }
 
 function resolveBatchKey(batchName) {
@@ -177,15 +273,108 @@ function resolveBatchKey(batchName) {
   return match || target;
 }
 
+function getElectiveKey(batch, day, slotNum) {
+  return `${batch}|${day}|${slotNum}`;
+}
+
+function getBatchSelectedElectives(batch) {
+  const arr = batchElectiveSelection?.[batch];
+  return Array.isArray(arr) ? arr.map(baseCodeFrom).filter(Boolean) : [];
+}
+
+function collectBatchElectiveOptions(batch) {
+  const grid = scheduleMap?.[batch];
+  if (!grid) return [];
+  const byBase = new Map();
+
+  for (const day of DAYS) {
+    const dayGrid = grid[day] || {};
+    for (const [slotNum, timeLabel] of SLOTS) {
+      const slot = dayGrid[String(slotNum)] ?? dayGrid[slotNum];
+      if (!slot?.isElective || !Array.isArray(slot.electiveOptions)) continue;
+
+      for (const opt of slot.electiveOptions) {
+        const base = baseCodeFrom(opt.base_course_code || opt.course_code);
+        if (!base) continue;
+        const entry = byBase.get(base) || {
+          baseCode: base,
+          courseCode: opt.course_code || base,
+          courseName: resolveCourseName(opt.course_code || base, opt.course_name),
+          rooms: new Set(),
+          slots: [],
+          slotKeys: []
+        };
+        if (opt.room && opt.room !== "-") entry.rooms.add(opt.room);
+        const slotDesc = `${day.slice(0, 3)} ${timeLabel.replace(/\s+(AM|PM)$/i, "")}`;
+        const slotKey = `${day}|${slotNum}`;
+        if (!entry.slots.includes(slotDesc)) entry.slots.push(slotDesc);
+        if (!entry.slotKeys.includes(slotKey)) entry.slotKeys.push(slotKey);
+        byBase.set(base, entry);
+      }
+    }
+  }
+
+  return Array.from(byBase.values()).sort((a, b) => a.baseCode.localeCompare(b.baseCode));
+}
+
+function electiveSelectionConflicts(batch, candidateCode, selectedCodes) {
+  const options = collectBatchElectiveOptions(batch);
+  const candidate = options.find((item) => item.baseCode === baseCodeFrom(candidateCode));
+  if (!candidate) return false;
+  const candidateSlots = new Set(candidate.slotKeys);
+
+  return options.some((other) => {
+    if (other.baseCode === candidate.baseCode || !selectedCodes.includes(other.baseCode)) return false;
+    return other.slotKeys.some((key) => candidateSlots.has(key));
+  });
+}
+
 function getEffectiveSlot(batch, day, slotNum) {
   const batchOv = overrides?.[batch]?.[day];
   if (batchOv && Object.prototype.hasOwnProperty.call(batchOv, String(slotNum))) {
     const ov = batchOv[String(slotNum)];
-    return ov ? { slot: ov, edited: true } : { slot: null, edited: true };
+    return ov ? { slot: ov, edited: true, isElective: false } : { slot: null, edited: true, isElective: false };
   }
+
   const base = scheduleMap[batch]?.[day]?.[String(slotNum)] ?? scheduleMap[batch]?.[day]?.[slotNum] ?? null;
-  if (base && isJunkSlot(base)) return { slot: null, edited: false };
-  return { slot: base, edited: false };
+  if (!base || isJunkSlot(base)) return { slot: null, edited: false, isElective: false };
+
+  const options = Array.isArray(base.electiveOptions) ? base.electiveOptions : [];
+  if (base.isElective && options.length) {
+    const slotPickedCode = electiveChoices[getElectiveKey(batch, day, slotNum)];
+    const batchPickedBases = getBatchSelectedElectives(batch);
+    const chosenCode = slotPickedCode
+      ? baseCodeFrom(slotPickedCode)
+      : batchPickedBases.find((code) => options.some((opt) =>
+        baseCodeFrom(opt.base_course_code || opt.course_code) === code
+      ));
+    const picked = options.find((opt) =>
+      baseCodeFrom(opt.base_course_code || opt.course_code) === chosenCode
+    );
+
+    // Elective slots are intentionally empty until the student picks one.
+    if (!picked) return { slot: null, edited: false, isElective: true };
+
+    return {
+      slot: {
+        type: base.type,
+        code: picked.course_code || picked.base_course_code,
+        name: resolveCourseName(picked.course_code, picked.course_name),
+        room: picked.room || "-",
+        alternateWeek: base.alternateWeek,
+        isElective: true,
+        electiveOptions: options
+      },
+      edited: false,
+      isElective: true
+    };
+  }
+
+  return {
+    slot: { ...base, name: resolveCourseName(base.code, base.name) },
+    edited: false,
+    isElective: false
+  };
 }
 
 function getVisibleWeeklySlots(batch) {
@@ -273,13 +462,83 @@ function syncViewUi() {
   ttDayPills?.querySelectorAll("[data-tt-day]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.ttDay === selectedDay);
   });
+
+  if (ttChooseElectivesBtn) {
+    const hasElectives = collectBatchElectiveOptions(selectedBatch).length > 0;
+    ttChooseElectivesBtn.classList.toggle("hidden", !hasElectives);
+    const count = getBatchSelectedElectives(selectedBatch).length;
+    ttChooseElectivesBtn.textContent = count
+      ? `Choose electives (${count})`
+      : "Choose electives";
+  }
+}
+
+function renderElectivePickerList() {
+  if (!ttElectivePickerList) return;
+  const opts = collectBatchElectiveOptions(selectedBatch);
+  if (!opts.length) {
+    ttElectivePickerList.innerHTML = `
+      <div class="muted" style="padding:0.9rem">
+        No elective choices are available for ${escapeTtHtml(selectedBatch || "this batch")}.
+      </div>
+    `;
+    if (ttSaveElectivesBtn) ttSaveElectivesBtn.textContent = "Show my week";
+    return;
+  }
+
+  ttElectivePickerList.innerHTML = opts.map((opt) => {
+    const checked = pendingElectiveCodes.has(opt.baseCode);
+    const conflicts = !checked && electiveSelectionConflicts(
+      selectedBatch,
+      opt.baseCode,
+      Array.from(pendingElectiveCodes)
+    );
+    const rooms = Array.from(opt.rooms).join(", ");
+    const metaParts = [opt.courseCode];
+    if (rooms) metaParts.push(rooms);
+    if (opt.slots.length) metaParts.push(opt.slots.join(", "));
+    return `
+      <button
+        type="button"
+        class="tt-elective-row ${checked ? "is-checked" : ""} ${conflicts ? "is-disabled" : ""}"
+        data-elective-toggle="${escapeTtHtml(opt.baseCode)}"
+        aria-pressed="${String(checked)}"
+        ${conflicts ? "disabled" : ""}
+      >
+        <div class="tt-elective-row-main">
+          <div class="tt-elective-row-title">${escapeTtHtml(opt.courseName)}</div>
+          <div class="tt-elective-row-sub mono">${escapeTtHtml(metaParts.join(" • "))}</div>
+          ${conflicts ? '<div class="tt-elective-conflict">Clashes with an already selected elective</div>' : ""}
+        </div>
+        <span class="tt-elective-check" aria-hidden="true">${checked ? "✓" : ""}</span>
+      </button>
+    `;
+  }).join("");
+
+  if (ttSaveElectivesBtn) {
+    ttSaveElectivesBtn.textContent = `Show my week (${pendingElectiveCodes.size} selected)`;
+  }
+}
+
+function openElectivePickerModal() {
+  if (!selectedBatch || !ttElectivePickerModal) return;
+  pendingElectiveCodes = new Set(getBatchSelectedElectives(selectedBatch));
+  if (ttElectivePickerMeta) {
+    ttElectivePickerMeta.textContent = `Batch ${selectedBatch}`;
+  }
+  renderElectivePickerList();
+  ttElectivePickerModal.classList.remove("hidden");
+}
+
+function closeElectivePickerModal() {
+  ttElectivePickerModal?.classList.add("hidden");
 }
 
 function getDayClasses(batch, day) {
   const items = [];
   for (let i = 0; i < SLOTS.length; i += 1) {
     const [slotNum, timeLabel] = SLOTS[i];
-    const { slot, edited } = getEffectiveSlot(batch, day, slotNum);
+    const { slot, edited, isElective } = getEffectiveSlot(batch, day, slotNum);
     if (!slot) continue;
 
     const rawType = String(slot.type || "LECTURE").toUpperCase();
@@ -297,7 +556,7 @@ function getDayClasses(batch, day) {
       prev.endIdx === i - 1
     ) {
       prev.endIdx = i;
-      prev.endLabel = SLOTS[i + 1]?.[1] || "06:00 PM";
+      prev.endLabel = SLOTS[i + 1]?.[1] || DAY_END_LABEL;
       prev.edited = prev.edited || edited;
     } else {
       items.push({
@@ -305,12 +564,14 @@ function getDayClasses(batch, day) {
         startIdx: i,
         endIdx: i,
         startLabel: timeLabel,
-        endLabel: SLOTS[i + 1]?.[1] || "06:00 PM",
+        endLabel: SLOTS[i + 1]?.[1] || DAY_END_LABEL,
         type: rawType,
         code,
         name,
         room,
-        edited
+        edited,
+        isElective,
+        electiveOptions: slot.electiveOptions || []
       });
     }
   }
@@ -527,19 +788,23 @@ function syncModalSlotMeta(day, startSlotNum) {
   const { slot } = getEffectiveSlot(selectedBatch, day, startStr);
   const startLabel = SLOTS.find(([n]) => String(n) === startStr)?.[1] || "";
   const endNum = Number(ttEndSlotSelect?.value || startStr);
-  const endLabel = ttEndSlotSelect?.querySelector(`option[value="${endNum}"]`)?.textContent || "";
+  const endLabel = SLOTS[endNum]?.[1] || DAY_END_LABEL;
 
-  ttEditTitle.textContent = slot ? "Edit Slot" : "Add Slot";
-  ttEditMeta.textContent = selectedView === "daily" && endLabel && endNum > Number(startStr)
-    ? `${selectedBatch} • ${day} • ${startLabel} – ${endLabel}`
-    : `${selectedBatch} • ${day} • ${startLabel}`;
+  if (ttEditTitle) ttEditTitle.textContent = slot ? "Edit Slot" : "Add Slot";
+  if (ttEditMeta) {
+    ttEditMeta.textContent = selectedView === "daily" && endNum > Number(startStr)
+      ? `${selectedBatch} • ${day} • ${startLabel} – ${endLabel}`
+      : `${selectedBatch} • ${day} • ${startLabel}`;
+  }
 
-  ttTypeSelect.value = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(String(slot?.type || "").toUpperCase())
-    ? String(slot.type).toUpperCase()
-    : "LECTURE";
-  ttCodeInput.value = slot?.code || "";
-  ttNameInput.value = slot?.name || "";
-  ttRoomInput.value = slot?.room || "";
+  if (ttTypeSelect) {
+    ttTypeSelect.value = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(String(slot?.type || "").toUpperCase())
+      ? String(slot.type).toUpperCase()
+      : "LECTURE";
+  }
+  if (ttCodeInput) ttCodeInput.value = slot?.code || "";
+  if (ttNameInput) ttNameInput.value = slot?.name || "";
+  if (ttRoomInput) ttRoomInput.value = slot?.room || "";
 }
 
 function openEditModal(day, slotNum) {
@@ -562,8 +827,7 @@ function openEditModal(day, slotNum) {
   const endStr = selectedView === "daily" ? getSlotSpanEnd(selectedBatch, day, startStr) : startStr;
   activeCell = { day, slotNum: startStr, endSlotNum: endStr };
 
-  const showSlotPicker = selectedView === "daily";
-  ttSlotField?.classList.toggle("hidden", !showSlotPicker);
+  ttSlotField?.classList.toggle("hidden", selectedView !== "daily");
 
   if (ttStartSlotSelect) ttStartSlotSelect.value = startStr;
   if (ttEndSlotSelect) ttEndSlotSelect.value = endStr;
@@ -579,70 +843,31 @@ function closeEditModal() {
 function getCanvasColors(theme) {
   if (theme === "beige") {
     return {
-      bg: "#f6f1ea",
-      surface: "#fcf9f4",
-      surface2: "#ede4d8",
-      border: "#d8cbb8",
-      text: "#2a211b",
-      muted: "#6f5e52",
-      accent: "#6b4226",
-      codeBg: "rgba(185, 28, 28, 0.14)",
-      codeBorder: "rgba(220, 38, 38, 0.36)",
-      codeText: "#991b1b",
-      lectureBg: "rgba(107, 66, 38, 0.15)",
-      lectureBorder: "rgba(107, 66, 38, 0.34)",
-      lectureText: "#5c371e",
-      tutBg: "rgba(146, 92, 56, 0.16)",
-      tutBorder: "rgba(146, 92, 56, 0.34)",
-      tutText: "#7c4928",
-      pracBg: "rgba(180, 122, 74, 0.18)",
-      pracBorder: "rgba(180, 122, 74, 0.38)",
-      pracText: "#8c5425"
+      bg: "#f6f1ea", surface: "#fcf9f4", surface2: "#ede4d8", border: "#d8cbb8",
+      text: "#2a211b", muted: "#6f5e52", accent: "#6b4226",
+      codeBg: "rgba(185, 28, 28, 0.14)", codeBorder: "rgba(220, 38, 38, 0.36)", codeText: "#991b1b",
+      lectureBg: "rgba(107, 66, 38, 0.15)", lectureBorder: "rgba(107, 66, 38, 0.34)", lectureText: "#5c371e",
+      tutBg: "rgba(146, 92, 56, 0.16)", tutBorder: "rgba(146, 92, 56, 0.34)", tutText: "#7c4928",
+      pracBg: "rgba(180, 122, 74, 0.18)", pracBorder: "rgba(180, 122, 74, 0.38)", pracText: "#8c5425"
     };
   }
   if (theme === "light") {
     return {
-      bg: "#f5f6fa",
-      surface: "#ffffff",
-      surface2: "#f1f3f7",
-      border: "#dde2eb",
-      text: "#172033",
-      muted: "#667085",
-      accent: "#315fea",
-      codeBg: "rgba(225, 29, 72, 0.12)",
-      codeBorder: "rgba(225, 29, 72, 0.34)",
-      codeText: "#be123c",
-      lectureBg: "rgba(49, 95, 234, 0.12)",
-      lectureBorder: "rgba(49, 95, 234, 0.34)",
-      lectureText: "#315fea",
-      tutBg: "rgba(147, 51, 234, 0.12)",
-      tutBorder: "rgba(147, 51, 234, 0.34)",
-      tutText: "#7e22ce",
-      pracBg: "rgba(217, 119, 6, 0.14)",
-      pracBorder: "rgba(217, 119, 6, 0.36)",
-      pracText: "#b45309"
+      bg: "#f5f6fa", surface: "#ffffff", surface2: "#f1f3f7", border: "#dde2eb",
+      text: "#172033", muted: "#667085", accent: "#315fea",
+      codeBg: "rgba(225, 29, 72, 0.12)", codeBorder: "rgba(225, 29, 72, 0.34)", codeText: "#be123c",
+      lectureBg: "rgba(49, 95, 234, 0.12)", lectureBorder: "rgba(49, 95, 234, 0.34)", lectureText: "#315fea",
+      tutBg: "rgba(147, 51, 234, 0.12)", tutBorder: "rgba(147, 51, 234, 0.34)", tutText: "#7e22ce",
+      pracBg: "rgba(217, 119, 6, 0.14)", pracBorder: "rgba(217, 119, 6, 0.36)", pracText: "#b45309"
     };
   }
   return {
-    bg: "#050609",
-    surface: "#0d1117",
-    surface2: "#131923",
-    border: "#202733",
-    text: "#e8edf5",
-    muted: "#8993a2",
-    accent: "#16cbe3",
-    codeBg: "rgba(244, 63, 94, 0.18)",
-    codeBorder: "rgba(251, 113, 133, 0.45)",
-    codeText: "#fda4af",
-    lectureBg: "rgba(22, 203, 227, 0.16)",
-    lectureBorder: "rgba(22, 203, 227, 0.34)",
-    lectureText: "#16cbe3",
-    tutBg: "rgba(168, 85, 247, 0.18)",
-    tutBorder: "rgba(192, 132, 252, 0.36)",
-    tutText: "#c084fc",
-    pracBg: "rgba(245, 158, 11, 0.18)",
-    pracBorder: "rgba(251, 191, 36, 0.38)",
-    pracText: "#fbbf24"
+    bg: "#050609", surface: "#0d1117", surface2: "#131923", border: "#202733",
+    text: "#e8edf5", muted: "#8993a2", accent: "#16cbe3",
+    codeBg: "rgba(244, 63, 94, 0.18)", codeBorder: "rgba(251, 113, 133, 0.45)", codeText: "#fda4af",
+    lectureBg: "rgba(22, 203, 227, 0.16)", lectureBorder: "rgba(22, 203, 227, 0.34)", lectureText: "#16cbe3",
+    tutBg: "rgba(168, 85, 247, 0.18)", tutBorder: "rgba(192, 132, 252, 0.36)", tutText: "#c084fc",
+    pracBg: "rgba(245, 158, 11, 0.18)", pracBorder: "rgba(251, 191, 36, 0.38)", pracText: "#fbbf24"
   };
 }
 
@@ -671,8 +896,7 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
 
   if (rightMetaText) {
     ctx.font = "600 10px 'JetBrains Mono', monospace";
-    const pillTextW = ctx.measureText(rightMetaText).width;
-    const pillW = pillTextW + 14;
+    const pillW = ctx.measureText(rightMetaText).width + 14;
     const pillH = 20;
     const pillX = cardX + cardW - padX - pillW;
     const pillY = row1Y - pillH / 2;
@@ -681,14 +905,12 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 10);
     ctx.fill();
     ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.fillStyle = pal.text;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(rightMetaText, pillX + pillW / 2, row1Y);
-
     rightReserve = pillW + 10;
   }
 
@@ -763,7 +985,7 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
   ctx.fillText(t, cardX + padX + 7, row3Y);
 }
 
-function createHiDpiCanvas(logicalWidth, logicalHeight, scale = 3) {
+function createHiDpiCanvas(logicalWidth, logicalHeight, scale = 2) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(logicalWidth * scale);
   canvas.height = Math.round(logicalHeight * scale);
@@ -771,6 +993,20 @@ function createHiDpiCanvas(logicalWidth, logicalHeight, scale = 3) {
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   return { canvas, ctx };
+}
+
+function triggerPngDownload(canvas, filename) {
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "image/png");
 }
 
 function downloadDailyWeekPng(pal) {
@@ -782,15 +1018,12 @@ function downloadDailyWeekPng(pal) {
   const dayHeaderH = 38;
   const topPad = 76;
 
-  const dayColumns = DAYS.map((day) => ({
-    day,
-    items: getDayClasses(selectedBatch, day)
-  }));
+  const dayColumns = DAYS.map((day) => ({ day, items: getDayClasses(selectedBatch, day) }));
   const maxItems = Math.max(1, ...dayColumns.map((d) => d.items.length));
 
   const logicalW = pad * 2 + DAYS.length * colW + (DAYS.length - 1) * colGap;
   const logicalH = pad + topPad + dayHeaderH + 12 + maxItems * (cardH + cardGap) + pad;
-  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 3);
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 2);
 
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, logicalW, logicalH);
@@ -825,15 +1058,11 @@ function downloadDailyWeekPng(pal) {
 
     items.forEach((item, rIdx) => {
       const cardY = y + dayHeaderH + 12 + rIdx * (cardH + cardGap);
-      const timeRange = `${item.startLabel}–${item.endLabel}`;
-      drawSlotCardRows(ctx, pal, item, x, cardY, colW, cardH, timeRange);
+      drawSlotCardRows(ctx, pal, item, x, cardY, colW, cardH, `${item.startLabel}–${item.endLabel}`);
     });
   });
 
-  const link = document.createElement("a");
-  link.download = `thaparos-${selectedBatch.toLowerCase()}-daily-week.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  triggerPngDownload(canvas, `thaparos-${selectedBatch.toLowerCase()}-daily-week.png`);
 }
 
 function downloadTimetablePng() {
@@ -847,7 +1076,6 @@ function downloadTimetablePng() {
   }
 
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
-
   const timeColW = 140;
   const dayColW = 260;
   const headerH = 54;
@@ -857,7 +1085,7 @@ function downloadTimetablePng() {
 
   const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
   const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
-  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 3);
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 2);
 
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, logicalW, logicalH);
@@ -874,7 +1102,6 @@ function downloadTimetablePng() {
 
   ctx.fillStyle = pal.surface;
   ctx.fillRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
-
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
@@ -926,18 +1153,17 @@ function downloadTimetablePng() {
     });
   });
 
-  const link = document.createElement("a");
-  link.download = `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  triggerPngDownload(canvas, `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`);
 }
 
 async function fetchTimetableJson() {
   const candidates = [
-    "./data/timetable-coe-3.json",
-    "data/timetable-coe-3.json",
-    "/frontend/data/timetable-coe-3.json",
-    "/data/timetable-coe-3.json"
+    "./data/timetable_fixed.json",
+    "./data/timetable.json",
+    "data/timetable_fixed.json",
+    "data/timetable.json",
+    "/frontend/data/timetable.json",
+    "/data/timetable.json"
   ];
   for (const url of candidates) {
     try {
@@ -957,16 +1183,19 @@ async function loadBatches() {
     loadError = true;
     batches = [];
     scheduleMap = {};
+    courseCatalog = {};
     return;
   }
   const normalized = normalizeDataset(raw);
   batches = normalized.list;
   scheduleMap = normalized.map;
+  courseCatalog = normalized.catalog;
 }
 
 async function initTimetable() {
   if (!searchInput || !batchMenu || !ttBody) return;
 
+  populateSlotSelects();
   await loadBatches();
 
   const savedBatch = localStorage.getItem(TT_BATCH_KEY) || "";
@@ -1014,40 +1243,29 @@ async function initTimetable() {
     }
   });
 
-  batchMenu.addEventListener("touchstart", () => {
-    touchMoved = false;
-  }, { passive: true });
+  batchMenu.addEventListener("touchstart", () => { touchMoved = false; }, { passive: true });
+  batchMenu.addEventListener("touchmove", () => { touchMoved = true; }, { passive: true });
 
-  batchMenu.addEventListener("touchmove", () => {
-    touchMoved = true;
-  }, { passive: true });
-
-  batchMenu.addEventListener("touchend", (e) => {
-    if (touchMoved) return;
+  const handleMenuSelection = (e) => {
     const retryBtn = e.target.closest("#ttRetryLoadBtn");
     if (retryBtn) {
       e.preventDefault();
-      loadBatches().then(() => openMenu(searchInput.value));
-      return;
-    }
-    const btn = e.target.closest("[data-batch]");
-    if (!btn) return;
-    e.preventDefault();
-    selectBatch(btn.dataset.batch);
-  });
-
-  batchMenu.addEventListener("click", (e) => {
-    const retryBtn = e.target.closest("#ttRetryLoadBtn");
-    if (retryBtn) {
       e.stopPropagation();
       loadBatches().then(() => openMenu(searchInput.value));
-      return;
+      return true;
     }
     const btn = e.target.closest("[data-batch]");
-    if (!btn) return;
+    if (!btn) return false;
+    e.preventDefault();
     e.stopPropagation();
     selectBatch(btn.dataset.batch);
+    return true;
+  };
+
+  batchMenu.addEventListener("touchend", (e) => {
+    if (!touchMoved) handleMenuSelection(e);
   });
+  batchMenu.addEventListener("click", handleMenuSelection);
 
   document.addEventListener("click", (e) => {
     if (Date.now() - menuJustOpenedAt < 250) return;
@@ -1086,6 +1304,48 @@ async function initTimetable() {
     renderGrid(selectedBatch, false);
   });
 
+  ttChooseElectivesBtn?.addEventListener("click", openElectivePickerModal);
+  ttCloseElectivePickerBtn?.addEventListener("click", closeElectivePickerModal);
+  ttElectivePickerModal?.addEventListener("click", (e) => {
+    if (e.target === ttElectivePickerModal) closeElectivePickerModal();
+  });
+
+  ttElectivePickerList?.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-elective-toggle]");
+    if (!row) return;
+    const code = baseCodeFrom(row.dataset.electiveToggle);
+    if (!code) return;
+    if (pendingElectiveCodes.has(code)) {
+      pendingElectiveCodes.delete(code);
+    } else {
+      if (electiveSelectionConflicts(selectedBatch, code, Array.from(pendingElectiveCodes))) return;
+      pendingElectiveCodes.add(code);
+    }
+    renderElectivePickerList();
+  });
+
+  ttClearElectivesBtn?.addEventListener("click", () => {
+    pendingElectiveCodes.clear();
+    if (selectedBatch) {
+      delete batchElectiveSelection[selectedBatch];
+      saveBatchElectiveSelection();
+      Object.keys(electiveChoices).forEach((k) => {
+        if (k.startsWith(`${selectedBatch}|`)) delete electiveChoices[k];
+      });
+      saveElectiveChoices();
+      renderGrid(selectedBatch, false);
+    }
+    closeElectivePickerModal();
+  });
+
+  ttSaveElectivesBtn?.addEventListener("click", () => {
+    if (!selectedBatch) return;
+    batchElectiveSelection[selectedBatch] = Array.from(pendingElectiveCodes);
+    saveBatchElectiveSelection();
+    closeElectivePickerModal();
+    renderGrid(selectedBatch, false);
+  });
+
   ttBody.addEventListener("click", (e) => {
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
     if (delBtn) {
@@ -1106,7 +1366,6 @@ async function initTimetable() {
       openEditModal(day, getFirstFreeSlot(selectedBatch, day));
       return;
     }
-
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
     if (delBtn) {
       e.stopPropagation();
@@ -1114,7 +1373,6 @@ async function initTimetable() {
       setSlotRangeOverride(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot, endSlot, null);
       return;
     }
-
     const card = e.target.closest("[data-tt-day][data-tt-slot]");
     if (!card) return;
     openEditModal(card.dataset.ttDay, card.dataset.ttSlot);
@@ -1134,10 +1392,8 @@ async function initTimetable() {
     if (!activeCell || !selectedBatch) return;
     const startNum = Number(ttStartSlotSelect?.value || activeCell.slotNum || "1");
     const endNum = Number(ttEndSlotSelect.value || startNum);
-    if (endNum < startNum) {
-      ttEndSlotSelect.value = String(startNum);
-    }
-    activeCell.endSlotNum = ttEndSlotSelect.value;
+    if (endNum < startNum && ttEndSlotSelect) ttEndSlotSelect.value = String(startNum);
+    activeCell.endSlotNum = ttEndSlotSelect?.value || String(startNum);
     syncModalSlotMeta(activeCell.day, String(startNum));
   });
 
@@ -1151,10 +1407,10 @@ async function initTimetable() {
     const startSlot = selectedView === "daily" && ttStartSlotSelect ? ttStartSlotSelect.value : activeCell.slotNum;
     const endSlot = selectedView === "daily" && ttEndSlotSelect ? ttEndSlotSelect.value : startSlot;
     setSlotRangeOverride(selectedBatch, activeCell.day, startSlot, endSlot, {
-      type: ttTypeSelect.value,
-      code: ttCodeInput.value.trim(),
-      name: ttNameInput.value.trim() || ttCodeInput.value.trim() || "Class",
-      room: ttRoomInput.value.trim() || "-"
+      type: ttTypeSelect?.value || "LECTURE",
+      code: ttCodeInput?.value.trim() || "",
+      name: ttNameInput?.value.trim() || ttCodeInput?.value.trim() || "Class",
+      room: ttRoomInput?.value.trim() || "-"
     });
     closeEditModal();
   });
@@ -1168,9 +1424,7 @@ async function initTimetable() {
   });
 
   ttResetEditsBtn?.addEventListener("pointerdown", (e) => {
-    if (document.activeElement === searchInput) {
-      e.preventDefault();
-    }
+    if (document.activeElement === searchInput) e.preventDefault();
   });
 
   ttResetEditsBtn?.addEventListener("click", (e) => {
@@ -1179,26 +1433,25 @@ async function initTimetable() {
     e.stopImmediatePropagation();
 
     resetGuardUntil = Date.now() + 450;
-
-    const rawBatch =
-      selectedBatch ||
-      localStorage.getItem(TT_BATCH_KEY) ||
-      searchInput?.value?.trim() ||
-      "";
+    const rawBatch = selectedBatch || localStorage.getItem(TT_BATCH_KEY) || searchInput?.value?.trim() || "";
     const current = resolveBatchKey(rawBatch);
     if (!current) return;
 
     selectedBatch = current;
     localStorage.setItem(TT_BATCH_KEY, current);
 
-    if (overrides && typeof overrides === "object") {
-      Object.keys(overrides).forEach((k) => {
-        if (k.toLowerCase() === current.toLowerCase()) {
-          delete overrides[k];
-        }
-      });
-      saveOverrides();
-    }
+    Object.keys(overrides || {}).forEach((k) => {
+      if (k.toLowerCase() === current.toLowerCase()) delete overrides[k];
+    });
+    saveOverrides();
+
+    Object.keys(electiveChoices || {}).forEach((k) => {
+      if (k.startsWith(`${current}|`)) delete electiveChoices[k];
+    });
+    saveElectiveChoices();
+
+    delete batchElectiveSelection[current];
+    saveBatchElectiveSelection();
 
     closeMenu();
     searchInput?.blur();
