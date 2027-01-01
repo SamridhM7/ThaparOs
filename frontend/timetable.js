@@ -1224,10 +1224,12 @@ async function initTimetable() {
   searchInput.addEventListener("input", showMenu);
   searchInput.addEventListener("search", () => {
     if (Date.now() < resetGuardUntil) return;
-    if (searchInput.value === "" && selectedBatch) {
-      searchInput.value = selectedBatch;
+
+    if (searchInput.value === "") {
+      openMenu("");
       return;
     }
+
     showMenu();
   });
 

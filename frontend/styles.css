@@ -2139,17 +2139,29 @@ td:hover .tt-slot-add {
     max-width: 100%;
   }
 
-  #timetableSection .tt-head {
-    justify-content: flex-start;
+  /* Timetable header: search and Weekly/Daily side by side */
+  #timetableSection #timetableView .tt-head {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
   }
 
-  #timetableSection .tt-view-switch {
-    margin-left: 0;
-    flex-shrink: 0;
+  #timetableSection #timetableView .tt-picker {
+    width: 420px !important;
+    max-width: 420px !important;
+    min-width: 260px !important;
+    flex: 0 1 420px !important;
   }
 
-  #timetableSection .tt-batch-label {
-    margin-left: auto;
+  #timetableSection #timetableView .tt-view-switch {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  #timetableSection #timetableView .tt-batch-label {
+    margin-left: auto !important;
   }
 
   #timetableSection .tt-table-wrap {
@@ -2181,6 +2193,7 @@ td:hover .tt-slot-add {
     overflow: visible;
   }
 
+  /* Weekly timetable */
   #ttWeeklyWrap .tt-grid.tt-compact {
     display: table !important;
     width: 100% !important;
@@ -2210,12 +2223,14 @@ td:hover .tt-slot-add {
     padding: 0.45rem !important;
   }
 
+  /* Weekday header scrolls with the table */
   #ttWeeklyWrap .tt-grid.tt-compact thead th {
-    position: sticky;
-    top: 3.6rem;
-    z-index: 5;
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
   }
 
+  /* Keep only the time column fixed horizontally */
   #ttWeeklyWrap .tt-grid.tt-compact .tt-time-col {
     position: sticky;
     left: 0;
@@ -2275,6 +2290,7 @@ td:hover .tt-slot-add {
     pointer-events: auto;
   }
 
+  /* Daily timetable */
   #ttDailyWrap .tt-day-grid {
     grid-auto-rows: 1fr;
   }
