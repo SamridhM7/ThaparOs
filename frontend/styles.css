@@ -3125,3 +3125,152 @@ td:hover .tt-slot-add {
   #cutoffElectiveModal .field:has(#cutoffElectiveModalSearch) {
     display: none;
   }
+  /* =========================================================
+   BEIGE THEME — Warm Oat, Espresso & Split-Complementary Pills
+   ========================================================= */
+:root[data-theme="beige"] {
+  --bg: #e9dfd0;              /* warm oat parchment */
+  --surface: #f2eadf;         /* soft cream card surface (no harsh white) */
+  --surface-2: #e0d3c0;       /* toasted biscuit for headers, inputs, nested rows */
+  --border: #c6b49c;          /* muted sepia divider */
+  --text: #261810;            /* dark roast espresso */
+  --muted: #6a5241;           /* cocoa secondary text */
+  --accent: #4a2e1b;          /* rich dark coffee */
+  --accent-ink: #f7f0e6;      /* warm steamed milk */
+  --accent-soft: rgba(74, 46, 27, 0.14);
+  --danger: #9f2a1d;          /* brick red */
+  --btn-bg: #dfd1bd;
+  --shadow: 0 10px 26px rgba(38, 24, 16, 0.1);
+  color-scheme: light;
+}
+
+/* Topbar & primary coffee accents */
+:root[data-theme="beige"] .topbar {
+  background: #dfd1bd;
+  border-bottom-color: #c2ae94;
+}
+
+:root[data-theme="beige"] .mode-switch {
+  background: #d5c4ad;
+  border-color: #bfa98d;
+}
+
+:root[data-theme="beige"] .mode-btn.active {
+  background: #4a2e1b;
+  color: #f7f0e6;
+}
+
+:root[data-theme="beige"] .tt-view-btn.active,
+:root[data-theme="beige"] .tt-day-pill.active,
+:root[data-theme="beige"] .calc-tab.active {
+  background: #4a2e1b;
+  color: #f7f0e6;
+  border-color: #4a2e1b;
+}
+
+/* Weekly & daily timetable cards */
+:root[data-theme="beige"] #timetableView.tt-card {
+  background: #eadfce;
+  border-color: #c6b49c;
+}
+
+:root[data-theme="beige"] #timetableView .tt-grid.tt-compact thead th {
+  background: #d8c7b0;
+  color: #3a2315;
+  border-color: #bfa98d;
+}
+
+:root[data-theme="beige"] #timetableView .tt-grid.tt-compact .tt-time-col {
+  background: #dfd1bd;
+  color: #2c1a10;
+  border-color: #c2ae94;
+}
+
+:root[data-theme="beige"] #timetableView .tt-slot,
+:root[data-theme="beige"] #timetableView .tt-day-card {
+  background: #f3ece1;
+  border-color: #c8b69d;
+}
+
+:root[data-theme="beige"] #timetableView .tt-slot:hover,
+:root[data-theme="beige"] #timetableView .tt-day-card:hover {
+  border-color: #4a2e1b;
+}
+
+/* Daily card left accent stripes matching pill colors */
+:root[data-theme="beige"] #timetableView .tt-day-card.tt-type-LECTURE {
+  border-left: 3px solid #2b646f;
+}
+
+:root[data-theme="beige"] #timetableView .tt-day-card.tt-type-TUTORIAL {
+  border-left: 3px solid #6b3f5e;
+}
+
+:root[data-theme="beige"] #timetableView .tt-day-card.tt-type-PRACTICAL {
+  border-left: 3px solid #a86a18;
+}
+
+/* Room pill — Terracotta / Burnt Rust */
+:root[data-theme="beige"] #timetableView .tt-room-pill {
+  background: #e9d0c1;
+  color: #8c2d19;
+  border: 1px solid #cf9f86;
+}
+
+/* Course code pill — Warm Taupe / Roasted Stone */
+:root[data-theme="beige"] #timetableView .tt-code {
+  background: #ded4c5;
+  color: #47382e;
+  border: 1px solid #bfb19d;
+}
+
+/* Lecture pill — Deep Slate Teal (complementary to coffee & beige) */
+:root[data-theme="beige"] #timetableView .tt-badge.LECTURE {
+  background: #cfe0e2;
+  color: #1f4f59;
+  border: 1px solid #8eb3b8;
+}
+
+/* Tutorial pill — Dusty Plum / Berry */
+:root[data-theme="beige"] #timetableView .tt-badge.TUTORIAL {
+  background: #e1d4de;
+  color: #5b2f4e;
+  border: 1px solid #b99ab0;
+}
+
+/* Practical pill — Roasted Ochre / Amber */
+:root[data-theme="beige"] #timetableView .tt-badge.PRACTICAL {
+  background: #eadbc0;
+  color: #7c4d0f;
+  border: 1px solid #cba86c;
+}
+@media (min-width: 921px) {
+  #ttDailyWrap .tt-day-grid {
+    grid-auto-rows: 1fr;
+  }
+
+  #ttDailyWrap .tt-day-card {
+    display: grid;
+    grid-template-rows: auto minmax(2.5rem, 1fr) auto auto;
+    align-content: start;
+    gap: 0.35rem;
+    height: 100%;
+  }
+
+  #ttDailyWrap .tt-day-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    align-self: start;
+  }
+
+  #ttDailyWrap .tt-day-meta {
+    align-items: center;
+  }
+
+  #ttDailyWrap .tt-day-footer {
+    margin-top: 0;
+    padding-top: 0.1rem;
+  }
+}

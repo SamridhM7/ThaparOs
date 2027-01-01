@@ -348,8 +348,8 @@ function renderDaily() {
           </div>
           <div class="tt-day-title">${escapeTtHtml(c.name)}</div>
           <div class="tt-day-meta mono">
-            ${c.code ? `<span>${escapeTtHtml(c.code)}</span>` : ""}
-            ${showRoom ? `<span>${escapeTtHtml(c.room)}</span>` : ""}
+            ${showRoom ? `<span class="tt-room-pill">${escapeTtHtml(c.room)}</span>` : ""}
+            ${c.code ? `<span class="tt-code">${escapeTtHtml(c.code)}</span>` : ""}
           </div>
           <div class="tt-day-footer">
             <span class="tt-badge ${badgeClass}">${escapeTtHtml(c.type)}</span>
