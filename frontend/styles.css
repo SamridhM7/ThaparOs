@@ -2655,7 +2655,7 @@ td:hover .tt-slot-add {
     line-height: 1;
   }
 
-  /* Timetable Weekly on mobile: table only, no rail */
+  /* Timetable Weekly on mobile: all 5 days fit in frame, vertical scroll only, no pills */
   #timetableView #ttWeeklyWrap .tt-mobile-rail,
   #timetableView #ttWeeklyWrap.hidden .tt-table-wrap {
     display: none !important;
@@ -2663,9 +2663,125 @@ td:hover .tt-slot-add {
 
   #timetableView #ttWeeklyWrap:not(.hidden) .tt-table-wrap {
     display: block !important;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact thead th {
+    position: static !important;
+    font-size: 0.54rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: uppercase !important;
+    padding: 0.32rem 0.06rem !important;
+    background: var(--surface-2) !important;
+    color: var(--text) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-time-col {
+    width: 38px !important;
+    min-width: 38px !important;
+    font-size: 0.48rem !important;
+    font-weight: 700 !important;
+    line-height: 1.08 !important;
+    padding: 0.14rem 0.04rem !important;
+    color: var(--muted) !important;
+    background: var(--surface-2) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-time-col span {
+    display: block;
+    font-size: 0.44rem;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact th,
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact td {
+    padding: 0.08rem !important;
+    vertical-align: middle !important;
+    background: var(--surface) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-slot {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 0.08rem !important;
+    padding: 0.18rem 0.08rem !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-slot.is-edited {
+    box-shadow: inset 2px 0 0 var(--accent) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-slot-del {
+    display: none !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-name {
+    font-size: 0.48rem !important;
+    font-weight: 700 !important;
+    line-height: 1.08 !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-meta-row {
+    flex-direction: column !important;
+    gap: 0.06rem !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-room-pill,
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-code,
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-badge {
+    display: block !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    font-size: 0.42rem !important;
+    line-height: 1.05 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-room-pill {
+    font-weight: 700 !important;
+    color: var(--danger) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-code {
+    color: var(--muted) !important;
+  }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-badge.LECTURE { color: var(--accent) !important; }
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-badge.TUTORIAL { color: #c084fc !important; }
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-badge.PRACTICAL { color: #fbbf24 !important; }
+
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-slot-add {
+    min-height: 36px !important;
+    border: none !important;
+    font-size: 0.72rem !important;
+    opacity: 0.45;
   }
   /* Maps & Contacts mobile */
   #mapsSection .tt-card {
