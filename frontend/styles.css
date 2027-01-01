@@ -2655,106 +2655,18 @@ td:hover .tt-slot-add {
     line-height: 1;
   }
 
-  /* Timetable Weekly on mobile: ALWAYS hide the table, ONLY show the compact 2-col swipeable rail */
-  #timetableView #ttWeeklyWrap .tt-table-wrap,
-  #timetableView #ttWeeklyWrap.hidden,
-  #timetableView #ttWeeklyWrap.hidden .tt-mobile-rail {
+  /* Timetable Weekly on mobile: table only, no rail */
+  #timetableView #ttWeeklyWrap .tt-mobile-rail,
+  #timetableView #ttWeeklyWrap.hidden .tt-table-wrap {
     display: none !important;
   }
 
-  #timetableView #ttWeeklyWrap:not(.hidden) .tt-mobile-rail {
-    display: flex !important;
-    gap: 0.38rem;
+  #timetableView #ttWeeklyWrap:not(.hidden) .tt-table-wrap {
+    display: block !important;
+    width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    padding-bottom: 0.25rem;
   }
-
-  #timetableView .tt-rail-col {
-    flex: 0 0 47vw;
-    max-width: 192px;
-    scroll-snap-align: start;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 0.32rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.26rem;
-  }
-
-  #timetableView .tt-rail-col-head {
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    padding: 0.06rem 0.16rem;
-  }
-
-  #timetableView .tt-rail-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.24rem;
-  }
-
-  #timetableView .tt-rail-card {
-    width: 100%;
-    text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left-width: 3px;
-    border-radius: 7px;
-    padding: 0.34rem 0.42rem;
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-    cursor: pointer;
-  }
-
-  #timetableView .tt-rail-card.tt-type-LECTURE { border-left-color: var(--accent); }
-  #timetableView .tt-rail-card.tt-type-TUTORIAL { border-left-color: #c084fc; }
-  #timetableView .tt-rail-card.tt-type-PRACTICAL { border-left-color: #f59e0b; }
-
-  #timetableView .tt-rail-time {
-    font-size: 0.56rem;
-    color: var(--muted);
-    line-height: 1.05;
-  }
-
-  #timetableView .tt-rail-title {
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.12;
-  }
-
-  #timetableView .tt-rail-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.16rem;
-    align-items: center;
-  }
-
-  #timetableView .tt-rail-meta .tt-room-pill,
-  #timetableView .tt-rail-meta .tt-code,
-  #timetableView .tt-rail-meta .tt-badge {
-    font-size: 0.48rem !important;
-    padding: 0.05rem 0.26rem !important;
-    line-height: 1.05 !important;
-  }
-
-  #timetableView .tt-rail-add {
-    width: 100%;
-    padding: 0.3rem;
-    border-radius: 7px;
-    border: 1px dashed var(--border);
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.66rem;
-    cursor: pointer;
-  }
-
   /* Maps & Contacts mobile */
   #mapsSection .tt-card {
     padding: 0.65rem;
