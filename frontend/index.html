@@ -4235,19 +4235,42 @@
             lastScrollY = window.scrollY;
             contactSearchBar?.classList.remove("is-hidden");
           });
+        let contactMatches = [];
+        let contactMatchIdx = -1;
+        let lastContactQuery = "";
+
+        function clearContactFlash() {
+          contactsRoot
+            ?.querySelectorAll(".contact-match-flash")
+            .forEach((el) => {
+              el.classList.remove("contact-match-flash");
+            });
+        }
+
+        function resetContactSearchState() {
+          contactMatches = [];
+          contactMatchIdx = -1;
+          lastContactQuery = "";
+        }
+
+        contactSearch?.addEventListener("input", () => {
+          resetContactSearchState();
+          if (!contactSearch.value.trim()) {
+            clearContactFlash();
+            contactSearchMsg?.classList.add("hidden");
+          }
+        });
 
         contactSearch?.addEventListener("keydown", (e) => {
           if (e.key !== "Enter" || !contactsRoot) return;
           e.preventDefault();
 
-          const q = contactSearch.value.trim().toLowerCase();
-          contactsRoot
-            .querySelectorAll(".contact-match-flash")
-            .forEach((el) => {
-              el.classList.remove("contact-match-flash");
-            });
+          const rawQ = contactSearch.value.trim();
+          const q = rawQ.toLowerCase();
+          clearContactFlash();
 
           if (!q) {
+            resetContactSearchState();
             showContactMsg("Type a name, office, or hostel first");
             return;
           }
@@ -4270,47 +4293,68 @@
             return codes;
           };
 
-          const targets = Array.from(
-            contactsRoot.querySelectorAll(
-              ".hostel-card, .contact-subgroup, .contact-row",
-            ),
-          );
+          // Build the ordered list of matches when the query changes
+          if (q !== lastContactQuery || !contactMatches.length) {
+            lastContactQuery = q;
+            contactMatchIdx = -1;
 
-          const normQ = normalizeHostelQuery(q);
-          const isHostelCodeQuery = normQ.startsWith("hostel:");
-          const targetCode = isHostelCodeQuery
-            ? normQ.slice("hostel:".length)
-            : "";
+            const targets = Array.from(
+              contactsRoot.querySelectorAll(
+                ".hostel-card, .contact-subgroup, .contact-row",
+              ),
+            );
 
-          let match = null;
+            const normQ = normalizeHostelQuery(q);
+            const isHostelCodeQuery = normQ.startsWith("hostel:");
+            const targetCode = isHostelCodeQuery
+              ? normQ.slice("hostel:".length)
+              : "";
 
-          if (isHostelCodeQuery) {
-            match =
-              targets.find((el) => {
+            if (isHostelCodeQuery) {
+              contactMatches = targets.filter((el) => {
                 if (!el.classList.contains("hostel-card")) return false;
                 const summary =
                   el.querySelector(":scope > summary")?.textContent || "";
                 return extractHostelCodes(summary).has(targetCode);
-              }) || null;
-          }
+              });
+            }
 
-          if (!match) {
-            match =
-              targets.find((el) => {
+            if (!contactMatches.length) {
+              const rawMatches = targets.filter((el) => {
                 if (el.tagName === "DETAILS") {
                   const title =
                     el.querySelector(":scope > summary")?.textContent || "";
                   return title.toLowerCase().includes(q);
                 }
                 return el.textContent.toLowerCase().includes(q);
-              }) || null;
+              });
+
+              // Avoid highlighting both a parent <details> and a nested child row for the exact same match if desired,
+              // or keep distinct elements in DOM order so every Enter visibly moves down.
+              contactMatches = rawMatches.filter(
+                (el, idx, arr) =>
+                  !arr.some(
+                    (other, oIdx) => oIdx !== idx && el.contains(other),
+                  ),
+              );
+            }
           }
-          if (!match) {
-            showContactMsg(`No match for "${contactSearch.value.trim()}"`);
+
+          if (!contactMatches.length) {
+            showContactMsg(`No match for "${rawQ}"`);
             return;
           }
 
-          contactSearchMsg?.classList.add("hidden");
+          // Shift+Enter goes backward, Enter goes forward and wraps around
+          const step = e.shiftKey ? -1 : 1;
+          contactMatchIdx =
+            (contactMatchIdx + step + contactMatches.length) %
+            contactMatches.length;
+
+          const match = contactMatches[contactMatchIdx];
+
+          // Show "1 of 3" style counter using your existing message pill
+          showContactMsg(`${contactMatchIdx + 1} of ${contactMatches.length}`);
 
           let node = match;
           while (node && node !== contactsRoot) {
@@ -4328,7 +4372,6 @@
 
           setTimeout(() => match.classList.remove("contact-match-flash"), 1600);
         });
-
         // Sync mobile sticky search bar offset with actual topbar height
         const topbarEl = document.querySelector(".topbar");
         function syncContactSearchTop() {
