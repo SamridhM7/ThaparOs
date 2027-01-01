@@ -317,6 +317,65 @@ function getDayClasses(batch, day) {
   return items.sort((a, b) => a.startIdx - b.startIdx);
 }
 
+function getFirstFreeSlot(batch, day) {
+  const used = new Set(
+    SLOTS
+      .map(([num]) => num)
+      .filter((num) => Boolean(getEffectiveSlot(batch, day, num).slot))
+  );
+  return SLOTS.find(([num]) => !used.has(num))?.[0] ?? 1;
+}
+
+function renderMobileWeeklyRail(batch) {
+  if (!ttWeeklyWrap) return;
+  let rail = ttWeeklyWrap.querySelector("#ttMobileWeeklyRail");
+  if (!rail) {
+    rail = document.createElement("div");
+    rail.id = "ttMobileWeeklyRail";
+    rail.className = "tt-mobile-rail";
+    ttWeeklyWrap.appendChild(rail);
+  }
+
+  if (!batch || (!scheduleMap[batch] && !overrides[batch])) {
+    rail.innerHTML = "";
+    return;
+  }
+
+  rail.innerHTML = DAYS.map((day) => {
+    const items = getDayClasses(batch, day);
+    const cards = items.map((item) => {
+      const type = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(item.type) ? item.type : "LECTURE";
+      const showRoom = item.room && item.room !== "-";
+      return `
+        <button
+          type="button"
+          class="tt-rail-card tt-type-${escapeTtHtml(type)}${item.edited ? " is-edited" : ""}"
+          data-tt-day="${escapeTtHtml(day)}"
+          data-tt-slot="${escapeTtHtml(item.slotNum)}"
+        >
+          <span class="tt-rail-time mono">${escapeTtHtml(item.startLabel)}–${escapeTtHtml(item.endLabel)}</span>
+          <span class="tt-rail-title">${escapeTtHtml(item.name || item.code || "Class")}</span>
+          <span class="tt-rail-meta mono">
+            ${showRoom ? `<span class="tt-room-pill">${escapeTtHtml(item.room)}</span>` : ""}
+            ${item.code ? `<span class="tt-code">${escapeTtHtml(item.code)}</span>` : ""}
+            <span class="tt-badge ${escapeTtHtml(type)}">${escapeTtHtml(type)}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    return `
+      <section class="tt-rail-col" aria-label="${escapeTtHtml(day)}">
+        <div class="tt-rail-col-head mono">${escapeTtHtml(day.slice(0, 3))}</div>
+        <div class="tt-rail-list">
+          ${cards || `<div class="muted tt-rail-empty">Free day</div>`}
+          <button type="button" class="tt-rail-add mono" data-add-day="${escapeTtHtml(day)}">+ Add</button>
+        </div>
+      </section>
+    `;
+  }).join("");
+}
+
 function renderDaily() {
   if (!ttDailyWrap) return;
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
@@ -436,6 +495,7 @@ function renderGrid(batch, syncInput = false) {
 
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
     if (ttBody) ttBody.innerHTML = "";
+    renderMobileWeeklyRail("");
     renderDaily();
     return;
   }
@@ -461,7 +521,7 @@ function renderGrid(batch, syncInput = false) {
       const codeText = String(slot.code || "").trim();
       return `
         <td>
-          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(fullName)}">
+          <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}">
             <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">&times;</button>
             <div class="tt-name">${escapeTtHtml(fullName)}</div>
             <div class="tt-meta-row tt-meta-room-code">
@@ -481,6 +541,7 @@ function renderGrid(batch, syncInput = false) {
   }).join("");
 
   renderDaily();
+  renderMobileWeeklyRail(selectedBatch);
 }
 
 function setSlotOverride(batch, day, slotNum, value) {
@@ -1089,18 +1150,27 @@ async function initTimetable() {
     openEditModal(target.dataset.ttDay, target.dataset.ttSlot);
   });
 
+  ttWeeklyWrap?.addEventListener("click", (e) => {
+    const rail = e.target.closest("#ttMobileWeeklyRail");
+    if (!rail) return;
+    const addBtn = e.target.closest("[data-add-day]");
+    if (addBtn) {
+      e.stopPropagation();
+      const day = addBtn.dataset.addDay;
+      openEditModal(day, getFirstFreeSlot(selectedBatch, day));
+      return;
+    }
+    const card = e.target.closest("[data-tt-day][data-tt-slot]");
+    if (!card) return;
+    openEditModal(card.dataset.ttDay, card.dataset.ttSlot);
+  });
+
   ttDailyWrap?.addEventListener("click", (e) => {
     const addBtn = e.target.closest("[data-add-day]");
     if (addBtn) {
       e.stopPropagation();
       const day = addBtn.dataset.addDay;
-      const usedSlots = new Set(
-        SLOTS
-          .map(([num]) => num)
-          .filter((num) => Boolean(getEffectiveSlot(selectedBatch, day, num).slot))
-      );
-      const freeSlot = SLOTS.find(([num]) => !usedSlots.has(num))?.[0] ?? 1;
-      openEditModal(day, freeSlot);
+      openEditModal(day, getFirstFreeSlot(selectedBatch, day));
       return;
     }
 
