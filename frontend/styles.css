@@ -3274,3 +3274,12 @@ td:hover .tt-slot-add {
     padding-top: 0.1rem;
   }
 }
+@media (min-width: 921px) {
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-room-pill,
+  #timetableView #ttWeeklyWrap .tt-grid.tt-compact .tt-code {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    padding: 0.16rem 0.56rem !important;
+    line-height: 1.15 !important;
+  }
+}
