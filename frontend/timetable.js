@@ -364,6 +364,13 @@ function renderDaily() {
       })
       .join("");
 
+    const addTileHtml = `
+      <button type="button" class="tt-day-add-card" data-add-day="${escapeTtHtml(day)}">
+        <span class="tt-day-add-plus">+</span>
+        <span>Add class</span>
+      </button>
+    `;
+
     const emptyHtml = items.length
       ? ""
       : `<div class="muted tt-day-free">No classes scheduled.</div>`;
@@ -378,14 +385,11 @@ function renderDaily() {
           </span>
         </summary>
         <div class="tt-day-body">
+          ${emptyHtml}
           <div class="tt-day-grid">
             ${cardsHtml}
+            ${addTileHtml}
           </div>
-          ${emptyHtml}
-          <button type="button" class="tt-day-add-card" data-add-day="${escapeTtHtml(day)}">
-            <span class="tt-day-add-plus">+</span>
-            <span>Add class</span>
-          </button>
         </div>
       </details>
     `;
@@ -439,7 +443,6 @@ function renderGrid(batch, syncInput = false) {
 
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
-  // Weekly 3-row layout: Name -> [Red Room Pill + Code] -> [Type Pill]
   ttBody.innerHTML = visibleSlots.map(([slotNum, timeLabel]) => {
     const cells = DAYS.map((day) => {
       const { slot, edited } = getEffectiveSlot(selectedBatch, day, slotNum);
@@ -459,7 +462,7 @@ function renderGrid(batch, syncInput = false) {
       return `
         <td>
           <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(fullName)}">
-            <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">×</button>
+            <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">&times;</button>
             <div class="tt-name">${escapeTtHtml(fullName)}</div>
             <div class="tt-meta-row tt-meta-room-code">
               ${showRoom ? `<span class="tt-room tt-room-pill mono">${escapeTtHtml(roomText)}</span>` : ""}
@@ -657,7 +660,6 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
   const row1Y = cardY + 22;
   let rightReserve = 0;
 
-  // Top-right highlighted time pill (Daily view export)
   if (rightMetaText) {
     ctx.font = "600 10px 'JetBrains Mono', monospace";
     const pillTextW = ctx.measureText(rightMetaText).width;
@@ -681,7 +683,6 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
     rightReserve = pillW + 10;
   }
 
-  // Row 1: Subject name (clipped cleanly before the time pill)
   const name = String(slot.name || slot.code || "Class").trim();
   const maxNameW = Math.max(40, cardW - padX * 2 - rightReserve);
   ctx.fillStyle = pal.text;
@@ -698,7 +699,6 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
   }
   ctx.fillText(displayName, cardX + padX, row1Y);
 
-  // Row 2: Option 2 — Red room/lab pill + subtle slate code pill
   let cursorX = cardX + padX;
   const row2Y = cardY + 51;
   const room = String(slot.room || "").trim();
@@ -734,7 +734,6 @@ function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaT
     }
   }
 
-  // Row 3: Type pill on its own row
   const t = String(slot.type || "LECTURE").toUpperCase();
   const badgePalette = t === "PRACTICAL"
     ? { bg: pal.pracBg, border: pal.pracBorder, color: pal.pracText }
@@ -1091,6 +1090,20 @@ async function initTimetable() {
   });
 
   ttDailyWrap?.addEventListener("click", (e) => {
+    const addBtn = e.target.closest("[data-add-day]");
+    if (addBtn) {
+      e.stopPropagation();
+      const day = addBtn.dataset.addDay;
+      const usedSlots = new Set(
+        SLOTS
+          .map(([num]) => num)
+          .filter((num) => Boolean(getEffectiveSlot(selectedBatch, day, num).slot))
+      );
+      const freeSlot = SLOTS.find(([num]) => !usedSlots.has(num))?.[0] ?? 1;
+      openEditModal(day, freeSlot);
+      return;
+    }
+
     const delBtn = e.target.closest("[data-tt-del-day][data-tt-del-slot]");
     if (delBtn) {
       e.stopPropagation();
@@ -1098,6 +1111,7 @@ async function initTimetable() {
       setSlotRangeOverride(selectedBatch, delBtn.dataset.ttDelDay, delBtn.dataset.ttDelSlot, endSlot, null);
       return;
     }
+
     const card = e.target.closest("[data-tt-day][data-tt-slot]");
     if (!card) return;
     openEditModal(card.dataset.ttDay, card.dataset.ttSlot);
