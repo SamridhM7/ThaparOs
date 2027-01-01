@@ -1065,11 +1065,168 @@ function downloadDailyWeekPng(pal) {
   triggerPngDownload(canvas, `thaparos-${selectedBatch.toLowerCase()}-daily-week.png`);
 }
 
+
+function downloadMobileTimetablePng(pal) {
+  const pad = 44;
+  const width = 1200;
+  const contentW = width - pad * 2;
+  const headerH = 130;
+  const dayHeaderH = 66;
+  const cardH = 142;
+  const cardGap = 14;
+  const sectionGap = 28;
+
+  const dayColumns = DAYS.map(day => ({
+    day,
+    items: getDayClasses(selectedBatch, day)
+  }));
+
+  const totalCards = dayColumns.reduce((sum, d) => sum + Math.max(1, d.items.length), 0);
+  const height = pad + headerH +
+    dayColumns.length * (dayHeaderH + sectionGap) +
+    totalCards * (cardH + cardGap) + pad;
+
+  const { canvas, ctx } = createHiDpiCanvas(width, height);
+
+  ctx.fillStyle = "#f5f6fa";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#172033";
+  ctx.font = "700 42px Inter, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`ThaparOS — ${selectedBatch}`, pad, pad + 35);
+
+  ctx.font = "500 22px Inter, sans-serif";
+  ctx.fillStyle = "#667085";
+  ctx.fillText("Weekly Timetable", pad, pad + 82);
+
+  let y = pad + headerH;
+
+  dayColumns.forEach(({ day, items }) => {
+    ctx.fillStyle = "#e8edf5";
+    drawRoundedRect(ctx, pad, y, contentW, dayHeaderH, 12);
+    ctx.fill();
+
+    ctx.fillStyle = "#172033";
+    ctx.font = "700 27px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(day, pad + 22, y + dayHeaderH / 2);
+
+    ctx.fillStyle = "#667085";
+    ctx.font = "600 19px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`${items.length} classes`, width - pad - 22, y + dayHeaderH / 2);
+
+    y += dayHeaderH + 12;
+
+    if (!items.length) {
+      ctx.fillStyle = "#667085";
+      ctx.font = "500 22px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("No classes", pad + 22, y + 30);
+      y += cardH + cardGap;
+      return;
+    }
+
+    items.forEach(item => {
+      const x = pad;
+      const timeW = 220;
+      const cardY = y;
+
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(ctx, x, cardY, contentW, cardH, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#d5dce7";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#172033";
+      ctx.font = "700 23px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(item.startLabel, x + 20, cardY + 42);
+
+      ctx.fillStyle = "#667085";
+      ctx.font = "500 18px 'JetBrains Mono', monospace";
+      ctx.fillText(item.endLabel, x + 20, cardY + 76);
+
+      const contentX = x + timeW;
+      const contentMaxW = contentW - timeW - 24;
+      const name = String(item.name || item.code || "Class").trim();
+
+      ctx.fillStyle = "#172033";
+      ctx.font = "700 26px Inter, sans-serif";
+      ctx.textAlign = "left";
+
+      const words = name.split(/\s+/);
+      let lines = [];
+      let line = "";
+
+      words.forEach(word => {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > contentMaxW && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+
+      lines.slice(0, 2).forEach((txt, i) => {
+        ctx.fillText(txt, contentX, cardY + 35 + i * 30);
+      });
+
+      const metaY = cardY + 91;
+      let mx = contentX;
+
+      const drawPill = (value, bg, fg) => {
+        if (!value || value === "-") return;
+        ctx.font = "700 17px Inter, sans-serif";
+        const pillW = ctx.measureText(value).width + 24;
+        ctx.fillStyle = bg;
+        drawRoundedRect(ctx, mx, metaY - 15, pillW, 32, 10);
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.fillText(value, mx + pillW / 2, metaY + 1);
+        mx += pillW + 12;
+      };
+
+      drawPill(item.code, "#edf0f5", "#475467");
+      drawPill(item.room, "#fff0f1", "#be123c");
+
+      const type = String(item.type || "LECTURE").toUpperCase();
+      const typeColor = type === "PRACTICAL"
+        ? ["#fff2d9", "#a45a00"]
+        : type === "TUTORIAL"
+          ? ["#f2eaff", "#7136b5"]
+          : ["#e5f4ff", "#1763a5"];
+
+      drawPill(type, typeColor[0], typeColor[1]);
+
+      y += cardH + cardGap;
+    });
+
+    y += sectionGap;
+  });
+
+  triggerPngDownload(
+    canvas,
+    `thaparos-${selectedBatch.toLowerCase()}-mobile-timetable.png`
+  );
+}
+
 function downloadTimetablePng() {
   if (!selectedBatch) return;
+
+  if (window.matchMedia("(max-width: 920px)").matches) {
+    downloadMobileTimetablePng(getCanvasColors("light"));
+    return;
+  }
+
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   const pal = getCanvasColors(theme);
-
   if (selectedView === "daily") {
     downloadDailyWeekPng(pal);
     return;
