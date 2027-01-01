@@ -317,7 +317,6 @@ function getDayClasses(batch, day) {
   return items.sort((a, b) => a.startIdx - b.startIdx);
 }
 
-// Unchanged daily view renderer
 function renderDaily() {
   if (!ttDailyWrap) return;
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
@@ -325,56 +324,74 @@ function renderDaily() {
     return;
   }
 
-  const daysToShow = selectedDay === "ALL" ? DAYS : DAYS.filter((d) => d === selectedDay);
+  const daysToRender = selectedDay === "ALL" ? DAYS : [selectedDay];
+  const sections = daysToRender.map((day) => {
+    const items = getDayClasses(selectedBatch, day);
+    const countLabel = `${items.length} ${items.length === 1 ? "block" : "blocks"}`;
 
-  ttDailyWrap.innerHTML = daysToShow.map((day) => {
-    const classes = getDayClasses(selectedBatch, day);
-    const occupied = new Set();
-    classes.forEach((c) => {
-      for (let i = c.startIdx; i <= c.endIdx; i += 1) occupied.add(i);
-    });
-
-    const firstOpenSlot = SLOTS.find(([,], idx) => !occupied.has(idx))?.[0] ?? 1;
-
-    const cardsHtml = classes.map((c) => {
-      const badgeClass = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(c.type) ? c.type : "LECTURE";
-      const timeRange = c.endLabel ? `${c.startLabel} – ${c.endLabel}` : c.startLabel;
-      const showRoom = c.room && c.room !== "-";
-      return `
-        <div class="tt-day-card tt-type-${badgeClass} ${c.edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${c.slotNum}">
-          <div class="tt-day-card-top">
-            <span class="mono tt-day-time">${escapeTtHtml(timeRange)}</span>
-            <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${c.slotNum}" aria-label="Remove slot">×</button>
+    const cardsHtml = items
+      .map((item) => {
+        const type = ["LECTURE", "TUTORIAL", "PRACTICAL"].includes(item.type) ? item.type : "LECTURE";
+        const showRoom = item.room && item.room !== "-";
+        const timeRange = `${item.startLabel} – ${item.endLabel}`;
+        return `
+          <div
+            class="tt-day-card tt-type-${escapeTtHtml(type)}${item.edited ? " is-edited" : ""}"
+            data-tt-day="${escapeTtHtml(day)}"
+            data-tt-slot="${escapeTtHtml(item.slotNum)}"
+          >
+            <button
+              type="button"
+              class="tt-slot-del"
+              data-tt-del-day="${escapeTtHtml(day)}"
+              data-tt-del-slot="${escapeTtHtml(item.slotNum)}"
+              title="Remove slot"
+              aria-label="Remove slot"
+            >&times;</button>
+            <div class="tt-day-card-top">
+              <span class="tt-day-time mono">${escapeTtHtml(timeRange)}</span>
+            </div>
+            <div class="tt-day-title">${escapeTtHtml(item.name || item.code || "Class")}</div>
+            <div class="tt-day-meta mono">
+              ${showRoom ? `<span class="tt-room tt-room-pill">${escapeTtHtml(item.room)}</span>` : ""}
+              ${item.code ? `<span class="tt-code">${escapeTtHtml(item.code)}</span>` : ""}
+            </div>
+            <div class="tt-day-footer">
+              <span class="tt-badge ${escapeTtHtml(type)}">${escapeTtHtml(type)}</span>
+            </div>
           </div>
-          <div class="tt-day-title">${escapeTtHtml(c.name)}</div>
-          <div class="tt-day-meta mono">
-            ${showRoom ? `<span class="tt-room-pill">${escapeTtHtml(c.room)}</span>` : ""}
-            ${c.code ? `<span class="tt-code">${escapeTtHtml(c.code)}</span>` : ""}
-          </div>
-          <div class="tt-day-footer">
-            <span class="tt-badge ${badgeClass}">${escapeTtHtml(c.type)}</span>
-          </div>
-        </div>
-      `;
-    }).join("");
+        `;
+      })
+      .join("");
 
-    const addCardHtml = `
-      <button class="tt-day-add-card" type="button" data-tt-day="${day}" data-tt-slot="${firstOpenSlot}" aria-label="Add class to ${day}">
-        <span class="tt-day-add-plus mono">+</span>
-        <span class="muted">Add class</span>
-      </button>
-    `;
+    const emptyHtml = items.length
+      ? ""
+      : `<div class="muted tt-day-free">No classes scheduled.</div>`;
 
     return `
-      <section class="tt-day-section">
-        <div class="tt-day-head">
-          <h2 class="tt-day-heading">${day}</h2>
-          <span class="mono muted">${classes.length} ${classes.length === 1 ? "block" : "blocks"}</span>
+      <details class="tt-day-group" open data-day="${escapeTtHtml(day)}">
+        <summary class="tt-day-head">
+          <span class="tt-day-heading mono">${escapeTtHtml(day)}</span>
+          <span class="tt-day-meta-right">
+            <span class="tt-day-count mono muted">${countLabel}</span>
+            <span class="tt-day-chevron" aria-hidden="true">&#9662;</span>
+          </span>
+        </summary>
+        <div class="tt-day-body">
+          <div class="tt-day-grid">
+            ${cardsHtml}
+          </div>
+          ${emptyHtml}
+          <button type="button" class="tt-day-add-card" data-add-day="${escapeTtHtml(day)}">
+            <span class="tt-day-add-plus">+</span>
+            <span>Add class</span>
+          </button>
         </div>
-        <div class="tt-day-grid">${cardsHtml}${addCardHtml}</div>
-      </section>
+      </details>
     `;
-  }).join("");
+  });
+
+  ttDailyWrap.innerHTML = sections.join("");
 }
 
 function selectBatch(chosen) {
