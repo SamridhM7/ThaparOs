@@ -339,7 +339,10 @@
     modalSearchEl.value = "";
     renderModalList("");
     modalEl.classList.remove("hidden");
-    requestAnimationFrame(() => modalSearchEl.focus());
+    const isMobile = window.matchMedia("(max-width: 920px)").matches;
+    if (!isMobile) {
+      requestAnimationFrame(() => modalSearchEl?.focus());
+    }
   }
 
   function closeElectiveModal() {

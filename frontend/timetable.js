@@ -317,6 +317,7 @@ function getDayClasses(batch, day) {
   return items.sort((a, b) => a.startIdx - b.startIdx);
 }
 
+// Unchanged daily view renderer
 function renderDaily() {
   if (!ttDailyWrap) return;
   if (!selectedBatch || (!scheduleMap[selectedBatch] && !overrides[selectedBatch])) {
@@ -421,6 +422,7 @@ function renderGrid(batch, syncInput = false) {
 
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
+  // Weekly 3-row layout: Name -> [Red Room Pill + Code] -> [Type Pill]
   ttBody.innerHTML = visibleSlots.map(([slotNum, timeLabel]) => {
     const cells = DAYS.map((day) => {
       const { slot, edited } = getEffectiveSlot(selectedBatch, day, slotNum);
@@ -442,12 +444,12 @@ function renderGrid(batch, syncInput = false) {
           <div class="tt-slot ${edited ? "is-edited" : ""}" data-tt-day="${day}" data-tt-slot="${slotNum}" title="${escapeTtHtml(fullName)}">
             <button class="tt-slot-del" type="button" data-tt-del-day="${day}" data-tt-del-slot="${slotNum}" aria-label="Remove slot">×</button>
             <div class="tt-name">${escapeTtHtml(fullName)}</div>
-            <div class="tt-meta-row">
-              <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
-            </div>
-            <div class="tt-meta-row">
+            <div class="tt-meta-row tt-meta-room-code">
+              ${showRoom ? `<span class="tt-room tt-room-pill mono">${escapeTtHtml(roomText)}</span>` : ""}
               ${codeText ? `<span class="tt-code mono">${escapeTtHtml(codeText)}</span>` : ""}
-              ${showRoom ? `<span class="tt-room mono">${escapeTtHtml(roomText)}</span>` : ""}
+            </div>
+            <div class="tt-meta-row tt-meta-type">
+              <span class="tt-badge ${badgeClass}">${escapeTtHtml(rawType)}</span>
             </div>
           </div>
         </td>
@@ -555,9 +557,9 @@ function getCanvasColors(theme) {
       text: "#2a211b",
       muted: "#6f5e52",
       accent: "#6b4226",
-      codeBg: "rgba(107, 66, 38, 0.14)",
-      codeBorder: "rgba(107, 66, 38, 0.36)",
-      codeText: "#5c371e",
+      codeBg: "rgba(185, 28, 28, 0.14)",
+      codeBorder: "rgba(220, 38, 38, 0.36)",
+      codeText: "#991b1b",
       lectureBg: "rgba(107, 66, 38, 0.15)",
       lectureBorder: "rgba(107, 66, 38, 0.34)",
       lectureText: "#5c371e",
@@ -600,8 +602,8 @@ function getCanvasColors(theme) {
     text: "#e8edf5",
     muted: "#8993a2",
     accent: "#16cbe3",
-    codeBg: "rgba(244, 63, 94, 0.16)",
-    codeBorder: "rgba(251, 113, 133, 0.42)",
+    codeBg: "rgba(244, 63, 94, 0.18)",
+    codeBorder: "rgba(251, 113, 133, 0.45)",
     codeText: "#fda4af",
     lectureBg: "rgba(22, 203, 227, 0.16)",
     lectureBorder: "rgba(22, 203, 227, 0.34)",
@@ -626,26 +628,214 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function drawSlotCardRows(ctx, pal, slot, cardX, cardY, cardW, cardH, rightMetaText = "") {
+  ctx.fillStyle = pal.surface;
+  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 10);
+  ctx.fill();
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const padX = 12;
+  const row1Y = cardY + 22;
+  let rightReserve = 0;
+
+  // Top-right highlighted time pill (Daily view export)
+  if (rightMetaText) {
+    ctx.font = "600 10px 'JetBrains Mono', monospace";
+    const pillTextW = ctx.measureText(rightMetaText).width;
+    const pillW = pillTextW + 14;
+    const pillH = 20;
+    const pillX = cardX + cardW - padX - pillW;
+    const pillY = row1Y - pillH / 2;
+
+    ctx.fillStyle = pal.surface2;
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 10);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(rightMetaText, pillX + pillW / 2, row1Y);
+
+    rightReserve = pillW + 10;
+  }
+
+  // Row 1: Subject name (clipped cleanly before the time pill)
+  const name = String(slot.name || slot.code || "Class").trim();
+  const maxNameW = Math.max(40, cardW - padX * 2 - rightReserve);
+  ctx.fillStyle = pal.text;
+  ctx.font = "600 13px Inter, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+
+  let displayName = name;
+  if (ctx.measureText(displayName).width > maxNameW) {
+    while (displayName.length > 1 && ctx.measureText(`${displayName}…`).width > maxNameW) {
+      displayName = displayName.slice(0, -1);
+    }
+    displayName = `${displayName}…`;
+  }
+  ctx.fillText(displayName, cardX + padX, row1Y);
+
+  // Row 2: Option 2 — Red room/lab pill + subtle slate code pill
+  let cursorX = cardX + padX;
+  const row2Y = cardY + 51;
+  const room = String(slot.room || "").trim();
+  const showRoom = room && room !== "-";
+  const code = String(slot.code || "").trim();
+
+  if (showRoom) {
+    ctx.font = "700 11px 'JetBrains Mono', monospace";
+    const roomW = ctx.measureText(room).width + 14;
+    ctx.fillStyle = pal.codeBg;
+    drawRoundedRect(ctx, cursorX, row2Y - 9, roomW, 18, 9);
+    ctx.fill();
+    ctx.strokeStyle = pal.codeBorder;
+    ctx.stroke();
+    ctx.fillStyle = pal.codeText;
+    ctx.textAlign = "left";
+    ctx.fillText(room, cursorX + 7, row2Y);
+    cursorX += roomW + 8;
+  }
+
+  if (code) {
+    ctx.font = "600 11px 'JetBrains Mono', monospace";
+    const codeW = ctx.measureText(code).width + 14;
+    if (cursorX + codeW <= cardX + cardW - padX) {
+      ctx.fillStyle = "rgba(148, 163, 184, 0.12)";
+      drawRoundedRect(ctx, cursorX, row2Y - 9, codeW, 18, 9);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.stroke();
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = "left";
+      ctx.fillText(code, cursorX + 7, row2Y);
+    }
+  }
+
+  // Row 3: Type pill on its own row
+  const t = String(slot.type || "LECTURE").toUpperCase();
+  const badgePalette = t === "PRACTICAL"
+    ? { bg: pal.pracBg, border: pal.pracBorder, color: pal.pracText }
+    : t === "TUTORIAL"
+      ? { bg: pal.tutBg, border: pal.tutBorder, color: pal.tutText }
+      : { bg: pal.lectureBg, border: pal.lectureBorder, color: pal.lectureText };
+
+  const row3Y = cardY + 79;
+  ctx.font = "700 10px Inter, sans-serif";
+  const badgeW = ctx.measureText(t).width + 14;
+  ctx.fillStyle = badgePalette.bg;
+  drawRoundedRect(ctx, cardX + padX, row3Y - 9, badgeW, 18, 9);
+  ctx.fill();
+  ctx.strokeStyle = badgePalette.border;
+  ctx.stroke();
+  ctx.fillStyle = badgePalette.color;
+  ctx.textAlign = "left";
+  ctx.fillText(t, cardX + padX + 7, row3Y);
+}
+
+function createHiDpiCanvas(logicalWidth, logicalHeight, scale = 3) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(logicalWidth * scale);
+  canvas.height = Math.round(logicalHeight * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingEnabled = true;
+  return { canvas, ctx };
+}
+
+function downloadDailyWeekPng(pal) {
+  const pad = 24;
+  const colW = 360;
+  const colGap = 14;
+  const cardH = 104;
+  const cardGap = 12;
+  const dayHeaderH = 38;
+  const topPad = 76;
+
+  const dayColumns = DAYS.map((day) => ({
+    day,
+    items: getDayClasses(selectedBatch, day)
+  }));
+  const maxItems = Math.max(1, ...dayColumns.map((d) => d.items.length));
+
+  const logicalW = pad * 2 + DAYS.length * colW + (DAYS.length - 1) * colGap;
+  const logicalH = pad + topPad + dayHeaderH + 12 + maxItems * (cardH + cardGap) + pad;
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 3);
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, logicalW, logicalH);
+
+  ctx.fillStyle = pal.text;
+  ctx.font = "700 28px Inter, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(`ThaparOS — ${selectedBatch} Full Week (Daily View)`, pad, pad + 30);
+
+  dayColumns.forEach(({ day, items }, cIdx) => {
+    const x = pad + cIdx * (colW + colGap);
+    const y = pad + topPad;
+
+    ctx.fillStyle = pal.surface2;
+    drawRoundedRect(ctx, x, y, colW, dayHeaderH, 8);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.text;
+    ctx.font = "700 13px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(day, x + 12, y + dayHeaderH / 2);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(`${items.length} blocks`, x + colW - 12, y + dayHeaderH / 2);
+
+    items.forEach((item, rIdx) => {
+      const cardY = y + dayHeaderH + 12 + rIdx * (cardH + cardGap);
+      const timeRange = `${item.startLabel}–${item.endLabel}`;
+      drawSlotCardRows(ctx, pal, item, x, cardY, colW, cardH, timeRange);
+    });
+  });
+
+  const link = document.createElement("a");
+  link.download = `thaparos-${selectedBatch.toLowerCase()}-daily-week.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
 function downloadTimetablePng() {
   if (!selectedBatch) return;
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   const pal = getCanvasColors(theme);
+
+  if (selectedView === "daily") {
+    downloadDailyWeekPng(pal);
+    return;
+  }
+
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
   const timeColW = 140;
   const dayColW = 260;
   const headerH = 54;
   const topPad = 76;
-  const rowH = 98;
+  const rowH = 104;
   const pad = 24;
 
-  const canvas = document.createElement("canvas");
-  canvas.width = pad * 2 + timeColW + dayColW * DAYS.length;
-  canvas.height = pad + topPad + headerH + rowH * visibleSlots.length + pad;
-  const ctx = canvas.getContext("2d");
+  const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
+  const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 3);
 
   ctx.fillStyle = pal.bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, logicalW, logicalH);
 
   ctx.fillStyle = pal.text;
   ctx.font = "700 28px Inter, sans-serif";
@@ -707,72 +897,12 @@ function downloadTimetablePng() {
         return;
       }
 
-      const cardX = x + 6;
-      const cardY = y + 6;
-      const cardW = dayColW - 12;
-      const cardH = rowH - 12;
-      ctx.fillStyle = pal.surface;
-      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 10);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const name = String(slot.name || slot.code || "Class").trim();
-      ctx.fillStyle = pal.text;
-      ctx.font = "600 13px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      const clippedName = name.length > 36 ? `${name.slice(0, 35)}…` : name;
-      ctx.fillText(clippedName, cardX + 10, cardY + 19);
-
-      const t = String(slot.type || "LECTURE").toUpperCase();
-      const badgePalette = t === "PRACTICAL"
-        ? { bg: pal.pracBg, border: pal.pracBorder, color: pal.pracText }
-        : t === "TUTORIAL"
-          ? { bg: pal.tutBg, border: pal.tutBorder, color: pal.tutText }
-          : { bg: pal.lectureBg, border: pal.lectureBorder, color: pal.lectureText };
-
-      ctx.font = "700 10px Inter, sans-serif";
-      const badgeW = ctx.measureText(t).width + 14;
-      const badgeH = 18;
-      ctx.fillStyle = badgePalette.bg;
-      drawRoundedRect(ctx, cardX + 10, cardY + 32, badgeW, badgeH, 9);
-      ctx.fill();
-      ctx.strokeStyle = badgePalette.border;
-      ctx.stroke();
-      ctx.fillStyle = badgePalette.color;
-      ctx.fillText(t, cardX + 17, cardY + 41);
-
-      let cursorX = cardX + 10;
-      const metaY = cardY + 64;
-      const code = String(slot.code || "").trim();
-      const room = String(slot.room || "").trim();
-      const showRoom = room && room !== "-";
-
-      if (code) {
-        ctx.font = "700 11px 'JetBrains Mono', monospace";
-        const codeW = ctx.measureText(code).width + 14;
-        ctx.fillStyle = pal.codeBg;
-        drawRoundedRect(ctx, cursorX, metaY - 9, codeW, 18, 9);
-        ctx.fill();
-        ctx.strokeStyle = pal.codeBorder;
-        ctx.stroke();
-        ctx.fillStyle = pal.codeText;
-        ctx.fillText(code, cursorX + 7, metaY);
-        cursorX += codeW + 8;
-      }
-
-      if (showRoom) {
-        ctx.fillStyle = pal.muted;
-        ctx.font = "600 11px 'JetBrains Mono', monospace";
-        ctx.fillText(room, cursorX, metaY);
-      }
+      drawSlotCardRows(ctx, pal, slot, x + 6, y + 6, dayColW - 12, rowH - 12);
     });
   });
 
   const link = document.createElement("a");
-  link.download = `thaparos-${selectedBatch.toLowerCase()}-timetable.png`;
+  link.download = `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
