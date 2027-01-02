@@ -93,8 +93,10 @@
         "differential equations and linear algebra": { "A": "85-84" }
       },
       "3": {
-        "digital system design": { "A": "77-71" },
+        "engineering materials":{"A":66},
+        "digital system design": { "A": "77-75" },
         "optimization techniques": { "A": "79-78" },
+        "circuit analysis and synthesis":{"A":71},
         "engineering design project": { "A": "80+" }
       },
       "4": {

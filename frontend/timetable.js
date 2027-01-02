@@ -1106,56 +1106,42 @@ function downloadDailyWeekPng(pal) {
 }
 
 function downloadMobileWeeklyPng() {
-  const pal = getCanvasColors("light");
-
-  // Wider canvas gives each weekday more room.
-  const pad = 28;
-  const timeColW = 190;
-  const dayColW = 330;
-  const headerH = 76;
-  const topPad = 100;
-  const rowH = 154;
+  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  const pal = getCanvasColors(theme);
 
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
-  const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
-  const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
-
-  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH);
-
-  ctx.fillStyle = "#f5f7fb";
-  ctx.fillRect(0, 0, logicalW, logicalH);
-
-  // Title
-  ctx.fillStyle = "#172033";
-  ctx.font = "700 36px Inter, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(`ThaparOS — ${selectedBatch} Timetable`, pad, pad + 30);
-
-  ctx.fillStyle = "#667085";
-  ctx.font = "500 19px Inter, sans-serif";
-  ctx.fillText("WEEKLY SCHEDULE", pad, pad + 68);
+  // Compact timetable dimensions
+  const pad = 12;
+  const timeColW = 110;
+  const dayColW = 230;
+  const headerH = 48;
+  const rowH = 112;
 
   const tableX = pad;
-  const tableY = pad + topPad;
+  const tableY = pad;
   const tableW = timeColW + dayColW * DAYS.length;
   const tableH = headerH + rowH * visibleSlots.length;
 
-  // Table background and header
-  ctx.fillStyle = "#ffffff";
+  const logicalW = tableW + pad * 2;
+  const logicalH = tableH + pad * 2;
+
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 2);
+
+  // Background
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, logicalW, logicalH);
+
+  // Table background
+  ctx.fillStyle = pal.surface;
   ctx.fillRect(tableX, tableY, tableW, tableH);
 
-  ctx.fillStyle = "#142d5c";
+  // Header
+  ctx.fillStyle = pal.surface2;
   ctx.fillRect(tableX, tableY, tableW, headerH);
 
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(tableX, tableY, tableW, tableH);
-
-  // Header labels
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 20px Inter, sans-serif";
+  ctx.fillStyle = pal.text;
+  ctx.font = "700 12px Inter, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -1163,63 +1149,106 @@ function downloadMobileWeeklyPng() {
 
   DAYS.forEach((day, i) => {
     ctx.fillText(
-      day.toUpperCase(),
+      day,
       tableX + timeColW + i * dayColW + dayColW / 2,
       tableY + headerH / 2
     );
   });
 
-  // Draw class information pills
-  function drawMobilePill(x, y, label, bg, fg) {
-    if (!label || label === "-") return 0;
+  // Small pill helper
+  function drawMobilePill(label, centerX, centerY, bg, border, fg, maxW, fontSize = 8) {
+    if (!label || label === "-") return;
 
-    ctx.font = "700 17px Inter, sans-serif";
-    const pillW = ctx.measureText(label).width + 22;
-    const pillH = 30;
+    ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+
+    const pillH = 13;
+    const pillW = Math.min(ctx.measureText(label).width + 10, maxW);
+
+    drawRoundedRect(
+      ctx,
+      centerX - pillW / 2,
+      centerY - pillH / 2,
+      pillW,
+      pillH,
+      6
+    );
 
     ctx.fillStyle = bg;
-    drawRoundedRect(ctx, x, y - pillH / 2, pillW, pillH, 9);
     ctx.fill();
 
-    ctx.fillStyle = fg;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, x + 11, y);
-
-    return pillW;
-  }
-
-  function drawMobileClass(slot, x, y) {
-    const cardX = x + 9;
-    const cardY = y + 9;
-    const cardW = dayColW - 18;
-    const cardH = rowH - 18;
-
-    ctx.fillStyle = "#ffffff";
-    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 13);
-    ctx.fill();
-
-    ctx.strokeStyle = "#d5dce7";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 0.7;
     ctx.stroke();
 
-    // Subject name: allow up to two lines.
+    ctx.fillStyle = fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, centerX, centerY, pillW - 5);
+  }
+
+  // Class card
+  function drawMobileClass(slot, x, y) {
+    const cardX = x + 5;
+    const cardY = y + 5;
+    const cardW = dayColW - 10;
+    const cardH = rowH - 10;
+    const centerX = cardX + cardW / 2;
+
+    // Card background
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 8);
+
+    ctx.fillStyle = pal.surface;
+    ctx.fill();
+
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 1. Class type
+    const type = String(slot.type || "LECTURE").toUpperCase();
+
+    const badge = type === "PRACTICAL"
+      ? {
+        bg: pal.pracBg,
+        border: pal.pracBorder,
+        text: pal.pracText
+      }
+      : type === "TUTORIAL"
+        ? {
+          bg: pal.tutBg,
+          border: pal.tutBorder,
+          text: pal.tutText
+        }
+        : {
+          bg: pal.lectureBg,
+          border: pal.lectureBorder,
+          text: pal.lectureText
+        };
+
+    drawMobilePill(
+      type,
+      centerX,
+      cardY + 13,
+      badge.bg,
+      badge.border,
+      badge.text,
+      cardW - 16,
+      7
+    );
+
+    // 2. Subject name — maximum two lines
     const name = String(slot.name || slot.code || "Class").trim();
     const words = name.split(/\s+/);
-
-    ctx.fillStyle = "#172033";
-    ctx.font = "700 23px Inter, sans-serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-
-    const maxTextW = cardW - 28;
     const lines = [];
+
+    ctx.font = "600 12px Inter, sans-serif";
+
     let line = "";
 
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
 
-      if (ctx.measureText(test).width > maxTextW && line) {
+      if (ctx.measureText(test).width > cardW - 18 && line) {
         lines.push(line);
         line = word;
       } else {
@@ -1229,91 +1258,118 @@ function downloadMobileWeeklyPng() {
 
     if (line) lines.push(line);
 
-    lines.slice(0, 2).forEach((txt, i) => {
-      ctx.fillText(txt, cardX + 14, cardY + 29 + i * 29);
+    const shownLines = lines.slice(0, 2);
+    const lineH = 13;
+    const nameCenterY = cardY + 37;
+    const nameStartY =
+      nameCenterY - ((shownLines.length - 1) * lineH) / 2;
+
+    ctx.fillStyle = pal.text;
+    ctx.font = "600 12px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    shownLines.forEach((txt, i) => {
+      ctx.fillText(
+        txt,
+        centerX,
+        nameStartY + i * lineH,
+        cardW - 18
+      );
     });
 
-    // Code and room pills
-    let pillX = cardX + 14;
-    const pillY = cardY + 91;
-
+    // 3. Subject code
     const code = String(slot.code || "").trim();
+
+    if (code) {
+      drawMobilePill(
+        code,
+        centerX,
+        cardY + 59,
+        pal.codeBg,
+        pal.codeBorder,
+        pal.codeText,
+        cardW - 16,
+        7
+      );
+    }
+
+    // 4. Room number
     const room = String(slot.room || "").trim();
 
-    const codeW = drawMobilePill(
-      pillX, pillY, code,
-      "#ffe4e8", "#b4233b"
-    );
-    pillX += codeW ? codeW + 9 : 0;
-
-    drawMobilePill(
-      pillX, pillY, room,
-      "#e9edf3", "#344054"
-    );
-
-    // Class type pill
-    const type = String(slot.type || "LECTURE").toUpperCase();
-
-    const typeColors = type === "PRACTICAL"
-      ? ["#ffedd5", "#b45309"]
-      : type === "TUTORIAL"
-        ? ["#f3e8ff", "#7e22ce"]
-        : ["#dbeafe", "#1d4ed8"];
-
-    drawMobilePill(
-      cardX + 14,
-      cardY + 128,
-      type,
-      typeColors[0],
-      typeColors[1]
-    );
+    if (room && room !== "-") {
+      drawMobilePill(
+        room,
+        centerX,
+        cardY + 82,
+        pal.surface2,
+        pal.border,
+        pal.muted,
+        cardW - 16,
+        7
+      );
+    }
   }
 
-  // Table rows
+  // Draw timetable rows
   visibleSlots.forEach(([slotNum, label], rIdx) => {
     const y = tableY + headerH + rIdx * rowH;
 
-    ctx.strokeStyle = "#d5dce7";
-    ctx.lineWidth = 1.5;
-
-    ctx.beginPath();
-    ctx.moveTo(tableX, y);
-    ctx.lineTo(tableX + tableW, y);
-    ctx.stroke();
-
     // Time column
-    ctx.fillStyle = "#172033";
-    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    ctx.fillStyle = pal.surface2;
+    ctx.fillRect(tableX, y, timeColW, rowH);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = "600 12px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, tableX + timeColW / 2, y + rowH / 2);
 
-    // Day columns
+    // Weekday columns
     DAYS.forEach((day, cIdx) => {
       const x = tableX + timeColW + cIdx * dayColW;
-
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + rowH);
-      ctx.stroke();
-
       const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
 
       if (slot) {
         drawMobileClass(slot, x, y);
       } else {
-        ctx.fillStyle = "#98a2b3";
-        ctx.font = "500 21px 'JetBrains Mono', monospace";
+        ctx.fillStyle = pal.muted;
+        ctx.font = "500 16px Inter, sans-serif";
         ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         ctx.fillText("—", x + dayColW / 2, y + rowH / 2);
       }
     });
   });
 
-  // Bottom border
-  ctx.strokeStyle = "#cbd5e1";
+  // Grid lines
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1;
+
+  // Outer border
   ctx.strokeRect(tableX, tableY, tableW, tableH);
 
+  // Vertical lines
+  for (let i = 0; i <= DAYS.length; i++) {
+    const x = tableX + timeColW + i * dayColW;
+
+    ctx.beginPath();
+    ctx.moveTo(x, tableY);
+    ctx.lineTo(x, tableY + tableH);
+    ctx.stroke();
+  }
+
+  // Horizontal lines
+  for (let i = 0; i <= visibleSlots.length; i++) {
+    const y = tableY + headerH + i * rowH;
+
+    ctx.beginPath();
+    ctx.moveTo(tableX, y);
+    ctx.lineTo(tableX + tableW, y);
+    ctx.stroke();
+  }
+
+  // PNG export — keeps your existing mobile share sheet
   triggerPngDownload(
     canvas,
     `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`
@@ -1327,10 +1383,6 @@ function downloadTimetablePng() {
 
   if (selectedView === "daily") {
     downloadDailyWeekPng(pal);
-    return;
-  }
-  if (window.matchMedia("(max-width: 920px)").matches) {
-    downloadMobileWeeklyPng();
     return;
   }
 
