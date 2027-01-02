@@ -1111,23 +1111,24 @@ function downloadTimetablePng() {
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   const pal = getCanvasColors(theme);
 
+  // Daily export — keep existing behaviour
   if (selectedView === "daily") {
     downloadDailyWeekPng(pal);
     return;
   }
 
-  // Mobile weekly export
+  // Mobile weekly export — use the compact mobile renderer
   if (window.matchMedia("(max-width: 920px)").matches) {
     downloadMobileWeeklyPng();
     return;
   }
 
-  // Desktop weekly export (original code)
+  // Desktop weekly export
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
   const timeColW = 140;
   const dayColW = 260;
   const headerH = 54;
-  const topPad = 76;
+  const topPad = 12;
   const rowH = 104;
   const pad = 24;
 
@@ -1138,21 +1139,17 @@ function downloadTimetablePng() {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  ctx.fillStyle = pal.text;
-  ctx.font = "700 28px Inter, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`ThaparOS — ${selectedBatch} Timetable`, pad, pad + 30);
-
   const tableX = pad;
   const tableY = pad + topPad;
   const tableW = timeColW + dayColW * DAYS.length;
+  const tableH = headerH + rowH * visibleSlots.length;
 
   ctx.fillStyle = pal.surface;
-  ctx.fillRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
+  ctx.fillRect(tableX, tableY, tableW, tableH);
+
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
+  ctx.strokeRect(tableX, tableY, tableW, tableH);
 
   ctx.fillStyle = pal.surface2;
   ctx.fillRect(tableX, tableY, tableW, headerH);
@@ -1161,6 +1158,7 @@ function downloadTimetablePng() {
   ctx.font = "700 14px Inter, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+
   ctx.fillText("TIME", tableX + timeColW / 2, tableY + headerH / 2);
 
   DAYS.forEach((d, i) => {
@@ -1220,97 +1218,6 @@ function downloadTimetablePng() {
     canvas,
     `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`
   );
-}
-
-function downloadTimetablePng() {
-  if (!selectedBatch) return;
-  const theme = document.documentElement.getAttribute("data-theme") || "dark";
-  const pal = getCanvasColors(theme);
-
-  if (selectedView === "daily") {
-    downloadDailyWeekPng(pal);
-    return;
-  }
-
-  const visibleSlots = getVisibleWeeklySlots(selectedBatch);
-  const timeColW = 140;
-  const dayColW = 260;
-  const headerH = 54;
-  const topPad = 76;
-  const rowH = 104;
-  const pad = 24;
-
-  const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
-  const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
-  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 2);
-
-  ctx.fillStyle = pal.bg;
-  ctx.fillRect(0, 0, logicalW, logicalH);
-
-  ctx.fillStyle = pal.text;
-  ctx.font = "700 28px Inter, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(`ThaparOS — ${selectedBatch} Timetable`, pad, pad + 30);
-
-  const tableX = pad;
-  const tableY = pad + topPad;
-  const tableW = timeColW + dayColW * DAYS.length;
-
-  ctx.fillStyle = pal.surface;
-  ctx.fillRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
-  ctx.strokeStyle = pal.border;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(tableX, tableY, tableW, headerH + rowH * visibleSlots.length);
-
-  ctx.fillStyle = pal.surface2;
-  ctx.fillRect(tableX, tableY, tableW, headerH);
-
-  ctx.fillStyle = pal.muted;
-  ctx.font = "700 14px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("TIME", tableX + timeColW / 2, tableY + headerH / 2);
-  DAYS.forEach((d, i) => {
-    ctx.fillText(d, tableX + timeColW + i * dayColW + dayColW / 2, tableY + headerH / 2);
-  });
-
-  visibleSlots.forEach(([slotNum, label], rIdx) => {
-    const y = tableY + headerH + rIdx * rowH;
-
-    ctx.strokeStyle = pal.border;
-    ctx.beginPath();
-    ctx.moveTo(tableX, y);
-    ctx.lineTo(tableX + tableW, y);
-    ctx.stroke();
-
-    ctx.fillStyle = pal.text;
-    ctx.font = "700 16px 'JetBrains Mono', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(label, tableX + timeColW / 2, y + rowH / 2);
-
-    DAYS.forEach((day, cIdx) => {
-      const x = tableX + timeColW + cIdx * dayColW;
-      ctx.strokeStyle = pal.border;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + rowH);
-      ctx.stroke();
-
-      const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
-      if (!slot) {
-        ctx.fillStyle = pal.muted;
-        ctx.font = "500 16px 'JetBrains Mono', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("—", x + dayColW / 2, y + rowH / 2);
-        return;
-      }
-
-      drawSlotCardRows(ctx, pal, slot, x + 6, y + 6, dayColW - 12, rowH - 12);
-    });
-  });
-
-  triggerPngDownload(canvas, `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`);
 }
 
 async function fetchTimetableJson() {
