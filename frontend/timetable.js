@@ -995,19 +995,59 @@ function createHiDpiCanvas(logicalWidth, logicalHeight, scale = 2) {
   return { canvas, ctx };
 }
 
-function triggerPngDownload(canvas, filename) {
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.download = filename;
-    link.href = url;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, "image/png");
+
+async function triggerPngDownload(canvas, filename) {
+  const blob = await new Promise(resolve => {
+    canvas.toBlob(resolve, "image/png");
+  });
+
+  if (!blob) {
+    alert("Could not generate timetable image.");
+    return;
+  }
+
+  // Mobile: open the native sharing menu with the PNG attached.
+  const isMobile = window.matchMedia("(max-width: 920px)").matches;
+
+  if (isMobile) {
+    const file = new File([blob], filename, {
+      type: "image/png"
+    });
+
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "ThaparOS Timetable"
+        });
+        return;
+      } catch (err) {
+        // User cancelled sharing: don't trigger another download.
+        if (err.name === "AbortError") return;
+
+        console.error("Image sharing failed:", err);
+      }
+    }
+  }
+
+  // Desktop or unsupported mobile browser: normal PNG download.
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
 
 function downloadDailyWeekPng(pal) {
   const pad = 24;
