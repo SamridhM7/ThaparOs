@@ -1105,6 +1105,221 @@ function downloadDailyWeekPng(pal) {
   triggerPngDownload(canvas, `thaparos-${selectedBatch.toLowerCase()}-daily-week.png`);
 }
 
+function downloadMobileWeeklyPng() {
+  const pal = getCanvasColors("light");
+
+  // Wider canvas gives each weekday more room.
+  const pad = 28;
+  const timeColW = 190;
+  const dayColW = 330;
+  const headerH = 76;
+  const topPad = 100;
+  const rowH = 154;
+
+  const visibleSlots = getVisibleWeeklySlots(selectedBatch);
+
+  const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
+  const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
+
+  const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH);
+
+  ctx.fillStyle = "#f5f7fb";
+  ctx.fillRect(0, 0, logicalW, logicalH);
+
+  // Title
+  ctx.fillStyle = "#172033";
+  ctx.font = "700 36px Inter, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`ThaparOS — ${selectedBatch} Timetable`, pad, pad + 30);
+
+  ctx.fillStyle = "#667085";
+  ctx.font = "500 19px Inter, sans-serif";
+  ctx.fillText("WEEKLY SCHEDULE", pad, pad + 68);
+
+  const tableX = pad;
+  const tableY = pad + topPad;
+  const tableW = timeColW + dayColW * DAYS.length;
+  const tableH = headerH + rowH * visibleSlots.length;
+
+  // Table background and header
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(tableX, tableY, tableW, tableH);
+
+  ctx.fillStyle = "#142d5c";
+  ctx.fillRect(tableX, tableY, tableW, headerH);
+
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(tableX, tableY, tableW, tableH);
+
+  // Header labels
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px Inter, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillText("TIME", tableX + timeColW / 2, tableY + headerH / 2);
+
+  DAYS.forEach((day, i) => {
+    ctx.fillText(
+      day.toUpperCase(),
+      tableX + timeColW + i * dayColW + dayColW / 2,
+      tableY + headerH / 2
+    );
+  });
+
+  // Draw class information pills
+  function drawMobilePill(x, y, label, bg, fg) {
+    if (!label || label === "-") return 0;
+
+    ctx.font = "700 17px Inter, sans-serif";
+    const pillW = ctx.measureText(label).width + 22;
+    const pillH = 30;
+
+    ctx.fillStyle = bg;
+    drawRoundedRect(ctx, x, y - pillH / 2, pillW, pillH, 9);
+    ctx.fill();
+
+    ctx.fillStyle = fg;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x + 11, y);
+
+    return pillW;
+  }
+
+  function drawMobileClass(slot, x, y) {
+    const cardX = x + 9;
+    const cardY = y + 9;
+    const cardW = dayColW - 18;
+    const cardH = rowH - 18;
+
+    ctx.fillStyle = "#ffffff";
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 13);
+    ctx.fill();
+
+    ctx.strokeStyle = "#d5dce7";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Subject name: allow up to two lines.
+    const name = String(slot.name || slot.code || "Class").trim();
+    const words = name.split(/\s+/);
+
+    ctx.fillStyle = "#172033";
+    ctx.font = "700 23px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    const maxTextW = cardW - 28;
+    const lines = [];
+    let line = "";
+
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+
+      if (ctx.measureText(test).width > maxTextW && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+
+    if (line) lines.push(line);
+
+    lines.slice(0, 2).forEach((txt, i) => {
+      ctx.fillText(txt, cardX + 14, cardY + 29 + i * 29);
+    });
+
+    // Code and room pills
+    let pillX = cardX + 14;
+    const pillY = cardY + 91;
+
+    const code = String(slot.code || "").trim();
+    const room = String(slot.room || "").trim();
+
+    const codeW = drawMobilePill(
+      pillX, pillY, code,
+      "#ffe4e8", "#b4233b"
+    );
+    pillX += codeW ? codeW + 9 : 0;
+
+    drawMobilePill(
+      pillX, pillY, room,
+      "#e9edf3", "#344054"
+    );
+
+    // Class type pill
+    const type = String(slot.type || "LECTURE").toUpperCase();
+
+    const typeColors = type === "PRACTICAL"
+      ? ["#ffedd5", "#b45309"]
+      : type === "TUTORIAL"
+        ? ["#f3e8ff", "#7e22ce"]
+        : ["#dbeafe", "#1d4ed8"];
+
+    drawMobilePill(
+      cardX + 14,
+      cardY + 128,
+      type,
+      typeColors[0],
+      typeColors[1]
+    );
+  }
+
+  // Table rows
+  visibleSlots.forEach(([slotNum, label], rIdx) => {
+    const y = tableY + headerH + rIdx * rowH;
+
+    ctx.strokeStyle = "#d5dce7";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(tableX, y);
+    ctx.lineTo(tableX + tableW, y);
+    ctx.stroke();
+
+    // Time column
+    ctx.fillStyle = "#172033";
+    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, tableX + timeColW / 2, y + rowH / 2);
+
+    // Day columns
+    DAYS.forEach((day, cIdx) => {
+      const x = tableX + timeColW + cIdx * dayColW;
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + rowH);
+      ctx.stroke();
+
+      const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
+
+      if (slot) {
+        drawMobileClass(slot, x, y);
+      } else {
+        ctx.fillStyle = "#98a2b3";
+        ctx.font = "500 21px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("—", x + dayColW / 2, y + rowH / 2);
+      }
+    });
+  });
+
+  // Bottom border
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.strokeRect(tableX, tableY, tableW, tableH);
+
+  triggerPngDownload(
+    canvas,
+    `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`
+  );
+}
+
 function downloadTimetablePng() {
   if (!selectedBatch) return;
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
@@ -1112,6 +1327,10 @@ function downloadTimetablePng() {
 
   if (selectedView === "daily") {
     downloadDailyWeekPng(pal);
+    return;
+  }
+  if (window.matchMedia("(max-width: 920px)").matches) {
+    downloadMobileWeeklyPng();
     return;
   }
 
