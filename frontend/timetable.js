@@ -1109,39 +1109,40 @@ function downloadMobileWeeklyPng() {
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   const pal = getCanvasColors(theme);
 
+  const pad = 28;
+  const timeColW = 190;
+  const dayColW = 330;
+  const headerH = 76;
+  const topPad = 0;
+  const rowH = 154;
+
   const visibleSlots = getVisibleWeeklySlots(selectedBatch);
 
-  // Compact timetable dimensions
-  const pad = 12;
-  const timeColW = 110;
-  const dayColW = 230;
-  const headerH = 48;
-  const rowH = 112;
-
-  const tableX = pad;
-  const tableY = pad;
-  const tableW = timeColW + dayColW * DAYS.length;
-  const tableH = headerH + rowH * visibleSlots.length;
-
-  const logicalW = tableW + pad * 2;
-  const logicalH = tableH + pad * 2;
+  const logicalW = pad * 2 + timeColW + dayColW * DAYS.length;
+  const logicalH = pad + topPad + headerH + rowH * visibleSlots.length + pad;
 
   const { canvas, ctx } = createHiDpiCanvas(logicalW, logicalH, 2);
 
-  // Background
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Table background
+  const tableX = pad;
+  const tableY = pad + topPad;
+  const tableW = timeColW + dayColW * DAYS.length;
+  const tableH = headerH + rowH * visibleSlots.length;
+
   ctx.fillStyle = pal.surface;
   ctx.fillRect(tableX, tableY, tableW, tableH);
 
-  // Header
   ctx.fillStyle = pal.surface2;
   ctx.fillRect(tableX, tableY, tableW, headerH);
 
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(tableX, tableY, tableW, tableH);
+
   ctx.fillStyle = pal.text;
-  ctx.font = "700 12px Inter, sans-serif";
+  ctx.font = "700 16px Inter, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -1155,48 +1156,39 @@ function downloadMobileWeeklyPng() {
     );
   });
 
-  // Small pill helper
-  function drawMobilePill(label, centerX, centerY, bg, border, fg, maxW, fontSize = 8) {
-    if (!label || label === "-") return;
+  // Compact pill helper
+  function drawMobilePill(x, y, label, bg, border, fg, maxW) {
+    if (!label || label === "-") return 0;
 
-    ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+    ctx.font = "600 11px Inter, sans-serif";
 
-    const pillH = 13;
-    const pillW = Math.min(ctx.measureText(label).width + 10, maxW);
+    const pillH = 20;
+    const pillW = Math.min(ctx.measureText(label).width + 12, maxW);
 
-    drawRoundedRect(
-      ctx,
-      centerX - pillW / 2,
-      centerY - pillH / 2,
-      pillW,
-      pillH,
-      6
-    );
+    drawRoundedRect(ctx, x, y - pillH / 2, pillW, pillH, 7);
 
     ctx.fillStyle = bg;
     ctx.fill();
 
     ctx.strokeStyle = border;
-    ctx.lineWidth = 0.7;
+    ctx.lineWidth = 0.8;
     ctx.stroke();
 
     ctx.fillStyle = fg;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, centerX, centerY, pillW - 5);
+    ctx.fillText(label, x + pillW / 2, y, pillW - 6);
+
+    return pillW;
   }
 
-  // Class card
   function drawMobileClass(slot, x, y) {
-    const cardX = x + 5;
-    const cardY = y + 5;
-    const cardW = dayColW - 10;
-    const cardH = rowH - 10;
-    const centerX = cardX + cardW / 2;
+    const cardX = x + 9;
+    const cardY = y + 9;
+    const cardW = dayColW - 18;
+    const cardH = rowH - 18;
 
-    // Card background
-    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 8);
-
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 13);
     ctx.fillStyle = pal.surface;
     ctx.fill();
 
@@ -1204,51 +1196,22 @@ function downloadMobileWeeklyPng() {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // 1. Class type
-    const type = String(slot.type || "LECTURE").toUpperCase();
+    const centerX = cardX + cardW / 2;
 
-    const badge = type === "PRACTICAL"
-      ? {
-        bg: pal.pracBg,
-        border: pal.pracBorder,
-        text: pal.pracText
-      }
-      : type === "TUTORIAL"
-        ? {
-          bg: pal.tutBg,
-          border: pal.tutBorder,
-          text: pal.tutText
-        }
-        : {
-          bg: pal.lectureBg,
-          border: pal.lectureBorder,
-          text: pal.lectureText
-        };
-
-    drawMobilePill(
-      type,
-      centerX,
-      cardY + 13,
-      badge.bg,
-      badge.border,
-      badge.text,
-      cardW - 16,
-      7
-    );
-
-    // 2. Subject name — maximum two lines
+    // Subject name
     const name = String(slot.name || slot.code || "Class").trim();
     const words = name.split(/\s+/);
     const lines = [];
 
-    ctx.font = "600 12px Inter, sans-serif";
+    ctx.font = "600 17px Inter, sans-serif";
 
+    const maxTextW = cardW - 28;
     let line = "";
 
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;
 
-      if (ctx.measureText(test).width > cardW - 18 && line) {
+      if (ctx.measureText(test).width > maxTextW && line) {
         lines.push(line);
         line = word;
       } else {
@@ -1258,118 +1221,117 @@ function downloadMobileWeeklyPng() {
 
     if (line) lines.push(line);
 
-    const shownLines = lines.slice(0, 2);
-    const lineH = 13;
-    const nameCenterY = cardY + 37;
-    const nameStartY =
-      nameCenterY - ((shownLines.length - 1) * lineH) / 2;
-
     ctx.fillStyle = pal.text;
-    ctx.font = "600 12px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
+    const shownLines = lines.slice(0, 2);
+    const lineH = 20;
+    const nameCenterY = cardY + 38;
+    const nameStartY = nameCenterY - ((shownLines.length - 1) * lineH) / 2;
+
     shownLines.forEach((txt, i) => {
-      ctx.fillText(
-        txt,
-        centerX,
-        nameStartY + i * lineH,
-        cardW - 18
-      );
+      ctx.fillText(txt, centerX, nameStartY + i * lineH, maxTextW);
     });
 
-    // 3. Subject code
+    // Subject code and room — separate compact pills
     const code = String(slot.code || "").trim();
-
-    if (code) {
-      drawMobilePill(
-        code,
-        centerX,
-        cardY + 59,
-        pal.codeBg,
-        pal.codeBorder,
-        pal.codeText,
-        cardW - 16,
-        7
-      );
-    }
-
-    // 4. Room number
     const room = String(slot.room || "").trim();
 
-    if (room && room !== "-") {
+    const pillGap = 7;
+    const pillMaxW = (cardW - 36 - pillGap) / 2;
+
+    ctx.font = "600 10px Inter, sans-serif";
+
+    const codeW = code && code !== "-"
+      ? Math.min(ctx.measureText(code).width + 12, pillMaxW)
+      : 0;
+
+    const roomW = room && room !== "-"
+      ? Math.min(ctx.measureText(room).width + 12, pillMaxW)
+      : 0;
+
+    const totalW = codeW + roomW + (codeW && roomW ? pillGap : 0);
+    let pillX = centerX - totalW / 2;
+    const pillY = cardY + 91;
+
+    if (codeW) {
       drawMobilePill(
-        room,
-        centerX,
-        cardY + 82,
-        pal.surface2,
-        pal.border,
-        pal.muted,
-        cardW - 16,
-        7
+        pillX, pillY, code,
+        pal.codeBg, pal.codeBorder, pal.codeText, pillMaxW
+      );
+      pillX += codeW + pillGap;
+    }
+
+    if (roomW) {
+      drawMobilePill(
+        pillX, pillY, room,
+        pal.surface2, pal.border, pal.muted, pillMaxW
       );
     }
+
+    // Class type
+    const type = String(slot.type || "LECTURE").toUpperCase();
+
+    const badge = type === "PRACTICAL"
+      ? [pal.pracBg, pal.pracBorder, pal.pracText]
+      : type === "TUTORIAL"
+        ? [pal.tutBg, pal.tutBorder, pal.tutText]
+        : [pal.lectureBg, pal.lectureBorder, pal.lectureText];
+
+    drawMobilePill(
+      cardX + 12,
+      cardY + 126,
+      type,
+      badge[0],
+      badge[1],
+      badge[2],
+      cardW - 24
+    );
   }
 
-  // Draw timetable rows
+  // Table rows
   visibleSlots.forEach(([slotNum, label], rIdx) => {
     const y = tableY + headerH + rIdx * rowH;
 
-    // Time column
-    ctx.fillStyle = pal.surface2;
-    ctx.fillRect(tableX, y, timeColW, rowH);
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(tableX, y);
+    ctx.lineTo(tableX + tableW, y);
+    ctx.stroke();
 
     ctx.fillStyle = pal.text;
-    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    ctx.font = "600 15px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, tableX + timeColW / 2, y + rowH / 2);
 
-    // Weekday columns
     DAYS.forEach((day, cIdx) => {
       const x = tableX + timeColW + cIdx * dayColW;
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + rowH);
+      ctx.stroke();
+
       const { slot } = getEffectiveSlot(selectedBatch, day, slotNum);
 
       if (slot) {
         drawMobileClass(slot, x, y);
       } else {
         ctx.fillStyle = pal.muted;
-        ctx.font = "500 16px Inter, sans-serif";
+        ctx.font = "500 18px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
         ctx.fillText("—", x + dayColW / 2, y + rowH / 2);
       }
     });
   });
 
-  // Grid lines
   ctx.strokeStyle = pal.border;
-  ctx.lineWidth = 1;
-
-  // Outer border
   ctx.strokeRect(tableX, tableY, tableW, tableH);
 
-  // Vertical lines
-  for (let i = 0; i <= DAYS.length; i++) {
-    const x = tableX + timeColW + i * dayColW;
-
-    ctx.beginPath();
-    ctx.moveTo(x, tableY);
-    ctx.lineTo(x, tableY + tableH);
-    ctx.stroke();
-  }
-
-  // Horizontal lines
-  for (let i = 0; i <= visibleSlots.length; i++) {
-    const y = tableY + headerH + i * rowH;
-
-    ctx.beginPath();
-    ctx.moveTo(tableX, y);
-    ctx.lineTo(tableX + tableW, y);
-    ctx.stroke();
-  }
-
-  // PNG export — keeps your existing mobile share sheet
   triggerPngDownload(
     canvas,
     `thaparos-${selectedBatch.toLowerCase()}-weekly-timetable.png`
